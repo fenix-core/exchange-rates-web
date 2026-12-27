@@ -1,15 +1,16 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22.23-alpine AS builder
+FROM node:26.15-alpine AS builder
 WORKDIR /app
-RUN corepack enable
-COPY package.json pnpm-lock.yaml ./
+# Node no longer bundles corepack; pnpm comes from `packageManager` in package.json.
+RUN npm install -g corepack@0.37.0 && corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
 # Nitro output is self-contained: no node_modules in the runtime image.
-FROM node:22.23-alpine
+FROM node:26.15-alpine
 ARG BUILD_VERSION=dev
 LABEL org.opencontainers.image.title="exchange-rates-web" \
       org.opencontainers.image.licenses="BUSL-1.1" \

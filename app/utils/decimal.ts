@@ -31,3 +31,12 @@ export function formatAmount(value: Decimal, decimals = 2): string {
 export function formatRate(value: Decimal): string {
 	return formatAmount(value, value.abs().lt(1) ? 6 : 2)
 }
+
+/** `+0,25` or `−2,93`. A value that rounds to zero carries no sign. */
+export function formatSigned(value: Decimal, decimals = 2): string {
+	const body = formatAmount(value.abs(), decimals)
+	if (/^[0.,]+$/.test(body)) {
+		return body
+	}
+	return `${value.isNegative() ? '−' : '+'}${body}`
+}

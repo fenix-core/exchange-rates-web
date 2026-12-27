@@ -30,6 +30,8 @@ export interface ApiRate {
 	published_at?: string
 	valid_from?: string
 	valid_until?: string
+	/** Instant at which an already published rate replaces this one. */
+	next_valid_from?: string
 	contributing_sources?: { formula: string, sources: ContributingSource[] }
 }
 
@@ -39,4 +41,10 @@ export interface ApiRatesList {
 	timestamp: string
 	base_currency: string
 	rates: Record<string, ApiRate>
+}
+
+/** What our BFF returns: the API list plus when it was read. */
+export interface RatesReading extends ApiRatesList {
+	/** ISO instant at which the server got the list from the API. */
+	fetched_at: string
 }

@@ -1,38 +1,44 @@
 // Fixed time zone so server and client render the same text (no hydration
 // mismatch) and visitors abroad still see Caracas time, which is what the
-// BCV publishes in.
-const TIME_ZONE = 'America/Caracas'
-
-const dateFormatter = new Intl.DateTimeFormat('es-VE', {
-	timeZone: TIME_ZONE,
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
+// BCV publishes in. The text is assembled by hand because the Spanish
+// patterns of `Intl` differ between Node and browsers.
+const partsFormatter = new Intl.DateTimeFormat('en-US', {
+	timeZone: 'America/Caracas',
+	weekday: 'short',
 	year: 'numeric',
-})
-
-const dateTimeFormatter = new Intl.DateTimeFormat('es-VE', {
-	timeZone: TIME_ZONE,
-	day: 'numeric',
-	month: 'short',
-	hour: 'numeric',
+	month: '2-digit',
+	day: '2-digit',
+	hour: '2-digit',
 	minute: '2-digit',
+	hourCycle: 'h23',
 })
 
-function parse(value: string | null | undefined): Date | null {
-	if (!value) {
-		return null
-	}
-	const date = new Date(value)
-	return Number.isNaN(date.getTime()) ? null : date
+const WEEKDAYS: Record<string, string> = { Sun: 'dom', Mon: 'lun', Tue: 'mar', Wed: 'mié', Thu: 'jue', Fri: 'vie', Sat: 'sáb' }
+
+function partsOf(instant: number): Record<string, string> {
+	return Object.fromEntries(partsFormatter.formatToParts(instant).map(part => [part.type, part.value]))
 }
 
-export function formatDate(value: string | null | undefined): string {
-	const date = parse(value)
-	return date ? dateFormatter.format(date) : '—'
+/** Epoch milliseconds of an API date, or `null` when missing or malformed. */
+export function parseInstant(value: string | null | undefined): number | null {
+	const instant = value ? Date.parse(value) : Number.NaN
+	return Number.isNaN(instant) ? null : instant
 }
 
-export function formatDateTime(value: string | null | undefined): string {
-	const date = parse(value)
-	return date ? dateTimeFormatter.format(date) : '—'
+/** Caracas day as `2026-12-28`, to compare dates. */
+export function dayKey(instant: number): string {
+	const { year, month, day } = partsOf(instant)
+	return `${year}-${month}-${day}`
+}
+
+/** `lun 28/12` */
+export function formatDay(instant: number): string {
+	const { weekday = '', day, month } = partsOf(instant)
+	return `${WEEKDAYS[weekday]} ${day}/${month}`
+}
+
+/** `27/12 · 15:20` */
+export function formatDayTime(instant: number): string {
+	const { day, month, hour, minute } = partsOf(instant)
+	return `${day}/${month} · ${hour}:${minute}`
 }

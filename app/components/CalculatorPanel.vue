@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { CountryEntry } from '#shared/utils/catalog'
-import type { ProviderRates } from '~/composables/useCountryRates'
 
 const props = defineProps<{
 	country: CountryEntry
-	rates: ProviderRates | null | undefined
+	quotes: CountryQuotes
+	period: Period
 }>()
 
 const STORAGE_KEY = 'calculator:last'
@@ -13,7 +13,7 @@ const expression = ref('')
 const dollarProvider = ref(props.country.providers[0]?.slug ?? '')
 const defaultCurrency = ref('USD')
 const input = useTemplateRef<{ inputRef?: HTMLInputElement }>('input')
-const copied = ref(false)
+const { copied, copy } = useCopy()
 
 onMounted(() => {
 	try {
@@ -42,7 +42,7 @@ watch([expression, dollarProvider, defaultCurrency], () => {
 	}
 })
 
-const calculatorRates = computed(() => buildCalculatorRates(props.country, props.rates ?? {}, dollarProvider.value))
+const calculatorRates = computed(() => buildCalculatorRates(props.country, props.quotes, dollarProvider.value, props.period))
 
 const outcome = computed(() => {
 	if (!expression.value.trim()) {
@@ -103,20 +103,6 @@ function insert(text: string) {
 	})
 }
 
-async function copyResult() {
-	if (!headline.value) {
-		return
-	}
-	try {
-		await navigator.clipboard.writeText(headline.value)
-		copied.value = true
-		setTimeout(() => (copied.value = false), 1500)
-	}
-	catch {
-		// Clipboard denied: nothing else to do.
-	}
-}
-
 const dollarOptions = computed(() => props.country.providers)
 </script>
 
@@ -164,7 +150,7 @@ const dollarOptions = computed(() => props.country.providers)
 						color="neutral"
 						variant="ghost"
 						aria-label="Copiar resultado"
-						@click="copyResult"
+						@click="copy(headline)"
 					/>
 				</div>
 				<ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">

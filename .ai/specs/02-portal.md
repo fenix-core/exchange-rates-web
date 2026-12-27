@@ -35,7 +35,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 
 - Cada página tiene título, descripción, canonical y entrada en el sitemap: también es una puerta desde el buscador.
 - El título y la descripción usan **siempre la tasa vigente**, nunca la próxima.
-- El espacio de anuncios `top`, hoy encima de las tasas, se elimina: la respuesta va primero.
+- **Por ahora el sitio sale sin anuncios** (decisión de Edwin, 2026-12-27): sin IDs de AdSense no se muestra ninguno. La columna vale para cuando se activen. No hay espacio encima de las tasas: la respuesta va primero.
 
 ## Navegación
 

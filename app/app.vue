@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const config = useRuntimeConfig().public
 
+useRateClock(useActiveCountryCode())
+
 useHead({
 	titleTemplate: title => (title ? `${title} · ${config.siteName}` : config.siteName),
 	// AdSense: the loader script and account meta must be in the server HTML

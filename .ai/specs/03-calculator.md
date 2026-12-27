@@ -2,9 +2,13 @@
 
 La pantalla, las reglas del teclado, la tecla `=` y los casos de prueba son los del [spec 06 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/06-calculator.md). Aquí está cómo se llega desde lo que existe y lo propio de la web.
 
-## De hoy a lo definido
+**Las dos calculadoras deben ser la misma** para quien pasa de una a otra (Edwin, 2026-12-27): mismo orden, teclas, nombres y comportamiento. Un cambio en una se lleva a la otra. En pantallas anchas la web conserva la columna de teléfono, centrada, de 430 px.
 
-| Hoy | Pasa a ser |
+Construida el 2026-12-27. Compartir llega en W1.4; hasta W1.2 se entra por el botón flotante.
+
+## Qué cambió
+
+| Antes | Ahora |
 |---|---|
 | Ventana abierta con un botón flotante | Página `/ve/calculadora` |
 | Resultado en `$ = Bs`, sin elegir | **"Total en"** con la lista de monedas, y una fila por cada otra moneda |
@@ -20,6 +24,7 @@ La pantalla, las reglas del teclado, la tecla `=` y los casos de prueba son los 
 
 - La lógica va en `app/utils/expression-input.ts`: función pura que recibe texto, selección y tecla, y devuelve texto y cursor. Sin Vue ni DOM, para portarla con sus casos.
 - **Teléfono:** teclado propio e `inputmode="none"`, para que no se abra el del sistema.
+- Borrar un número en medio puede dejar dos operadores juntos; escribir, no. Una moneda sobre un paréntesis cuyos montos ya la tienen no hace nada.
 - **Escritorio:** se escribe con el teclado físico. Dígitos, operadores, `$`, `€` y borrar pasan por la misma función; Enter equivale a `=`. Los nombres (`usdt`, `bs`) se escriben libres y los valida la gramática. Los botones siguen disponibles.
 - Lo pegado no se corrige: se valida.
 

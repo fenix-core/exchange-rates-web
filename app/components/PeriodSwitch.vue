@@ -7,9 +7,6 @@ const period = defineModel<Period>({ required: true })
 	<SegmentedControl
 		v-model="period"
 		label="Tasas a usar"
-		:options="[
-			{ value: 'current', label: 'Vigente' },
-			{ value: 'next', label: `Próxima · ${formatDay(nextStartsAt)}` },
-		]"
+		:options="[{ value: 'current', label: 'Vigente' }, { value: 'next', label: 'Próxima', hint: formatDay(nextStartsAt) }]"
 	/>
 </template>

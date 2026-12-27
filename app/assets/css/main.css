@@ -10,6 +10,15 @@
 	font-variant-numeric: tabular-nums;
 }
 
+/* The app's green (#0f766e): the default shade is too light for AA on white. */
+:root {
+	--ui-primary: var(--ui-color-primary-700);
+}
+
+.dark {
+	--ui-primary: var(--ui-color-primary-400);
+}
+
 /* One fixed colour per currency (icon only, never for text). */
 :root {
 	--coin-usd: #257de0;

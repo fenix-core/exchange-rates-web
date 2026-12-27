@@ -2,7 +2,7 @@ import { COUNTRIES } from '#shared/utils/catalog'
 
 export default defineEventHandler((event) => {
 	const siteUrl = useRuntimeConfig().public.siteUrl.replace(/\/$/, '')
-	const paths = [...COUNTRIES.map(country => `/${country.code}`), '/privacidad']
+	const paths = [...COUNTRIES.flatMap(country => [`/${country.code}`, `/${country.code}/calculadora`]), '/privacidad']
 	const urls = paths
 		.map(path => `  <url><loc>${siteUrl}${path}</loc><changefreq>${path === '/privacidad' ? 'yearly' : 'hourly'}</changefreq></url>`)
 		.join('\n')

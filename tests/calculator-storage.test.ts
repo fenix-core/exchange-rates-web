@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { COUNTRIES } from '../shared/utils/catalog'
+import { defaultCalculatorState, parseCalculatorState, serializeCalculatorState } from '../app/utils/calculator-storage'
+
+const country = COUNTRIES[0]!
+const defaults = defaultCalculatorState(country)
+
+describe('parseCalculatorState', () => {
+	it('reads what the previous version saved', () => {
+		const saved = '{"expression":"100$ + 1000Bs","dollarProvider":"binance","defaultCurrency":"VES"}'
+		expect(parseCalculatorState(saved, country)).toEqual({
+			...defaults, expression: '100$ + 1000Bs', dollarProvider: 'binance', defaultCurrency: 'VES',
+		})
+	})
+
+	it('restores its own format', () => {
+		const state = { ...defaults, expression: '3 × 25$', currency: 'EUR', recents: ['1$', '2€'] }
+		expect(parseCalculatorState(serializeCalculatorState(state), country)).toEqual(state)
+	})
+
+	it.each([null, '', 'null', '{', '[]', '7', '{"currency":"XXX","recents":[1,null],"dollarProvider":{},"expression":5}'])('falls back to defaults on %s', (raw) => {
+		expect(parseCalculatorState(raw, country)).toEqual(defaults)
+	})
+})

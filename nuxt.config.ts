@@ -21,6 +21,7 @@ export default defineNuxtConfig({
 		// Single country for now; `/` becomes a real landing once there are more.
 		'/': { redirect: { to: '/ve', statusCode: 302 } },
 		'/ve': { swr: 120 },
+		'/ve/calculadora': { swr: 120 },
 		'/privacidad': { prerender: true },
 		'/api/rates/**': { cors: false, headers: { 'cache-control': 'no-store' } },
 	},

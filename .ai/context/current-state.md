@@ -1,21 +1,16 @@
 # Estado actual
 
-Última actualización: **2026-12-27** (W1.1, posterior al release `0.0.006`). El despliegue se sigue en el [hub](https://github.com/fenix-core/exchange-rates-stack/blob/main/.ai/context/current-state.md).
+Última actualización: **2026-12-27** (W1.1 y W1.3, posteriores al release `0.0.006`). El despliegue se sigue en el [hub](https://github.com/fenix-core/exchange-rates-stack/blob/main/.ai/context/current-state.md).
 
 ## Páginas
 
 | Ruta | Contenido |
 |---|---|
 | `/` | Redirige a `/ve` mientras haya un solo país |
-| `/ve` | Vigente y próxima, conversión, tarjetas de Dólar BCV, Euro BCV, USDT y Promedio, mayor valor, otras divisas del BCV, brecha cambiaria y calculadora mixta (`100$ + 1000Bs`) |
+| `/ve` | Vigente y próxima, conversión, tarjetas de Dólar BCV, Euro BCV, USDT y Promedio, mayor valor, otras divisas del BCV, brecha cambiaria |
+| `/ve/calculadora` | Calculadora mixta (`100$ + 3000Bs`), igual a la de la app: teclado propio, total en la moneda elegida, copiar, recientes y opciones |
 | `/privacidad` | Política de privacidad, prerenderizada |
 | `/sitemap.xml`, `/robots.txt`, `/ads.txt` | Generadas desde la configuración |
-
-## Errores conocidos
-
-| Error | Dónde | Se corrige en |
-|---|---|---|
-| Pulsar `€` tras `1$ + 2$` produce un error | `app/components/CalculatorPanel.vue` | W1.3 |
 
 ## Límite de los datos de hoy
 
@@ -30,7 +25,7 @@ Variables en [`.env.example`](../../.env.example).
 
 ## Pruebas
 
-`pnpm test` cubre la calculadora, la vigencia, la conversión y las caches. No hay pruebas de componentes ni de punta a punta.
+`pnpm test` cubre la calculadora y su teclado, la vigencia, la conversión y las caches. No hay pruebas de componentes ni de punta a punta.
 
 ## No existe todavía
 

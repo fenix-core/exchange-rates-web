@@ -3,12 +3,16 @@ const config = useRuntimeConfig().public
 
 useRateClock(useActiveCountryCode())
 
+// The calculator carries no ads, so not even their script.
+const route = useRoute()
+const loadsAds = computed(() => Boolean(config.adsenseClient) && !route.path.endsWith('/calculadora'))
+
 useHead({
 	titleTemplate: title => (title ? `${title} · ${config.siteName}` : config.siteName),
 	// AdSense: the loader script and account meta must be in the server HTML
 	// so Google can verify the site; nothing is injected when unconfigured.
 	meta: config.adsenseClient ? [{ name: 'google-adsense-account', content: config.adsenseClient }] : [],
-	script: config.adsenseClient
+	script: () => loadsAds.value
 		? [{
 				src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.adsenseClient}`,
 				async: true,

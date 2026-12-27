@@ -43,7 +43,6 @@ export default defineNuxtConfig({
 			// AdSense publisher id (ca-pub-XXXXXXXXXXXXXXXX). Empty → placeholders.
 			adsenseClient: '',
 			adSlots: {
-				top: '',
 				inFeed: '',
 				bottom: '',
 			},

@@ -2,7 +2,7 @@
 // One AdSense unit. The space is reserved up front (min-height) so the ad
 // loading late never shifts the rates around (CLS hurts Lighthouse and
 // AdSense penalizes accidental clicks caused by layout jumps).
-type SlotName = 'top' | 'inFeed' | 'bottom'
+type SlotName = 'inFeed' | 'bottom'
 
 const props = defineProps<{ name: SlotName }>()
 

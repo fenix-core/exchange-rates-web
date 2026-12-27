@@ -17,7 +17,7 @@ pnpm dev                              # http://localhost:3000
 | Command | What |
 |---|---|
 | `pnpm dev` | Dev server with HMR |
-| `pnpm test` | Unit tests (calculator, number parsing, formatting) |
+| `pnpm test` | Unit tests (calculator, rate validity, conversion, caches) |
 | `pnpm typecheck` | `vue-tsc` over app + server |
 | `pnpm build` | Production build → `.output/` |
 | `docker build -t exchange-rates-web .` | Runtime image (`node .output/server/index.mjs`, port 3000) |
@@ -28,8 +28,10 @@ pnpm dev                              # http://localhost:3000
 app/
   pages/[country]/index.vue   rates dashboard (SSR, swr 120s)
   pages/privacidad.vue        privacy policy (required by AdSense)
-  components/                 RateCard, GapCard, Calculator*, AdSlot, CaptchaGate
+  components/                 RateCard, ConversionForm, GapCard, Calculator*, AdSlot, CaptchaGate
   composables/useCountryRates all providers of a country via the BFF
+  composables/useRateBoard    current and next rates, periodic refresh
+  utils/validity.ts           which rate is in force (pure, with tests)
   utils/calculator.ts         expression parser/evaluator (Decimal, no floats)
 server/
   api/rates/[country]/[provider].get.ts   BFF proxy, catalogued pairs only, cached 60s

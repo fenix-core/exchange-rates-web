@@ -12,26 +12,25 @@ El navegador nunca llama a la API: pide a `/api/rates/{country}/{provider}` y el
 
 | Capa | Duración | Dónde |
 |---|---|---|
-| Datos por proveedor | 60 s, `swr` | `server/utils/upstream.ts` |
+| Datos por proveedor | 60 s; hasta 5 min se entrega lo guardado y se renueva por detrás | `server/utils/fresh-cache.ts` |
 | Página `/ve` | 120 s, `swr` | `routeRules` en `nuxt.config.ts` |
 | Navegador | Ninguna: siempre revalida | `server/plugins/page-cache.ts` |
-| Refresco con la pestaña visible | 300 s, configurable | `app/pages/[country]/index.vue` |
+| Refresco con la pestaña visible | 300 s, configurable | `app/composables/useRateBoard.ts` |
 
 El plugin `page-cache` quita las cabeceras condicionales de la petición y fija `max-age=0, s-maxage=…`. Sin él, el navegador reutiliza su copia y el visitante ve tasas viejas.
 
 ### Datos viejos
 
-`swr` de Nitro entrega lo guardado **sin importar su antigüedad** y lo renueva por detrás. Tras un rato sin visitas, la primera persona recibe la página y las tasas de la última visita, quizá de ayer. Comprobado en el código de `nitropack` 2.14.0; no reproducido en producción.
+`swr` de Nitro entrega lo guardado **sin importar su antigüedad**. Por eso los datos no lo usan, y la página, que sí lo usa, se corrige al abrirse:
 
-Pendiente en W1.1 ([spec 02](02-portal.md)):
+- La respuesta del BFF incluye `fetched_at`, la hora de lectura. Si el dato tiene más de 5 minutos, el BFF espera a la API; si la API falla, lo entrega con su hora y no insiste durante 15 s.
+- Al abrir la página o volver a ella, el navegador pide de nuevo si la lectura tiene más de 2 minutos.
+- La vigencia se clasifica otra vez cada 10 s: la próxima pasa a vigente sin recargar ni esperar a la API.
+- Una actualización fallida conserva la lectura anterior. La página muestra siempre la hora de la más antigua.
 
-- La respuesta del BFF incluye la hora de lectura. Si el dato tiene más de 5 minutos, el BFF espera a la API en vez de entregarlo; si la API falla, lo entrega con su hora.
-- Al abrir la página, el navegador vuelve a pedir si la lectura tiene más de 2 minutos y clasifica de nuevo la vigencia.
-- La página muestra siempre la hora de lectura.
+## Próxima tasa
 
-## Próxima tasa (pendiente, W1.1)
-
-`/api/rates/{country}/{provider}?next=true` consulta `?next=true` en la API, con su propia clave de caché. Solo se acepta ese valor; otro parámetro se ignora. El `404` de la API se guarda 60 s como "sin próxima" y llega a la página como `null`, no como error.
+`/api/rates/{country}/{provider}?next=true` consulta `?next=true` en la API, con su propia clave de caché. Solo se acepta ese valor; otro se ignora. El `404` de la API se guarda 60 s como "sin próxima" y sale como `204`; la página lo recibe como `null`. La página solo la pide a la fuente oficial.
 
 ## Captcha
 

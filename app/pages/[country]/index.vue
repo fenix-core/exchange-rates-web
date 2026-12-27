@@ -5,38 +5,60 @@ definePageMeta({
 	validate: route => typeof route.params.country === 'string' && Boolean(findCountry(route.params.country)),
 })
 
-const route = useRoute()
 const config = useRuntimeConfig().public
-const { country, data, status, refresh } = useCountryRates(String(route.params.country))
+const { country, official, quotes, officialQuotes, pairOf, nextStartsAt, period, highest, readAt, status, refresh } = useRateBoard(useActiveCountryCode())
 
-const official = computed(() => country.providers.find(provider => provider.kind === 'official'))
-const officialList = computed(() => (official.value ? data.value?.[official.value.slug] : null))
-const officialDollar = computed(() => (official.value ? rateOf(officialList.value, official.value.dollarCurrency) : null))
+const DIRECTION_KEY = 'conversion:direction'
+const amountText = ref('')
+const direction = ref<Direction>('toBase')
+const amount = computed(() => parseAmount(amountText.value))
 
-// Remaining official currencies (EUR, CNY, …) in a compact table.
-const otherCurrencies = computed(() => {
-	const rates = officialList.value?.rates ?? {}
-	return Object.values(rates)
-		.filter(rate => rate.currency && rate.currency !== official.value?.dollarCurrency)
-		.map(rate => ({ currency: rate.currency!, rate: toDecimal(rate.rate) }))
-		.filter((entry): entry is { currency: string, rate: Decimal } => entry.rate !== null)
-		.sort((left, right) => (left.currency === 'EUR' ? -1 : right.currency === 'EUR' ? 1 : left.currency.localeCompare(right.currency)))
-})
-
-// Keep the numbers fresh while the tab is visible.
+// The direction is remembered; the amount is not.
 onMounted(() => {
-	const timer = setInterval(() => {
-		if (document.visibilityState === 'visible') {
-			refresh()
+	try {
+		if (localStorage.getItem(DIRECTION_KEY) === 'fromBase') {
+			direction.value = 'fromBase'
 		}
-	}, config.refreshIntervalSeconds * 1000)
-	onBeforeUnmount(() => clearInterval(timer))
+	}
+	catch {
+		// Blocked storage: keep the default.
+	}
+	watch(direction, (value) => {
+		try {
+			localStorage.setItem(DIRECTION_KEY, value)
+		}
+		catch {
+			// Not critical.
+		}
+	})
 })
 
-const dollarText = computed(() => (officialDollar.value ? `${formatAmount(officialDollar.value)} Bs` : ''))
-const title = 'Dólar BCV hoy en Venezuela'
+const empty = computed(() => country.featured.every((rate) => {
+	const { current, next } = pairOf(rate)
+	return !current && !next
+}))
+
+const isHighest = (provider: string, currency: string) => provider === official?.slug && highest.value?.currency === currency
+
+const otherCurrencies = computed(() => Object.entries(country.otherCurrencies).flatMap(([code, entry]) => {
+	const quote = quoteFor(officialQuotes.value[code], period.value)
+	return quote ? [{ code, ...entry, quote }] : []
+}))
+
+function showNext() {
+	period.value = 'next'
+	window.scrollTo({ top: 0 })
+}
+
+// Title and description always use the rate in force, never the next one.
+const dollarText = computed(() => {
+	const dollar = official && officialQuotes.value[official.dollarCurrency]?.current
+	return dollar ? `${formatAmount(dollar.rate)} Bs` : ''
+})
+const heading = 'Dólar BCV hoy en Venezuela'
+const title = computed(() => (dollarText.value ? `Dólar BCV hoy: ${dollarText.value}` : heading))
 const description = computed(() => dollarText.value
-	? `Dólar BCV hoy: ${dollarText.value}. Compara con Binance P2P y el dólar promedio, y calcula montos en dólares, euros y bolívares.`
+	? `Dólar BCV hoy: ${dollarText.value}. Compara con el euro BCV, Binance P2P y el dólar promedio, y calcula montos en dólares, euros y bolívares.`
 	: 'Tasa oficial del BCV, dólar Binance P2P y dólar promedio en Venezuela, con calculadora de dólares, euros y bolívares.')
 
 useSeoMeta({
@@ -52,27 +74,26 @@ useSeoMeta({
 useHead({
 	link: [{ rel: 'canonical', href: `${config.siteUrl}/${country.code}` }],
 	script: computed(() => {
-		const list = officialList.value
-		if (!list || !official.value) {
-			return []
-		}
-		const specifications = Object.values(list.rates)
-			.filter(rate => rate.rate && rate.currency)
-			.map(rate => ({
+		const specifications = Object.values(officialQuotes.value)
+			.flatMap(pair => pair.current ?? [])
+			.map(quote => ({
 				'@type': 'ExchangeRateSpecification',
-				'currency': rate.currency,
+				'currency': quote.currency,
 				'currentExchangeRate': {
 					'@type': 'UnitPriceSpecification',
-					'price': rate.rate,
-					'priceCurrency': list.base_currency,
+					'price': quote.rate.toString(),
+					'priceCurrency': country.baseCurrency,
 				},
 			}))
+		if (!specifications.length) {
+			return []
+		}
 		return [{
 			type: 'application/ld+json',
 			innerHTML: JSON.stringify({
 				'@context': 'https://schema.org',
 				'@type': 'WebPage',
-				'name': title,
+				'name': heading,
 				'about': { '@type': 'Organization', 'name': 'Banco Central de Venezuela' },
 				'mainEntity': specifications,
 			}),
@@ -82,58 +103,92 @@ useHead({
 </script>
 
 <template>
-	<div class="flex flex-col gap-4 pt-6">
-		<section>
-			<h1 class="text-2xl font-bold sm:text-3xl">
-				{{ country.flag }} {{ title }}
+	<div class="flex flex-col gap-3 pt-4">
+		<div class="flex items-center justify-between gap-2">
+			<h1 class="text-xl font-bold sm:text-2xl">
+				{{ heading }}
 			</h1>
-			<p class="mt-1 text-sm text-muted">
-				Tasa oficial, mercado paralelo y promedio, en bolívares por dólar.
-			</p>
-		</section>
+			<UButton
+				icon="i-lucide-refresh-cw"
+				color="neutral"
+				variant="ghost"
+				class="size-11 justify-center"
+				aria-label="Actualizar tasas"
+				:loading="status === 'pending'"
+				@click="refresh()"
+			/>
+		</div>
 
-		<AdSlot name="top" />
+		<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" />
+		<p v-if="period === 'next' && nextStartsAt !== null" class="rounded-xl bg-primary/10 px-3 py-2 text-sm" role="status">
+			Con la tasa del {{ formatDay(nextStartsAt) }}, que aún no está vigente.
+		</p>
 
 		<UAlert
-			v-if="status === 'success' && data && Object.values(data).every(entry => !entry)"
+			v-if="empty && status !== 'pending'"
 			color="warning"
 			variant="subtle"
 			icon="i-lucide-cloud-off"
 			title="No pudimos obtener las tasas"
-			description="La fuente no respondió. Reintentaremos en unos minutos."
+			description="Las fuentes no respondieron. Reintentaremos en unos minutos."
+			:actions="[{ label: 'Reintentar', color: 'neutral', size: 'lg', onClick: () => refresh() }]"
 		/>
 
-		<section class="grid grid-cols-1 gap-4 md:grid-cols-3" aria-label="Tasas del dólar">
+		<ConversionForm v-model:text="amountText" v-model:direction="direction" :invalid="amount === undefined" />
+
+		<section class="grid grid-cols-1 items-start gap-3 md:grid-cols-2" aria-label="Tasas de cambio">
 			<RateCard
-				v-for="provider in country.providers"
-				:key="provider.slug"
-				:provider="provider"
-				:rates="data?.[provider.slug]"
+				v-for="rate in country.featured"
+				:key="`${rate.provider}:${rate.currency}`"
+				:rate="rate"
+				:pair="pairOf(rate)"
+				:period="period"
+				:amount="amount ?? null"
+				:direction="direction"
+				:highest="isHighest(rate.provider, rate.currency)"
+				:official="rate.provider === official?.slug"
+				:next-starts-at="nextStartsAt"
 				:loading="status === 'pending'"
+				@show-next="showNext"
 			/>
 		</section>
 
-		<GapCard :country="country" :rates="data" />
+		<GapCard :country="country" :quotes="quotes" :period="period" />
+
+		<UCard v-if="otherCurrencies.length" as="section" aria-labelledby="other-currencies" :ui="{ body: 'p-4 sm:p-4' }">
+			<h2 id="other-currencies" class="font-semibold">
+				Otras divisas del {{ official?.name }}
+			</h2>
+			<ul class="mt-1 grid grid-cols-1 gap-x-8 text-sm sm:grid-cols-3">
+				<li v-for="entry in otherCurrencies" :key="entry.code" class="flex min-h-9 items-center justify-between gap-2">
+					<span class="flex flex-wrap items-center gap-x-2">
+						<span>{{ entry.name }} <span class="text-muted">{{ entry.symbol }}</span></span>
+						<HighestValueTag
+							v-if="official && isHighest(official.slug, entry.code)"
+							:article="entry.article"
+							:rate="entry.quote.rate"
+							:next-starts-at="period === 'next' ? nextStartsAt : null"
+						/>
+					</span>
+					<span class="tabular text-right whitespace-nowrap">{{ formatRate(entry.quote.rate) }} Bs</span>
+				</li>
+			</ul>
+		</UCard>
+
+		<p class="text-xs text-muted">
+			<template v-if="readAt !== null">
+				Leído el {{ formatDayTime(readAt) }}, hora de Caracas.
+			</template>
+			Fuentes:
+			<template v-for="(provider, index) in country.providers.filter(entry => entry.url)" :key="provider.slug">
+				<template v-if="index"> y </template><a :href="provider.url" class="text-default underline" target="_blank" rel="noopener">{{ provider.name }}</a>
+			</template>.
+			Sitio independiente, sin afiliación con el BCV, organismos públicos ni Binance.
+		</p>
 
 		<AdSlot name="inFeed" />
 
-		<section v-if="otherCurrencies.length" aria-labelledby="other-currencies">
-			<UCard>
-				<template #header>
-					<h2 id="other-currencies" class="text-base font-semibold">
-						Otras divisas · {{ official?.name }}
-					</h2>
-				</template>
-				<ul class="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
-					<li v-for="entry in otherCurrencies" :key="entry.currency" class="flex justify-between gap-2 text-sm">
-						<span class="font-medium">{{ entry.currency }}</span>
-						<span class="tabular">{{ formatRate(entry.rate) }} Bs</span>
-					</li>
-				</ul>
-			</UCard>
-		</section>
-
-		<section class="prose-sm flex flex-col gap-2 text-sm text-muted">
+		<section class="flex flex-col gap-2 text-sm text-muted">
 			<h2 class="text-base font-semibold text-default">
 				¿Qué tasa usar?
 			</h2>

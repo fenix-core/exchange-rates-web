@@ -1,15 +1,6 @@
 <script setup lang="ts">
-import { COUNTRIES, findCountry } from '#shared/utils/catalog'
-
 // Floating action button available on every page. On phones the modal goes
 // fullscreen so the on-screen keyboard does not cover the result.
-const route = useRoute()
-const countryCode = computed(() => {
-	const param = route.params.country
-	const code = typeof param === 'string' ? param : ''
-	return findCountry(code)?.code ?? COUNTRIES[0]!.code
-})
-
 const open = ref(false)
 const isMobile = ref(false)
 
@@ -19,7 +10,7 @@ onMounted(() => {
 	query.addEventListener('change', event => (isMobile.value = event.matches))
 })
 
-const { country, data } = useCountryRates(countryCode.value)
+const { country, quotes, period, nextStartsAt } = useRateBoard(useActiveCountryCode())
 </script>
 
 <template>
@@ -39,7 +30,8 @@ const { country, data } = useCountryRates(countryCode.value)
 		/>
 
 		<template #body>
-			<CalculatorPanel :country="country" :rates="data" />
+			<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" class="mb-4" />
+			<CalculatorPanel :country="country" :quotes="quotes" :period="period" />
 		</template>
 	</UModal>
 </template>

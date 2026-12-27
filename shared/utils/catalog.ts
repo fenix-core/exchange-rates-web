@@ -11,6 +11,24 @@ export interface ProviderEntry {
 	kind: ProviderKind
 	/** Currency used as "the dollar" of this provider (USD, or USDT for P2P). */
 	dollarCurrency: string
+	/** Page of the source, linked from the footer of the rates. */
+	url?: string
+}
+
+/** A rate with its own card, in display order. */
+export interface FeaturedRate {
+	provider: string
+	currency: string
+	name: string
+	/** Name inside a sentence: "Hoy es el Euro BCV". */
+	article: string
+	source: string
+	/** Unit of a converted amount. */
+	symbol: string
+	/** Text of the round icon, when it is not the symbol. */
+	icon?: string
+	/** CSS custom property with the colour of the icon (`main.css`). */
+	color: string
 }
 
 export interface CurrencyEntry {
@@ -28,6 +46,9 @@ export interface CountryEntry {
 	baseCurrency: string
 	currencies: CurrencyEntry[]
 	providers: ProviderEntry[]
+	featured: FeaturedRate[]
+	/** Official currencies without a card. Not in `currencies`: the calculator does not accept them. */
+	otherCurrencies: Record<string, { name: string, article: string, symbol: string }>
 }
 
 export const COUNTRIES: CountryEntry[] = [
@@ -49,6 +70,7 @@ export const COUNTRIES: CountryEntry[] = [
 				description: 'Tasa oficial del Banco Central de Venezuela.',
 				kind: 'official',
 				dollarCurrency: 'USD',
+				url: 'https://www.bcv.org.ve/',
 			},
 			{
 				slug: 'binance',
@@ -56,6 +78,7 @@ export const COUNTRIES: CountryEntry[] = [
 				description: 'Precio de compra del USDT en el mercado P2P de Binance (referencia paralela).',
 				kind: 'parallel',
 				dollarCurrency: 'USDT',
+				url: 'https://p2p.binance.com/',
 			},
 			{
 				slug: 'promedio',
@@ -65,6 +88,17 @@ export const COUNTRIES: CountryEntry[] = [
 				dollarCurrency: 'USD',
 			},
 		],
+		featured: [
+			{ provider: 'bcv', currency: 'USD', name: 'Dólar BCV', article: 'el Dólar BCV', source: 'BCV · oficial', symbol: '$', color: '--coin-usd' },
+			{ provider: 'bcv', currency: 'EUR', name: 'Euro BCV', article: 'el Euro BCV', source: 'BCV · oficial', symbol: '€', color: '--coin-eur' },
+			{ provider: 'binance', currency: 'USDT', name: 'USDT', article: 'el USDT', source: 'Binance P2P · referencia', symbol: '₮', color: '--coin-usdt' },
+			{ provider: 'promedio', currency: 'USD', name: 'Promedio', article: 'el Promedio', source: 'Dólar BCV y USDT · referencia', symbol: '$', icon: '≈', color: '--coin-average' },
+		],
+		otherCurrencies: {
+			CNY: { name: 'Yuan', article: 'el yuan', symbol: '¥' },
+			RUB: { name: 'Rublo', article: 'el rublo', symbol: '₽' },
+			TRY: { name: 'Lira turca', article: 'la lira turca', symbol: '₺' },
+		},
 	},
 ]
 

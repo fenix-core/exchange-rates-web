@@ -1,46 +1,38 @@
-import type { ApiRatesList } from '#shared/types/api'
 import type { CountryEntry } from '#shared/utils/catalog'
-import type { ProviderRates } from '~/composables/useCountryRates'
-import { toDecimal, type Decimal } from './decimal'
+import type { Decimal } from './decimal'
+import { quoteFor, type Period, type QuotePair } from './validity'
 
-export function rateOf(list: ApiRatesList | null | undefined, currency: string): Decimal | null {
-	return toDecimal(list?.rates[currency]?.rate)
-}
+/** Classified rates: provider slug → currency → current and next. */
+export type CountryQuotes = Record<string, Record<string, QuotePair>>
 
 /**
  * Base-currency rates the calculator uses for a chosen "dollar" provider.
  * EUR (and the other fiat currencies) always come from the official source;
  * USDT always from the P2P market.
  */
-export function buildCalculatorRates(country: CountryEntry, rates: ProviderRates, dollarProvider: string): Record<string, Decimal> {
+export function buildCalculatorRates(country: CountryEntry, quotes: CountryQuotes, dollarProvider: string, period: Period): Record<string, Decimal> {
 	const official = country.providers.find(provider => provider.kind === 'official')
 	const parallel = country.providers.find(provider => provider.kind === 'parallel')
-	const result: Record<string, Decimal> = {}
-
-	const officialList = official ? rates[official.slug] : null
-	for (const [currency, rate] of Object.entries(officialList?.rates ?? {})) {
-		const value = toDecimal(rate.rate)
-		if (value) {
-			result[currency] = value
-		}
-	}
-
-	if (parallel) {
-		const usdt = rateOf(rates[parallel.slug], parallel.dollarCurrency)
-		if (usdt) {
-			result[parallel.dollarCurrency] = usdt
-		}
-	}
-
 	const chosen = country.providers.find(provider => provider.slug === dollarProvider)
-	const dollar = chosen ? rateOf(rates[chosen.slug], chosen.dollarCurrency) : null
-	if (dollar) {
-		result.USD = dollar
+	const rateOf = (slug: string, currency: string) => quoteFor(quotes[slug]?.[currency], period)?.rate
+	const result: Record<string, Decimal | undefined> = {}
+
+	if (official) {
+		for (const currency of Object.keys(quotes[official.slug] ?? {})) {
+			result[currency] = rateOf(official.slug, currency)
+		}
+	}
+	if (parallel) {
+		result[parallel.dollarCurrency] = rateOf(parallel.slug, parallel.dollarCurrency)
+	}
+	if (chosen) {
+		// No fallback to another source: the total would not match the chosen name.
+		result.USD = rateOf(chosen.slug, chosen.dollarCurrency)
 	}
 
 	// Only currencies the calculator knows how to name.
 	const known = new Set(country.currencies.map(currency => currency.code))
-	return Object.fromEntries(Object.entries(result).filter(([code]) => known.has(code)))
+	return Object.fromEntries(Object.entries(result).filter((entry): entry is [string, Decimal] => known.has(entry[0]) && entry[1] !== undefined))
 }
 
 /** Percentage by which `parallel` is above `official` (the "brecha cambiaria"). */

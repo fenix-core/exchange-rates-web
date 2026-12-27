@@ -11,8 +11,12 @@ export default defineEventHandler(async (event) => {
 
 	await requireHumanOrInternal(event)
 
+	// `true` is the only accepted value; anything else is the default reading.
+	const next = getQuery(event).next === 'true'
+
 	try {
-		return await fetchProviderRates(country, provider)
+		// `null` (no next rate yet) goes out as 204.
+		return await fetchProviderRates(country, provider, next)
 	}
 	catch {
 		throw createError({ statusCode: 502, statusMessage: 'Rates source unavailable' })

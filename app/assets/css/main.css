@@ -9,3 +9,20 @@
 .tabular {
 	font-variant-numeric: tabular-nums;
 }
+
+/* One fixed colour per currency (icon only, never for text). */
+:root {
+	--coin-usd: #257de0;
+	--coin-eur: #f47230;
+	--coin-usdt: #00b894;
+	--coin-average: #334155;
+	--coin-other: #64748b;
+}
+
+.dark {
+	--coin-usd: #338ced;
+	--coin-eur: #e76624;
+	--coin-usdt: #00a888;
+	--coin-average: #cbd5e1;
+	--coin-other: #94a3b8;
+}

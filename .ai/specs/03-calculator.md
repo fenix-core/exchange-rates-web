@@ -1,0 +1,38 @@
+# Spec 03 — Calculadora (W1.3)
+
+La pantalla, las reglas del teclado, la tecla `=` y los casos de prueba son los del [spec 06 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/06-calculator.md). Aquí está cómo se llega desde lo que existe y lo propio de la web.
+
+## De hoy a lo definido
+
+| Hoy | Pasa a ser |
+|---|---|
+| Ventana abierta con un botón flotante | Página `/ve/calculadora` |
+| Resultado en `$ = Bs`, sin elegir | **"Total en"** con la lista de monedas, y una fila por cada otra moneda |
+| Un botón copia la línea completa | Copiar el total y copiar cada fila |
+| `$ Bs €`: insertan donde está el cursor, y `1$ + 2$` más `€` da error | Teclas con nombre, incluido `₮ USDT`, que **reemplazan** la moneda del monto |
+| Sin tecla `=` ni recientes | `=` guarda en recientes y sigue desde el resultado |
+| "Tasa del dólar": BCV, Binance o Promedio | Se conserva, en Opciones. Por defecto BCV. Si no es BCV, el total y las tasas usadas dicen cuál es |
+| "Números sin moneda se leen como" | Se conserva, en Opciones. Por defecto dólares |
+
+`app/utils/calculator.ts` **no cambia** su gramática ni sus pruebas: la app las portará. Solo se le agregan monedas del catálogo (`mt` para Mi tasa en W1.4, `cop` en W3).
+
+## Teclado
+
+- La lógica va en `app/utils/expression-input.ts`: función pura que recibe texto, selección y tecla, y devuelve texto y cursor. Sin Vue ni DOM, para portarla con sus casos.
+- **Teléfono:** teclado propio e `inputmode="none"`, para que no se abra el del sistema.
+- **Escritorio:** se escribe con el teclado físico. Dígitos, operadores, `$`, `€` y borrar pasan por la misma función; Enter equivale a `=`. Los nombres (`usdt`, `bs`) se escriben libres y los valida la gramática. Los botones siguen disponibles.
+- Lo pegado no se corrige: se valida.
+
+## Datos guardados
+
+En `localStorage`, clave `calculator:last` como hoy, con número de versión: expresión, moneda del total, opciones y hasta 20 recientes. Lo guardado por la versión actual se lee sin error. La [política de privacidad](../../app/pages/privacidad.vue) debe mencionar los recientes y Mi tasa.
+
+## Criterios de aceptación
+
+- [ ] Las pruebas actuales de `calculator.test.ts` siguen pasando sin tocarlas.
+- [ ] Toda la tabla de teclas y las cifras del spec de la app, como pruebas de `expression-input` y `calculator`.
+- [ ] 20.000 secuencias de teclas al azar no producen dos monedas en un monto.
+- [ ] `$1` y luego `€` queda `€1`; `1$ + 2$` y luego `€` queda `1$ + 2€`.
+- [ ] Cambiar la moneda del total no altera la expresión.
+- [ ] Con las cuatro monedas básicas cabe sin desplazarse a 360 × 780, sin contar las barras del navegador.
+- [ ] La página no carga ningún anuncio ni su script.

@@ -19,6 +19,20 @@ El navegador nunca llama a la API: pide a `/api/rates/{country}/{provider}` y el
 
 El plugin `page-cache` quita las cabeceras condicionales de la petición y fija `max-age=0, s-maxage=…`. Sin él, el navegador reutiliza su copia y el visitante ve tasas viejas.
 
+### Datos viejos
+
+`swr` de Nitro entrega lo guardado **sin importar su antigüedad** y lo renueva por detrás. Tras un rato sin visitas, la primera persona recibe la página y las tasas de la última visita, quizá de ayer. Comprobado en el código de `nitropack` 2.14.0; no reproducido en producción.
+
+Pendiente en W1.1 ([spec 02](02-portal.md)):
+
+- La respuesta del BFF incluye la hora de lectura. Si el dato tiene más de 5 minutos, el BFF espera a la API en vez de entregarlo; si la API falla, lo entrega con su hora.
+- Al abrir la página, el navegador vuelve a pedir si la lectura tiene más de 2 minutos y clasifica de nuevo la vigencia.
+- La página muestra siempre la hora de lectura.
+
+## Próxima tasa (pendiente, W1.1)
+
+`/api/rates/{country}/{provider}?next=true` consulta `?next=true` en la API, con su propia clave de caché. Solo se acepta ese valor; otro parámetro se ignora. El `404` de la API se guarda 60 s como "sin próxima" y llega a la página como `null`, no como error.
+
 ## Captcha
 
 Evita que el BFF sea un espejo gratuito de la API y que tráfico de bots ponga en riesgo la cuenta de AdSense.

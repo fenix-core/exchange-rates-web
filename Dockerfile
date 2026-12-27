@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:26.15-alpine AS builder
+FROM node:26.15.1-alpine3.25 AS builder
 WORKDIR /app
 # Node no longer bundles corepack; pnpm comes from `packageManager` in package.json.
 RUN npm install -g corepack@0.37.0 && corepack enable
@@ -10,7 +10,7 @@ COPY . .
 RUN pnpm build
 
 # Nitro output is self-contained: no node_modules in the runtime image.
-FROM node:26.15-alpine
+FROM node:26.15.1-alpine3.25
 ARG BUILD_VERSION=dev
 LABEL org.opencontainers.image.title="exchange-rates-web" \
       org.opencontainers.image.licenses="BUSL-1.1" \

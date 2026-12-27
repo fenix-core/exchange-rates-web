@@ -11,6 +11,15 @@
 | `/privacidad` | Política de privacidad, prerenderizada |
 | `/sitemap.xml`, `/robots.txt`, `/ads.txt` | Generadas desde la configuración |
 
+## Errores conocidos
+
+| Error | Dónde | Se corrige en |
+|---|---|---|
+| Rotula "Vigente" una tasa con fecha futura. Pasa hoy con lo que responde producción | `app/components/RateCard.vue` | W1.1 |
+| Tras un rato sin visitas, la primera muestra datos viejos | Caché `swr` ([spec 01](../specs/01-bff-cache-captcha.md)) | W1.1 |
+| Sube en rojo y baja en verde, al revés de lo definido, y sin el monto de la variación | `app/components/RateCard.vue` | W1.1 |
+| Pulsar `€` tras `1$ + 2$` produce un error | `app/components/CalculatorPanel.vue` | W1.3 |
+
 ## Funciona solo con configuración
 
 - **Captcha** (Turnstile o reCAPTCHA v3): apagado si falta alguna de sus variables.
@@ -24,4 +33,12 @@ Variables en [`.env.example`](../../.env.example).
 
 ## No existe todavía
 
-Gráfico histórico, snippet del widget, analítica y banner de cookies.
+Próxima tasa, mayor valor, menú, página de diferencias, compartir, tasa personalizada, gráfico histórico, consulta por fecha, snippet del widget, analítica y banner de cookies. Las entregas y su orden están en el [spec 02](../specs/02-portal.md).
+
+## Pendientes con responsable
+
+| Pendiente | Responsable | Antes de |
+|---|---|---|
+| Aprobar los specs 02 a 04 y el ADR 0002 | Edwin | W1.1 |
+| Desplegar la API con PostgreSQL y la web, y elegir el subdominio | Edwin | W2; W0 cuanto antes |
+| Solicitar AdSense con el sitio publicado | Edwin | Mostrar anuncios |

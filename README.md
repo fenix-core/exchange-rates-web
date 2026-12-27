@@ -1,6 +1,6 @@
 # exchange-rates-web
 
-Web frontend for [exchange-rates-api](https://github.com/fenix-core/exchange-rate-api): today's rates per country (Venezuela first: BCV, Binance P2P, dollar average), the official/parallel gap, and a mixed-currency calculator (`100$ + 1000Bs` → `101 $ = 101.000,00 Bs`). Monetized with AdSense and protected by a captcha gate.
+Web frontend for [exchange-rates-api](https://github.com/fenix-core/exchange-rates-api): today's rates per country (Venezuela first: BCV, Binance P2P, dollar average), the official/parallel gap, and a mixed-currency calculator (`100$ + 1000Bs` → `101 $ = 101.000,00 Bs`). Monetized with AdSense and protected by a captcha gate.
 
 Built with Nuxt 4 (SSR + SPA hydration) and Nuxt UI. Decision record: [`.ai/decisions/0001-nuxt-ssr.md`](.ai/decisions/0001-nuxt-ssr.md).
 
@@ -40,7 +40,7 @@ shared/utils/catalog.ts       countries, providers and currency aliases
 
 ## Docker image
 
-Publishing a GitHub **Release** runs CI and then pushes the image to the configured container registry — same contract as the rest of the ecosystem (`exchange-rate-api`, `optibienestar-360-*`), one registry set by repo variables:
+Publishing a GitHub **Release** runs CI and then pushes the image to the configured container registry — same contract as the rest of the ecosystem (`exchange-rates-api`, `optibienestar-360-*`), one registry set by repo variables:
 
 | Name | Kind | Default | Purpose |
 |---|---|---|---|

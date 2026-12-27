@@ -1,6 +1,6 @@
 name: Docker Build & Publish on Release
 
-# Same registry contract as the rest of the ecosystem (exchange-rate-api,
+# Same registry contract as the rest of the ecosystem (exchange-rates-api,
 # optibienestar-360-*): ONE registry, fully configurable through repo variables.
 #   DOCKER_HUB_REGISTRY    login endpoint (default docker.io; e.g. ghcr.io)
 #   DOCKER_HUB_REPOSITORY  image name (default <DOCKER_HUB_USERNAME>/exchange-rates-web;

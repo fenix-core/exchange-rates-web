@@ -41,4 +41,5 @@ Próxima tasa, mayor valor, menú, página de diferencias, compartir, tasa perso
 |---|---|---|
 | Aprobar los specs 02 a 04 y el ADR 0002 | Edwin | W1.1 |
 | Desplegar la API con PostgreSQL y la web, y elegir el subdominio | Edwin | W2; W0 cuanto antes |
+| Leer en Gaceta Oficial la reforma del COT de 2026 ([spec 02](../specs/02-portal.md#mayor-valor)) | Edwin | Publicar `/ve/acerca-de-las-tasas` |
 | Solicitar AdSense con el sitio publicado | Edwin | Mostrar anuncios |

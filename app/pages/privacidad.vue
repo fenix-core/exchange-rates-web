@@ -16,7 +16,7 @@ useSeoMeta({
 
 		<p>
 			{{ config.siteName }} muestra tasas de cambio de referencia. No pedimos registro ni datos personales para usar
-			el sitio. La calculadora funciona en tu navegador. Tu última operación y el sentido de la conversión se guardan
+			el sitio. La calculadora funciona en tu navegador. Tu última operación, los cálculos recientes, las opciones y el sentido de la conversión se guardan
 			solo en tu dispositivo.
 		</p>
 

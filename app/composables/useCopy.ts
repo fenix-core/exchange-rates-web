@@ -1,6 +1,6 @@
-/** Copies text and reports it for a moment. */
+/** Copies text; `copied` holds it for a moment. */
 export function useCopy() {
-	const copied = ref(false)
+	const copied = ref<string | null>(null)
 	let timer: ReturnType<typeof setTimeout> | undefined
 
 	async function copy(text: string) {
@@ -11,9 +11,9 @@ export function useCopy() {
 			// Clipboard denied: nothing else to do.
 			return
 		}
-		copied.value = true
+		copied.value = text
 		clearTimeout(timer)
-		timer = setTimeout(() => (copied.value = false), 1500)
+		timer = setTimeout(() => (copied.value = null), 1500)
 	}
 
 	onBeforeUnmount(() => clearTimeout(timer))

@@ -37,6 +37,11 @@ export interface CurrencyEntry {
 	name: string
 	/** Lowercase tokens the calculator accepts for this currency. */
 	aliases: string[]
+	/** How the calculator lists it. The dollar's source depends on the chosen rate. */
+	plural: string
+	source: string
+	/** CSS custom property with the colour of the icon (`main.css`). */
+	color: string
 }
 
 export interface CountryEntry {
@@ -58,10 +63,10 @@ export const COUNTRIES: CountryEntry[] = [
 		flag: '🇻🇪',
 		baseCurrency: 'VES',
 		currencies: [
-			{ code: 'VES', symbol: 'Bs', name: 'Bolívar', aliases: ['bs', 'bs.', 'bss', 'ves', 'bolivar', 'bolivares', 'bolívar', 'bolívares'] },
-			{ code: 'USD', symbol: '$', name: 'Dólar', aliases: ['$', 'usd', 'us$', 'dolar', 'dolares', 'dólar', 'dólares'] },
-			{ code: 'EUR', symbol: '€', name: 'Euro', aliases: ['€', 'eur', 'euro', 'euros'] },
-			{ code: 'USDT', symbol: '₮', name: 'Tether', aliases: ['₮', 'usdt'] },
+			{ code: 'VES', symbol: 'Bs', name: 'Bolívar', aliases: ['bs', 'bs.', 'bss', 'ves', 'bolivar', 'bolivares', 'bolívar', 'bolívares'], plural: 'Bolívares', source: 'Moneda local', color: '--coin-other' },
+			{ code: 'USD', symbol: '$', name: 'Dólar', aliases: ['$', 'usd', 'us$', 'dolar', 'dolares', 'dólar', 'dólares'], plural: 'Dólares', source: 'Tasa oficial', color: '--coin-usd' },
+			{ code: 'EUR', symbol: '€', name: 'Euro', aliases: ['€', 'eur', 'euro', 'euros'], plural: 'Euros BCV', source: 'Tasa oficial', color: '--coin-eur' },
+			{ code: 'USDT', symbol: '₮', name: 'Tether', aliases: ['₮', 'usdt'], plural: 'USDT', source: 'Binance P2P · referencia', color: '--coin-usdt' },
 		],
 		providers: [
 			{

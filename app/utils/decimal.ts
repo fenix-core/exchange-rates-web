@@ -27,6 +27,11 @@ export function formatAmount(value: Decimal, decimals = 2): string {
 	return negative && !/^[0.,]+$/.test(body) ? `-${body}` : body
 }
 
+/** Like `formatAmount`, with a real minus sign, as shown on screen and copied. */
+export function formatMoney(value: Decimal): string {
+	return formatAmount(value).replace('-', '−')
+}
+
 /** Rates below 1 (inverted ones) need more decimals to be meaningful. */
 export function formatRate(value: Decimal): string {
 	return formatAmount(value, value.abs().lt(1) ? 6 : 2)

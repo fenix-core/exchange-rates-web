@@ -39,15 +39,15 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 
 ## Navegación
 
-- **Teléfono:** menú lateral con botón arriba a la izquierda y barra inferior fija: Tasas · Diferencias · Calculadora · Historial. Reemplaza el botón flotante de la calculadora. Historial aparece en W2.
+- **Teléfono:** menú lateral con botón arriba a la izquierda y barra inferior fija: Tasas · Diferencias · Calculadora · Historial. Reemplaza el botón flotante, que hoy enlaza a la calculadora. Historial aparece en W2.
 - **Escritorio** (desde 1024 px): los mismos enlaces en la cabecera, sin barra inferior.
 - Son enlaces reales (`NuxtLink`): el botón de volver del navegador funciona sin código propio.
 - Personalizar la barra llega en W3, cuando hay cinco secciones.
 
 ## Tasas (`/ve`)
 
-1. **Vigente · Próxima**, solo si hay próxima. Siempre empieza en Vigente, no se guarda y se conserva al cambiar de página.
-2. **Conversión:** un monto y el sentido `Divisa → Bs` o `Bs → Divisa`, aplicado a todas las tarjetas.
+1. **Vigente · Próxima**, solo si hay próxima. Selector compacto junto al título; en el teléfono, debajo. La próxima lleva su fecha en pequeño (`lun 28/12`). Siempre empieza en Vigente, no se guarda y se conserva al cambiar de página.
+2. **Conversión:** un monto y el sentido `Divisa → Bs` o `Bs → Divisa`, aplicado a todas las tarjetas. Campo y sentido en una sola fila cuando caben: las tasas deben verse sin desplazarse.
 3. **Tarjetas:** Dólar BCV, Euro BCV, USDT y Promedio. Ícono, nombre, fuente, valor, variación en monto y porcentaje, vigencia y franja de la próxima con el monto ya convertido.
 4. **Otras divisas del BCV:** CNY, RUB y TRY, en lista compacta.
 5. **Pie:** hora de lectura, fuentes con enlace y texto de no afiliación.

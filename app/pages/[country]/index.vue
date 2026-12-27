@@ -104,10 +104,12 @@ useHead({
 
 <template>
 	<div class="flex flex-col gap-3 pt-4">
-		<div class="flex items-center justify-between gap-2">
-			<h1 class="text-xl font-bold sm:text-2xl">
+		<div class="flex flex-wrap items-center gap-x-2">
+			<h1 class="min-w-0 flex-1 text-lg font-bold sm:text-2xl">
 				{{ heading }}
 			</h1>
+			<!-- Next to the title; on phones it wraps to its own line. -->
+			<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" class="order-last w-full sm:order-none sm:w-auto" />
 			<UButton
 				icon="i-lucide-refresh-cw"
 				color="neutral"
@@ -119,7 +121,6 @@ useHead({
 			/>
 		</div>
 
-		<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" />
 		<p v-if="period === 'next' && nextStartsAt !== null" class="rounded-xl bg-primary/10 px-3 py-2 text-sm" role="status">
 			Con la tasa del {{ formatDay(nextStartsAt) }}, que aún no está vigente.
 		</p>
@@ -198,8 +199,8 @@ useHead({
 				(mercado paralelo) y el <strong>dólar promedio</strong> es la media simple de ambas.
 			</p>
 			<p>
-				Usa el botón <strong>Calculadora</strong> para combinar montos, por ejemplo
-				<span class="font-mono">100$ + 1000Bs</span>, y obtener el total en ambas monedas.
+				Usa la <NuxtLink :to="`/${country.code}/calculadora`" class="text-default underline">calculadora</NuxtLink> para combinar montos, por ejemplo
+				<span class="font-mono">100$ + 1000Bs</span>, y obtener el total en la moneda que elijas.
 			</p>
 		</section>
 

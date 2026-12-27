@@ -63,6 +63,12 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 
 La moneda del BCV con la tasa más alta de las cinco lleva la etiqueta "Mayor valor ⓘ", también si está en la lista de otras divisas. Se calcula; no se fija en el euro. Al tocarla explica la MMV o TCMMV. No tiene tarjeta propia.
 
+El texto, las normas y las fuentes están en el [spec 01 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/01-domain-rules.md). Para la etiqueta y para `/ve/acerca-de-las-tasas`:
+
+- La MMV se usa para expresar multas; no se afirma que todos los impuestos la usen.
+- MMV y Unidad Tributaria no son lo mismo. No se escribe que equivalen hasta leer la reforma de 2026 en Gaceta Oficial.
+- El sitio no calcula multas ni impuestos, y lo dice.
+
 ### Números
 
 - `1.234,56`, a la derecha, con dígitos tabulares. Positivos en verde con `+`; **negativos en rojo con `−`**; siempre con flecha y con el mismo signo en monto y porcentaje.

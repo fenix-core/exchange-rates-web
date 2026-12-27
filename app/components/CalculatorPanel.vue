@@ -140,7 +140,7 @@ const dollarOptions = computed(() => props.country.providers)
 			</template>
 		</UInput>
 
-		<div class="grid grid-cols-9 gap-1">
+		<div class="grid grid-cols-5 gap-1 sm:grid-cols-9">
 			<UButton
 				v-for="key in QUICK_KEYS"
 				:key="key"

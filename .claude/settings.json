@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./pnpm-lock.yaml)",
+      "Read(./.nuxt/**)",
+      "Read(./.output/**)",
+      "Read(./node_modules/**)"
+    ]
+  }
+}

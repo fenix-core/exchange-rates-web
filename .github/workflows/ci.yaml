@@ -6,11 +6,15 @@ on:
       - main
     paths-ignore:
       - '**/*.md'
+      - '.ai/**'
+      - '.claude/**'
   pull_request:
     branches:
       - main
     paths-ignore:
       - '**/*.md'
+      - '.ai/**'
+      - '.claude/**'
   # Reused by publish.yaml: an image is only published from code that passes CI.
   workflow_call:
 

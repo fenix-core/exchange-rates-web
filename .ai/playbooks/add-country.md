@@ -1,0 +1,9 @@
+# Agregar un país o un proveedor
+
+Requisito: la API ya sirve `/v1/{country}/{provider}`. Si no, empezar por el playbook [new-provider](https://github.com/fenix-core/exchange-rates-api/blob/main/.ai/playbooks/new-provider.md) de la API.
+
+1. **Catálogo:** agregar la entrada en `shared/utils/catalog.ts`. `dollarCurrency` es la moneda que hace de dólar en ese proveedor (USD, o USDT en P2P). El BFF y el sitemap la toman de ahí.
+2. **Cache de página** (solo país nuevo): agregar `/{country}` con `swr` en `routeRules` de `nuxt.config.ts`; no sale del catálogo.
+3. **Textos:** título, descripción y nombre de la moneda de `app/pages/[country]/index.vue` están escritos para Venezuela. Con un segundo país hay que sacarlos del catálogo.
+4. **Entrada del sitio:** `/` redirige a `/ve` y el logo de `AppHeader.vue` también. Decidir qué muestran cuando haya más de un país.
+5. **Verificar:** `pnpm typecheck && pnpm test && pnpm build`, y abrir la página nueva con `pnpm dev`.

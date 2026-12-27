@@ -54,16 +54,16 @@ jobs:
 
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Push to docker repository
         run: echo "Pushing to Docker repository ${{ env.DOCKER_HUB_REPOSITORY }} alpine"
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Login to container registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@v4.8.0
         with:
           registry: ${{ env.DOCKER_HUB_REGISTRY }}
           username: ${{ vars.DOCKER_HUB_USERNAME }}
@@ -71,7 +71,7 @@ jobs:
 
       - name: Docker metadata (Alpine)
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@v6.2.0
         with:
           images: ${{ env.DOCKER_HUB_REPOSITORY }}
           flavor: |
@@ -83,7 +83,7 @@ jobs:
       # linux/amd64 covers the Contabo VPS and Docker Desktop. Add
       # `linux/arm64` here (same job, multi-arch manifest) if ARM hosts appear.
       - name: Build and push Docker Alpine image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: ./Dockerfile

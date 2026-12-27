@@ -7,7 +7,7 @@ Built with Nuxt 4 (SSR + SPA hydration) and Nuxt UI. Decision record: [`.ai/deci
 ## Setup
 
 ```bash
-nvm use                               # Node 26.15 (.nvmrc)
+nvm use                               # Node 26.15.1 (.nvmrc)
 git config core.hooksPath .githooks   # blocks direct pushes to main
 pnpm install
 cp .env.example .env                  # everything optional for local dev

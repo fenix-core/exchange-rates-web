@@ -8,7 +8,7 @@
 |---|---|
 | `/` | Redirige a `/ve` mientras haya un solo país |
 | `/ve` | Vigente y próxima, conversión, tarjetas de Dólar BCV, Euro BCV, USDT y Promedio, buscador, mayor valor, cálculo del promedio, otras divisas del BCV colapsadas, brecha cambiaria |
-| `/ve/calculadora` | Calculadora mixta (`100$ + 3000Bs`), igual a la de la app: teclado propio, total en la moneda elegida, copiar, recientes y opciones. Desde 768 px, con la lista de tasas al lado |
+| `/ve/calculadora` | Calculadora mixta (`100$ + 3000Bs`), igual a la de la app: teclado propio, total en la moneda elegida, copiar, recientes, opciones y formato de los números. Desde 768 px, con la lista de tasas al lado |
 | `/privacidad` | Política de privacidad, prerenderizada |
 | `/sitemap.xml`, `/robots.txt`, `/ads.txt` | Generadas desde la configuración |
 
@@ -29,7 +29,7 @@ Variables en [`.env.example`](../../.env.example).
 
 ## Pruebas
 
-`pnpm test` cubre la calculadora y su teclado, el buscador, la vigencia, la conversión y las caches. No hay pruebas de componentes ni de punta a punta.
+`pnpm test` cubre la calculadora y su teclado, el formato y la lectura de los números, el buscador, la vigencia, la conversión y las caches. No hay pruebas de componentes ni de punta a punta.
 
 ## No existe todavía
 

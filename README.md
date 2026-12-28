@@ -35,6 +35,8 @@ app/
   utils/validity.ts           which rate is in force (pure, with tests)
   utils/calculator.ts         expression parser/evaluator (Decimal, no floats)
   utils/rate-search.ts        search box (pure, with tests)
+  utils/number-format.ts      1.234,56 or 1,234.56 in the calculator (pure, with tests)
+  utils/calculator-reading.ts hint under the expression (pure, with tests)
   utils/sections.ts           sections of the menu
   utils/expression-input.ts   calculator keypad (pure, with tests)
 server/

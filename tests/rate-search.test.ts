@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { COUNTRIES } from '../shared/utils/catalog'
-import { searchRates } from '../app/utils/rate-search'
+import { matchesSearch, searchRates } from '../app/utils/rate-search'
 
 const country = COUNTRIES[0]!
 const all = [...country.featured, ...country.otherCurrencies]
@@ -24,6 +24,17 @@ describe('searchRates', () => {
 
 	it('returns everything without a query', () => {
 		expect(find('  ')).toHaveLength(all.length)
+	})
+})
+
+describe('matchesSearch', () => {
+	it.each([
+		['bolivar', true],
+		['ORÍGEN local', false],
+		['moneda bs', true],
+		['', true],
+	])('%s: %s', (query, expected) => {
+		expect(matchesSearch(['Bolívares', 'VES', 'Moneda local', 'bs'], query)).toBe(expected)
 	})
 })
 

@@ -101,7 +101,7 @@ Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público
 
 - `/ve` en español y `/en/ve` en inglés, cada una con su título, descripción, canonical y `hreflang`. El idioma está en la dirección, no solo en el navegador: si no, el buscador no ve el inglés.
 - Selector junto al tema. La elección se recuerda; no se redirige sola a nadie.
-- Los números siguen como `1.234,56` en los dos idiomas: es lo que acepta la calculadora, y `1.234` significaría otra cosa.
+- El idioma no cambia los números: `1.234,56` en los dos. En la calculadora se elige aparte ([spec 03](03-calculator.md#formato-de-los-números)).
 - La regla "textos de UI en español" del ADR 0009 del hub debe ajustarse.
 
 ## En qué se aparta de la app

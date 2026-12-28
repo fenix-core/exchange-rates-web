@@ -28,13 +28,13 @@ export function formatAmount(value: Decimal, decimals = 2): string {
 }
 
 /** Like `formatAmount`, with a real minus sign, as shown on screen and copied. */
-export function formatMoney(value: Decimal): string {
-	return formatAmount(value).replace('-', '−')
+export function formatMoney(value: Decimal, decimals = 2): string {
+	return formatAmount(value, decimals).replace('-', '−')
 }
 
 /** Rates below 1 (inverted ones) need more decimals to be meaningful. */
-export function formatRate(value: Decimal): string {
-	return formatAmount(value, value.abs().lt(1) ? 6 : 2)
+export function formatRate(value: Decimal, decimals = 2): string {
+	return formatAmount(value, value.abs().lt(1) ? 6 : decimals)
 }
 
 /** `+0,25` or `−2,93`. A value that rounds to zero carries no sign. */

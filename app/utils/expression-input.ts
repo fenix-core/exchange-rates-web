@@ -199,9 +199,16 @@ export function pressKey(input: ExpressionInput, key: ExpressionKey, currencies:
 	}
 }
 
-/** What the keypad writes, as the grammar reads it: `−,5$` → `-0,5$`. */
+/**
+ * What was written, as the grammar reads it: `−,5$` → `-0,5$`. The comma is the
+ * decimal separator, so `1,500` is one and a half: a fourth decimal keeps the
+ * grammar from taking it for thousands.
+ */
 export function toGrammar(text: string): string {
-	return text.replaceAll('−', '-').replace(/(^|[^\d.,]),(?=\d)/g, '$10,')
+	return text
+		.replaceAll('−', '-')
+		.replace(/(^|[^\d.,]),(?=\d)/g, '$10,')
+		.replace(/(?<![\d.,])(\d+,\d{3})(?!\d|[.,]\d)/g, '$10')
 }
 
 /** Still being written (`100$ +`, `(`, `5 × $`, `5,$`): not an error yet. */

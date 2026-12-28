@@ -29,7 +29,8 @@ export function useRateBoard(countryCode: string) {
 	// A reading cannot come from the future: this corrects clocks that run late.
 	const clock = computed(() => Math.max(now.value, ...readTimes.value))
 
-	const quotes = computed<CountryQuotes>(() => Object.fromEntries(country.providers.map((provider) => {
+	const official = country.providers.find(provider => provider.kind === 'official')
+	const published = computed<CountryQuotes>(() => Object.fromEntries(country.providers.map((provider) => {
 		const readings = data.value?.[provider.slug]
 		const currencies = new Set([...Object.keys(readings?.current?.rates ?? {}), ...Object.keys(readings?.next?.rates ?? {})])
 		return [provider.slug, Object.fromEntries([...currencies].map(currency => [
@@ -38,7 +39,17 @@ export function useRateBoard(countryCode: string) {
 		]))]
 	})))
 
-	const official = country.providers.find(provider => provider.kind === 'official')
+	const quotes = computed<CountryQuotes>(() => {
+		const dollar = official && published.value[official.slug]?.[official.dollarCurrency]
+		return {
+			...published.value,
+			...Object.fromEntries(country.providers.filter(provider => provider.kind === 'cross').map(({ slug, dollarCurrency }) => [
+				slug,
+				{ [dollarCurrency]: crossQuotes(dollarCurrency, dollar, published.value[slug]?.USD?.current ?? null) },
+			])),
+		}
+	})
+
 	const officialQuotes = computed(() => (official ? quotes.value[official.slug] ?? {} : {}))
 	/** Day from which the next official rate applies, if one is published. */
 	const nextStartsAt = computed(() => {

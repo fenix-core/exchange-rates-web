@@ -24,7 +24,7 @@ export interface Quote {
 	startsAt: number | null
 	/** Versus the previous rate, as computed by the API. */
 	change: RateChange | null
-	/** Rates an average was made with. */
+	/** Rates an average or a cross rate was made with. */
 	sources?: Array<{ currency: string, rate: Decimal }>
 }
 
@@ -98,6 +98,33 @@ export function resolveQuotes(kind: ProviderKind, currency: string, readings: Pr
 		}
 	}
 	return pair
+}
+
+/** Whether its rates apply from a day on, instead of being a reading of the moment. */
+export function hasValueDate(kind: ProviderKind | undefined): boolean {
+	return kind === 'official' || kind === 'cross'
+}
+
+/**
+ * Rate of a currency known only by its price in dollars: the official dollar
+ * divided by that price. The next one uses the price in force, the only one
+ * known for sure. Without a change: the API does not compute it.
+ */
+export function crossQuotes(currency: string, dollar: QuotePair | undefined, perDollar: Quote | null): QuotePair {
+	const cross = (quote: Quote | null | undefined): Quote | null => {
+		if (!quote || !perDollar || perDollar.rate.lte(0)) {
+			return null
+		}
+		const starts = [quote.startsAt, perDollar.startsAt].filter(instant => instant !== null)
+		return {
+			currency,
+			rate: quote.rate.dividedBy(perDollar.rate),
+			startsAt: starts.length ? Math.max(...starts) : null,
+			change: null,
+			sources: [{ currency: 'USD', rate: quote.rate }, { currency, rate: perDollar.rate }],
+		}
+	}
+	return { current: cross(dollar?.current), next: cross(dollar?.next) }
 }
 
 /** The rate to show and calculate with. Without a next rate, today's is used. */

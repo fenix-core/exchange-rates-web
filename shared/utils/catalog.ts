@@ -4,7 +4,8 @@
 /** Languages of the site. Spanish is the one of the entries; the rest is in `en`. */
 export type AppLocale = 'es' | 'en'
 
-export type ProviderKind = 'official' | 'parallel' | 'average'
+/** `cross`: the official dollar divided by the dollar of another country. */
+export type ProviderKind = 'official' | 'parallel' | 'average' | 'cross'
 
 export interface ProviderEntry {
 	/** Path segment in the API: `/v1/{country}/{slug}`. */
@@ -19,6 +20,8 @@ export interface ProviderEntry {
 	dollarCurrency: string
 	/** Page of the source, linked from the footer of the rates. */
 	url?: string
+	/** Where the API serves it, when it is not `/v1/{country}/{slug}`. */
+	upstream?: { country: string, provider: string }
 }
 
 /** A rate with its own card, in display order. */
@@ -35,6 +38,8 @@ export interface FeaturedRate {
 	keywords?: string[]
 	/** Text of the round icon, when it is not the symbol. */
 	icon?: string
+	/** Units its rate is shown for, when one is worth too little. */
+	per?: number
 	/** CSS custom property with the colour of the icon (`main.css`). */
 	color: string
 	en: { name: string, article: string, source: string, keywords?: string[] }
@@ -55,6 +60,8 @@ export interface CurrencyEntry {
 	icon?: string
 	/** Behind the "Más" key of the calculator, without a row of its own in the result. */
 	isExtra?: boolean
+	/** Units its rate is shown for, when one is worth too little. */
+	per?: number
 	/** Provider whose dollar gives its rate, when it is not a currency of the official source. */
 	provider?: string
 	en: { name: string, plural: string, source: string }
@@ -87,6 +94,7 @@ export const COUNTRIES: CountryEntry[] = [
 			{ code: 'CNY', symbol: '¥', name: 'Yuan', aliases: ['¥', 'cny', 'yuan', 'yuanes', 'yuans'], plural: 'Yuanes BCV', source: 'Tasa oficial', color: '--coin-other', isExtra: true, en: { name: 'Yuan', plural: 'BCV yuan', source: 'Official rate' } },
 			{ code: 'RUB', symbol: '₽', name: 'Rublo', aliases: ['₽', 'rub', 'rublo', 'rublos', 'ruble', 'rubles'], plural: 'Rublos BCV', source: 'Tasa oficial', color: '--coin-other', isExtra: true, en: { name: 'Ruble', plural: 'BCV rubles', source: 'Official rate' } },
 			{ code: 'TRY', symbol: '₺', name: 'Lira turca', aliases: ['₺', 'try', 'lira', 'liras'], plural: 'Liras turcas BCV', source: 'Tasa oficial', color: '--coin-other', isExtra: true, en: { name: 'Turkish lira', plural: 'BCV Turkish liras', source: 'Official rate' } },
+			{ code: 'COP', symbol: 'COP', name: 'Peso colombiano', aliases: ['cop', 'peso', 'pesos'], plural: 'Pesos colombianos', source: 'BCV y TRM · por 1.000', color: '--coin-cop', isExtra: true, per: 1000, provider: 'trm', en: { name: 'Colombian peso', plural: 'Colombian pesos', source: 'BCV and TRM · per 1.000' } },
 		],
 		providers: [
 			{
@@ -116,6 +124,16 @@ export const COUNTRIES: CountryEntry[] = [
 				kind: 'average',
 				dollarCurrency: 'USD',
 			},
+			{
+				slug: 'trm',
+				name: 'Banco de la República (TRM)',
+				shortName: 'TRM',
+				description: 'Tasa Representativa del Mercado: pesos colombianos por dólar.',
+				kind: 'cross',
+				dollarCurrency: 'COP',
+				url: 'https://www.banrep.gov.co/es/estadisticas/trm',
+				upstream: { country: 'co', provider: 'banrep' },
+			},
 		],
 		featured: [
 			{ provider: 'bcv', currency: 'USD', name: 'Dólar BCV', article: 'el Dólar BCV', source: 'BCV · oficial', symbol: '$', color: '--coin-usd', keywords: ['estados unidos'], en: { name: 'BCV dollar', article: 'the BCV dollar', source: 'BCV · official', keywords: ['united states'] } },
@@ -127,6 +145,7 @@ export const COUNTRIES: CountryEntry[] = [
 			{ provider: 'bcv', currency: 'CNY', name: 'Yuan', article: 'el yuan', source: 'BCV · oficial', symbol: '¥', color: '--coin-other', keywords: ['china', 'renminbi'], en: { name: 'Yuan', article: 'the yuan', source: 'BCV · official' } },
 			{ provider: 'bcv', currency: 'RUB', name: 'Rublo', article: 'el rublo', source: 'BCV · oficial', symbol: '₽', color: '--coin-other', keywords: ['rusia'], en: { name: 'Ruble', article: 'the ruble', source: 'BCV · official', keywords: ['russia'] } },
 			{ provider: 'bcv', currency: 'TRY', name: 'Lira turca', article: 'la lira turca', source: 'BCV · oficial', symbol: '₺', color: '--coin-other', keywords: ['turquía'], en: { name: 'Turkish lira', article: 'the Turkish lira', source: 'BCV · official', keywords: ['turkey'] } },
+			{ provider: 'trm', currency: 'COP', name: 'Peso colombiano', article: 'el peso colombiano', source: 'BCV y TRM · por 1.000', symbol: 'COP', per: 1000, color: '--coin-cop', keywords: ['colombia', 'pesos'], en: { name: 'Colombian peso', article: 'the Colombian peso', source: 'BCV and TRM · per 1.000', keywords: ['colombia'] } },
 		],
 	},
 ]

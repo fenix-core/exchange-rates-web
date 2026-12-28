@@ -18,7 +18,7 @@ Construida el 2026-12-27. Compartir ([spec 02](02-portal.md#compartir-y-mi-tasa-
 | "Tasa del dólar": BCV, Binance o Promedio | Se conserva, en Opciones. Por defecto BCV. Si no es BCV, el total y las tasas usadas dicen cuál es |
 | "Números sin moneda se leen como" | Se conserva, bajo la operación y con todas las monedas. Por defecto dólares |
 
-`app/utils/calculator.ts` **no cambia** su gramática ni sus pruebas: la app las portará. Solo se le agregan monedas del catálogo (Promedio, `cny`, `rub` y `try`; `mt` para Mi tasa en W1.4, `cop` en W3).
+`app/utils/calculator.ts` **no cambia** su gramática ni sus pruebas: la app las portará. Solo se le agregan monedas del catálogo (Promedio, `cny`, `rub` y `try`; `cop`; `mt` para Mi tasa en W1.4).
 
 ## Teclado
 
@@ -36,7 +36,9 @@ Toda lista desplegable de monedas, y la lista de tasas de al lado, tienen un fil
 
 ## Tecla "Más"
 
-Después de `₮ USDT`, abre las demás monedas con su tasa: Promedio, Yuan, Rublo y Lira turca (Edwin, 2026-12-27). Escriben `Prom`, `¥`, `₽` y `₺`; también se aceptan los nombres (`promedio`, `yuan`…).
+Después de `₮ USDT`, abre las demás monedas con su tasa: Promedio, Yuan, Rublo, Lira turca (Edwin, 2026-12-27) y Peso colombiano. Escriben `Prom`, `¥`, `₽`, `₺` y `COP`; también se aceptan los nombres (`promedio`, `yuan`, `pesos`…).
+
+- El peso muestra su tasa por 1.000, y lo dice; `5000 pesos` son cinco mil pesos. Usa siempre el Dólar BCV, aunque en Opciones se elija otro.
 
 - `Prom` es un dólar a la tasa promedio. Permite mezclar `100$ + 50Prom` sin cambiar la "Tasa del dólar".
 - Están también en "Total en". No tienen fila propia en el resultado, para que quepa en el teléfono.

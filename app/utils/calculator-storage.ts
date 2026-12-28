@@ -48,7 +48,7 @@ export function parseCalculatorState(raw: string | null, country: CountryEntry):
 	return {
 		expression: isExpression(saved.expression) ? saved.expression : defaults.expression,
 		currency: currencyOr(saved.currency, defaults.currency),
-		dollarProvider: country.providers.find(provider => provider.slug === saved.dollarProvider)?.slug ?? defaults.dollarProvider,
+		dollarProvider: country.providers.find(provider => provider.slug === saved.dollarProvider && provider.kind !== 'cross')?.slug ?? defaults.dollarProvider,
 		defaultCurrency: currencyOr(saved.defaultCurrency, defaults.defaultCurrency),
 		format: { separator: format?.separator === 'point' ? 'point' : 'comma', decimals: format?.decimals === 4 ? 4 : 2 },
 		recents: Array.isArray(saved.recents) ? saved.recents.filter(isExpression).slice(0, MAX_RECENTS) : defaults.recents,

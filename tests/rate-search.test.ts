@@ -17,7 +17,8 @@ describe('searchRates', () => {
 		['paralelo', ['USDT']],
 		['dolar', ['Dólar BCV', 'USDT', 'Promedio']],
 		['DÓLAR oficial', ['Dólar BCV']],
-		['peso', []],
+		['peso', ['Peso colombiano']],
+		['yen', []],
 	])('finds %s', (query, names) => {
 		expect(find(query)).toEqual(names)
 	})

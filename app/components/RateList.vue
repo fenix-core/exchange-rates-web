@@ -32,7 +32,7 @@ const shown = computed(() => {
 							{{ rate.name }}
 						</p>
 						<p v-if="quoteFor(pair, period)" class="tabular font-semibold whitespace-nowrap">
-							{{ swapSeparators(formatRate(quoteFor(pair, period)!.rate, format.decimals), format.separator) }} Bs
+							{{ swapSeparators(formatRate(quoteFor(pair, period)!.rate.times(rate.per ?? 1), format.decimals), format.separator) }} Bs
 						</p>
 						<p v-else class="text-sm whitespace-nowrap text-muted">
 							{{ $t('common.unavailable') }}
@@ -40,7 +40,7 @@ const shown = computed(() => {
 					</div>
 					<div class="flex flex-wrap items-center justify-between gap-x-2 text-xs">
 						<p class="whitespace-nowrap" :class="period === 'next' && pair.next ? 'font-semibold text-next-text' : 'text-muted'">
-							{{ period === 'next' && pair.next ? $t('period.nextOn', { day: formatDay(pair.next.startsAt!) }) : rate.source }}
+							{{ period === 'next' && pair.next ? $t('period.nextOn', { day: formatDay(pair.next.startsAt!) }) : swapSeparators(rate.source, format.separator) }}
 						</p>
 						<RateChange v-if="quoteFor(pair, period)?.change" :change="quoteFor(pair, period)!.change!" :format="format" class="ml-auto" />
 					</div>

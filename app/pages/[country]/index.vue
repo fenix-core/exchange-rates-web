@@ -43,7 +43,9 @@ const empty = computed(() => country.featured.every((rate) => {
 
 const isHighest = (provider: string, currency: string) => provider === official?.slug && highest.value?.currency === currency
 
-const isAverage = (rate: FeaturedRate) => country.providers.some(provider => provider.slug === rate.provider && provider.kind === 'average')
+const kindOf = (rate: FeaturedRate) => country.providers.find(provider => provider.slug === rate.provider)?.kind
+
+const sources = country.providers.filter(provider => provider.url)
 
 const otherRates = computed(() => country.otherCurrencies.filter((rate) => {
 	const { current, next } = pairOf(rate)
@@ -76,7 +78,7 @@ function cardProps(rate: FeaturedRate) {
 		amount: amount.value ?? null,
 		direction: direction.value,
 		highest: isHighest(rate.provider, rate.currency),
-		official: rate.provider === official?.slug,
+		official: hasValueDate(kindOf(rate)),
 		nextStartsAt: nextStartsAt.value,
 		loading: status.value === 'pending',
 	}
@@ -91,9 +93,9 @@ const message = computed<SharedMessage | null>(() => {
 		}
 		const [from, to] = direction.value === 'toBase' ? [rate.symbol, 'Bs'] : ['Bs', rate.symbol]
 		return [{
-			name: rate.name,
-			value: `${formatRate(quote.rate)} Bs`,
-			validity: validityOf(pairOf(rate), period.value, rate.provider === official?.slug),
+			name: rate.per ? `${rate.name} (${unitText(rate)})` : rate.name,
+			value: `${formatRate(quote.rate.times(rate.per ?? 1))} Bs`,
+			validity: validityOf(pairOf(rate), period.value, hasValueDate(kindOf(rate))),
 			conversion: amount.value
 				? `${formatQuantity(amount.value)} ${from} = ${formatRate(convert(amount.value, quote.rate, direction.value))} ${to}`
 				: undefined,
@@ -205,8 +207,11 @@ useHead({
 			</p>
 			<div v-if="shownRates.length" class="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2">
 				<RateCard v-for="rate in shownRates" :key="`${rate.provider}:${rate.currency}`" v-bind="cardProps(rate)" @select-period="period = $event">
-					<template v-if="isAverage(rate)" #info="{ quote }">
+					<template v-if="kindOf(rate) === 'average'" #info="{ quote }">
 						<AverageTag :quote="quote" :featured="country.featured" />
+					</template>
+					<template v-else-if="kindOf(rate) === 'cross'" #info="{ quote }">
+						<CrossRateTag :quote="quote" :rate="rate" />
 					</template>
 				</RateCard>
 			</div>
@@ -221,7 +226,7 @@ useHead({
 
 			<OtherRates
 				v-if="otherRates.length"
-				:title="$t('rates.others', { provider: official?.name })"
+				:title="$t('rates.others')"
 				:count="otherRates.length"
 				:summary="otherRates.map(rate => rate.name).join(' · ')"
 			>
@@ -232,7 +237,11 @@ useHead({
 						:next-starts-at="period === 'next' ? nextStartsAt : null"
 					/>
 				</template>
-				<RateCard v-for="rate in otherRates" :key="rate.currency" v-bind="cardProps(rate)" @select-period="period = $event" />
+				<RateCard v-for="rate in otherRates" :key="rate.currency" v-bind="cardProps(rate)" @select-period="period = $event">
+					<template v-if="kindOf(rate) === 'cross'" #info="{ quote }">
+						<CrossRateTag :quote="quote" :rate="rate" />
+					</template>
+				</RateCard>
 			</OtherRates>
 		</template>
 
@@ -241,8 +250,8 @@ useHead({
 				{{ $t('rates.readAt', { time: formatDayTime(readAt) }) }}
 			</template>
 			{{ $t('rates.sources') }}
-			<template v-for="(provider, index) in country.providers.filter(entry => entry.url)" :key="provider.slug">
-				<template v-if="index">{{ ` ${$t('rates.and')} ` }}</template><a :href="provider.url" class="text-default underline" target="_blank" rel="noopener">{{ provider.name }}</a>
+			<template v-for="(provider, index) in sources" :key="provider.slug">
+				<template v-if="index">{{ index === sources.length - 1 ? ` ${$t('rates.and')} ` : ', ' }}</template><a :href="provider.url" class="text-default underline" target="_blank" rel="noopener">{{ provider.name }}</a>
 			</template>.
 			{{ $t('rates.independent') }}
 		</p>

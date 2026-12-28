@@ -19,7 +19,7 @@ Una por PR, en este orden. El avance se marca en la [Fase 2 del hub](https://git
 | **W1.3** | Calculadora ([spec 03](03-calculator.md)) | W1.2 |
 | **W1.4** | Compartir y Mi tasa | W1.3 |
 | **W2** | Historial y Consultar fecha ([spec 04](04-history.md)) | API nueva en producción |
-| **W3** | Peso colombiano, instalar en el teléfono, barra personalizable | W1 |
+| **W3** | Peso colombiano (hecho), instalar en el teléfono, barra personalizable | W1 |
 
 W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 
@@ -27,7 +27,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 
 | Ruta | Contenido | Anuncios |
 |---|---|---|
-| `/ve` | Tasas, conversión, otras divisas del BCV | Sí, después de las tarjetas |
+| `/ve` | Tasas, conversión, otras divisas | Sí, después de las tarjetas |
 | `/ve/diferencias` | Comparar dos tasas | Uno, al final |
 | `/ve/calculadora` | Calculadora mixta | **Ninguno** |
 | `/ve/historial` | Gráfica y tabla (W2) | Uno, al final |
@@ -59,7 +59,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
    - franja con la **otra** tasa, ya convertida: la próxima si se ve la vigente, y al revés. Tocarla cambia.
    - La que muestra la próxima lleva borde y texto naranjas. El naranja solo significa eso y va siempre con la palabra "Próxima".
 5. **Promedio:** su etiqueta explica la media simple con las tasas que usó la API (`contributing_sources`), no con las de las otras tarjetas.
-6. **Otras divisas del BCV:** CNY, RUB y TRY, con las mismas tarjetas, colapsadas al entrar.
+6. **Otras divisas:** CNY, RUB y TRY del BCV, y el [peso colombiano](#peso-colombiano-w3), con las mismas tarjetas, colapsadas al entrar.
 7. **Pie:** hora de lectura, fuentes con enlace y texto de no afiliación.
 
 ### Vigencia
@@ -68,6 +68,17 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 - `?next=true` con `404` significa "aún no hay": no es un error.
 - La clasificación se hace al renderizar **y otra vez en el navegador**, porque una página en caché puede cruzar el momento del cambio (ver "Datos viejos" en el [spec 01](01-bff-cache-captcha.md)).
 - El Promedio que la API calculó con una tasa futura (`contributing_sources`) no se muestra como de hoy.
+
+### Peso colombiano (W3)
+
+Construido el 2026-12-28, adelantado a pedido de Edwin.
+
+- **Fórmula:** Dólar BCV ÷ TRM, la de la app ([spec 01](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/01-domain-rules.md)). No es la cifra del peso que publica el BCV en su libro, que da un valor algo distinto. Con 948,97 y 3.386,60, 1.000 COP = 280,21 Bs.
+- **TRM:** la sirve la API en `/v1/co/banrep`. En el catálogo es el proveedor `trm`, de tipo `cross`, y `upstream` dice de dónde leerlo; el BFF sigue aceptando solo pares del catálogo. La división está en `crossQuotes` (`app/utils/validity.ts`).
+- **Fecha:** rige desde la más reciente entre la del dólar y la de la TRM. En Próxima usa el próximo dólar BCV con la TRM vigente.
+- **Se muestra por 1.000** (`per` en el catálogo); por dentro se calcula con la tasa de un peso.
+- No muestra variación, porque la API no la calcula; no cuenta para el Mayor valor ni aparece en Diferencias.
+- Si falta el dólar o la TRM, no hay tasa: nunca cero.
 
 ### Mayor valor
 
@@ -125,7 +136,7 @@ Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público
 | Tema | App | Web |
 |---|---|---|
 | Promedio | Oculto hasta F5 | Visible: ya existe |
-| Otras divisas del BCV | No se muestran | Tarjetas colapsadas |
+| Otras divisas | No se muestran | Tarjetas colapsadas |
 | Aviso de Próxima | Aviso fijo arriba | Toast y naranja en cada tarjeta |
 | Origen de datos | API directa | BFF con captcha y caché |
 | Gesto de actualizar | Deslizar hacia abajo | Botón y refresco automático; se respeta el gesto del navegador |

@@ -287,6 +287,8 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 						</th>
 						<td v-for="(point, index) in row.points" :key="view.series[index]!.code" class="py-2 pl-2 text-right font-semibold whitespace-nowrap">
 							{{ point ? formatRate(point.rate) : '—' }}
+							<!-- On a phone it does not fit: it is in the guide of the chart. -->
+							<span v-if="!single && point?.change" class="block text-xs font-normal max-sm:hidden"><RateChange :change="point.change" /></span>
 						</td>
 						<td v-if="single" class="py-2 pl-2 text-right">
 							<RateChange v-if="row.points[0]?.change" :change="row.points[0].change" class="max-sm:text-xs" />

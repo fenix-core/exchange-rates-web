@@ -5,6 +5,8 @@ import type { HistoryReading } from '#shared/types/api'
 import { addDays, addMonths, monthOf, type DayRange } from '../../shared/utils/days'
 import { dayKey, parseInstant } from './dates'
 import { toDecimal, type Decimal } from './decimal'
+import { compareRates } from './comparison'
+import type { QuotePair, RateChange } from './validity'
 
 export interface DatedRate {
 	/** Caracas day from which it applies. */
@@ -16,13 +18,15 @@ export interface DatedRate {
 export interface DayResult extends DatedRate {
 	/** Day of the rate, when it is an earlier one: nothing was published for `day`. */
 	since: string | null
+	/** The rate before it, to compare. `null` when it is the oldest one known. */
+	before: DatedRate | null
 	isNext: boolean
 }
 
 /** Rates of one or more readings, oldest first, without the ones not in force yet. */
 export function datedRates(readings: HistoryReading[], now: number): DatedRate[] {
 	const byDay = new Map<string, DatedRate>()
-	for (const item of readings.flatMap(({ previous, items }) => (previous ? [previous, ...items] : items))) {
+	for (const item of readings.flatMap(({ previous, items }) => [...previous, ...items])) {
 		const startsAt = parseInstant(item.valid_from)
 		const rate = toDecimal(item.rate)
 		if (startsAt !== null && rate && startsAt <= now) {
@@ -49,8 +53,23 @@ export function crossRates(dollar: DatedRate[], perDollar: DatedRate[]): DatedRa
 }
 
 export function resultOn(rates: DatedRate[], day: string): DayResult | null {
-	const found = rateOn(rates, day)
-	return found && { day, rate: found.rate, since: found.day === day ? null : found.day, isNext: false }
+	const index = rates.findLastIndex(rate => rate.day <= day)
+	const found = rates[index]
+	return found ? { day, rate: found.rate, since: found.day === day ? null : found.day, before: rates[index - 1] ?? null, isNext: false } : null
+}
+
+/** The next rate, compared with the one it replaces. `null` unless it starts on `day`. */
+export function nextOn({ current, next }: QuotePair, day: string): DayResult | null {
+	if (!next || next.startsAt === null || dayKey(next.startsAt) !== day) {
+		return null
+	}
+	const before = current && { day: current.startsAt === null ? day : dayKey(current.startsAt), rate: current.rate }
+	return { day, rate: next.rate, since: null, before, isNext: true }
+}
+
+/** Versus the rate before, for `per` units. */
+export function changeOf({ rate, before }: DayResult, per: Decimal): RateChange | null {
+	return before && compareRates(before.rate.times(per), rate.times(per))
 }
 
 /** Every publication of the range, plus the rate in force on its first day. */
@@ -58,7 +77,7 @@ export function resultsBetween(rates: DatedRate[], { from, to }: DayRange): DayR
 	const first = resultOn(rates, from)
 	const published = rates
 		.filter(({ day }) => day > from && day <= to)
-		.map(({ day, rate }) => ({ day, rate, since: null, isNext: false }))
+		.map(({ day }) => resultOn(rates, day)!)
 	return first ? [first, ...published] : published
 }
 

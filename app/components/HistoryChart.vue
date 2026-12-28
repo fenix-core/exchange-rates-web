@@ -9,7 +9,7 @@ export interface ChartSeries {
 	/** Worked out from other rates: its line is dashed. */
 	isDerived: boolean
 	/** Already multiplied by the units the rate is shown for. */
-	points: DatedRate[]
+	points: HistoryPoint[]
 }
 
 /** Lines in bolivars. The same data is in the table of the page. */
@@ -79,7 +79,7 @@ const guide = computed(() => {
 		onLeft: x > width.value / 2,
 		values: props.series.map(({ code, name, color, isDerived, points }) => {
 			const found = rateOn(points, day)
-			return { code, name, color, isDerived, text: found ? `${formatRate(found.rate)} Bs` : '—', y: found ? drawn.value!.y(Number(found.rate)) : null }
+			return { code, name, color, isDerived, text: found ? `${formatRate(found.rate)} Bs` : '—', change: points.find(point => point.day === day)?.change ?? null, y: found ? drawn.value!.y(Number(found.rate)) : null }
 		}),
 	}
 })
@@ -161,11 +161,15 @@ function step(event: KeyboardEvent) {
 				<p class="text-muted">
 					{{ formatFullDay(guide.day) }}
 				</p>
-				<p v-for="value in guide.values" :key="value.code" class="flex items-center gap-2">
-					<span class="w-3 border-t-2" :class="{ 'border-dashed': value.isDerived }" :style="{ borderColor: `var(${value.color})` }" aria-hidden="true" />
-					<span class="tabular font-semibold">{{ value.text }}</span>
-					<span class="text-muted">{{ value.name }}</span>
-				</p>
+				<div v-for="value in guide.values" :key="value.code" class="sm:flex sm:items-center sm:justify-between sm:gap-3">
+					<p class="flex items-center gap-2">
+						<span class="w-3 border-t-2" :class="{ 'border-dashed': value.isDerived }" :style="{ borderColor: `var(${value.color})` }" aria-hidden="true" />
+						<span class="tabular font-semibold">{{ value.text }}</span>
+						<span class="text-muted">{{ value.name }}</span>
+					</p>
+					<!-- Only on the days its rate changes. -->
+					<RateChange v-if="value.change" :change="value.change" class="max-sm:ml-5" />
+				</div>
 			</template>
 		</div>
 	</div>

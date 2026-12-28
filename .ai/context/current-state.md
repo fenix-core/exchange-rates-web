@@ -11,7 +11,7 @@
 | `/ve/diferencias` | Cada tasa contra una base elegida: frase, monto, porcentaje y las dos cuentas para una cantidad |
 | `/ve/calculadora` | Calculadora mixta (`100$ + 3000Bs`), igual a la de la app: teclado propio, total en la moneda elegida, copiar, recientes, opciones y formato de los números. Desde 768 px, con la lista de tasas al lado |
 | `/ve/historial` | Gráfica, resumen y tabla de hasta tres tasas, por día, semana o mes, en un período de hasta tres meses |
-| `/ve/consultar-fecha` | La tasa que regía un día, hasta diez o un rango de hasta tres meses, con monto opcional, copiar y compartir |
+| `/ve/consultar-fecha` | La tasa que regía un día, hasta diez o un rango de hasta tres meses, con monto opcional; para un día, también la lista de todas, copiar y compartir |
 | `/privacidad` | Política de privacidad |
 | `/en/ve`, `/en/ve/differences`, `/en/ve/calculator`, `/en/ve/history`, `/en/ve/rates-by-date`, `/en/privacy` | Las mismas páginas en inglés ([idiomas](../specs/02-portal.md#idiomas-w15)) |
 | `/sitemap.xml`, `/robots.txt`, `/ads.txt` | Generadas desde la configuración |

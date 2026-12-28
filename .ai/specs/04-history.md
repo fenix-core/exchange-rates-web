@@ -15,7 +15,7 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 - `from` y `to` son días de Caracas (`YYYY-MM-DD`). Se rechaza con 400 un rango de **más de 3 meses**, uno invertido, uno que termine después de hoy o una fecha inválida. El límite es la **amplitud**, no la antigüedad: vale cualquier período pasado. Protege al servidor (decisión de Edwin, 2026-12-27).
 - Tres meses son de calendario: `to` no pasa del mismo día tres meses después de `from`, o del último día de ese mes si no existe (30/11 → 28/02).
 - **Los días son de vigencia, no de publicación.** La API filtra por publicación: la tasa del 28/12 se publicó el 24/12 y pedir solo el 28 no la encuentra. El BFF lee los meses del rango y el anterior, y los ordena por el día en que rigen.
-- Respuesta: `items`, una por día, y `previous`, la última que empezó antes del rango. Hace falta aunque el primer día tenga tasa: hasta las 08:00 rige la anterior.
+- Respuesta: `items`, una por día, y `previous`, las dos últimas que empezaron antes del rango: la que rige el primer día (hasta las 08:00, aunque ese día tenga tasa propia) y la anterior a esa, para calcular su variación.
 - Se pide a la API con `granularity=daily`: para USDT y Promedio, la última lectura del día. La agrupación por semana o mes (W2.2) se calcula a partir de esos días.
 - El peso colombiano se calcula en la página con dos lecturas, Dólar BCV y TRM. Por eso el proveedor `trm` acepta `usd` y no `cop`.
 - **Caché:** por mes de publicación, no por rango: los rangos que se solapan la comparten y pedir muchos distintos no llega a la API. 5 minutos para el mes en curso; 24 horas para los terminados. Hasta 500 meses en memoria.
@@ -24,10 +24,11 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 
 `/ve/consultar-fecha`, como la pantalla del [spec 07 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/07-history-charts.md). En la web, además:
 
-- Se consultan las ocho tasas del catálogo, una a la vez.
+- Se elige una de las ocho tasas del catálogo. En "Un día", debajo va la lista de todas las de esa fecha: tocar una la hace la principal. Copiar y Compartir envían entonces todas, la elegida primero.
+- Cada resultado lleva su variación frente a la tasa anterior, no frente al día anterior: un domingo muestra la de la tasa que rige.
 - **Dirección:** `?moneda=eur&fecha=…`, `?fechas=a,b` o `?desde=…&hasta=…`, y `monto`. Los nombres son los mismos en inglés, para que el cambio de idioma conserve la consulta. Lo que no tenga sentido se ignora. La página no se guarda en caché.
 - **El día en que cambia la tasa**, antes de las 08:00, "Hoy" muestra dos: la que rige y la Próxima.
-- Sin tasa propia ese día: "Rige la del…" para el BCV y "Sin lectura ese día: última del…" para USDT y Promedio.
+- Sin tasa propia ese día: "Rige la del…" para el BCV y el peso colombiano, y "Sin lectura ese día: última del…" para USDT y Promedio.
 - En el calendario van en gris los días sin tasa propia; se pueden elegir. La próxima, en naranja y subrayada.
 - "Próxima tasa" solo aparece si empieza otro día.
 
@@ -38,7 +39,7 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 - **Rango:** accesos directos (7, 30 y 90 días, este mes, mes anterior) o fechas libres en el calendario, hasta 3 meses.
 - **Series:** hasta tres entre Dólar BCV, Euro BCV, USDT y Promedio. De inicio, Dólar y Euro BCV: las lecturas de USDT y Promedio empiezan el 2026-12-28. Las otras divisas se ven solas, porque su escala es otra. No hay "Editar monedas": se eligen ahí mismo y van en la dirección.
 - **Agrupación:** Día por defecto; Semana (de lunes a domingo) y Mes se representan por su última tasa, según el día en que empieza a regir.
-- **Resumen:** del primer al último punto del período, con mínimo y máximo. En la tabla, la primera variación se compara con la tasa anterior al período.
+- **Resumen:** del primer al último punto del período, con mínimo y máximo. En la tabla y en la guía de la gráfica, cada variación es frente a la tasa anterior, también la primera del período; con varias tasas, en el teléfono solo está en la guía.
 - Si los datos empiezan después que el período, se dice desde cuándo.
 - **Se aparta de la app:** su límite gratuito son los últimos 90 días ([spec 07](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/07-history-charts.md)). Hay que revisarlo antes de F5: la web ya da gratis los períodos antiguos.
 - **Gráfica: SVG propio** (`HistoryChart.vue`), sin librería: son líneas y una guía. Se dibuja en el navegador, con el espacio reservado; el servidor entrega la tabla y el resumen. Se recorre con el puntero, el dedo o las flechas.

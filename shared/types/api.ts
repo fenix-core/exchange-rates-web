@@ -56,8 +56,11 @@ export interface ApiHistory {
 
 /** What our BFF returns for a range of days: each rate by the day it applies from. */
 export interface HistoryReading {
-	/** The last one that applies from a day before the range. */
-	previous: ApiHistoryItem | null
+	/**
+	 * The last two that apply from a day before the range, oldest first: the one in
+	 * force on its first day, and the one that rate is compared with.
+	 */
+	previous: ApiHistoryItem[]
 	/** Oldest first, one per day. */
 	items: ApiHistoryItem[]
 	/** ISO instant of the oldest answer used. */

@@ -16,7 +16,7 @@ const today = computed(() => dayKey(clock.value))
 
 // --- Currency ---------------------------------------------------------------------
 
-const { rates, options, kindOf, codeOf } = useRateChoices(country, pairOf)
+const { rates, options, codeOf } = useRateChoices(country, pairOf)
 
 const code = ref(rates.map(codeOf).find(known => known === route.query.moneda) ?? codeOf(rates[0]!))
 const rate = computed(() => rates.find(entry => codeOf(entry) === code.value)!)
@@ -49,7 +49,7 @@ watch(query, value => router.replace({ query: value }))
 
 const next = computed(() => {
 	const quote = pairOf(rate.value).next
-	return quote?.startsAt ? { day: dayKey(quote.startsAt), rate: quote.rate } : null
+	return quote?.startsAt ? { day: dayKey(quote.startsAt) } : null
 })
 
 // --- Rates --------------------------------------------------------------------------
@@ -77,7 +77,7 @@ const results = computed<DayResult[]>(() => {
 	}
 	return days.value.flatMap((day) => {
 		const found = day <= today.value ? resultOn(known, day) : null
-		const upcoming = next.value?.day === day ? { day, rate: next.value.rate, since: null, isNext: true } : null
+		const upcoming = nextOn(pairOf(rate.value), day)
 		return [found, upcoming].filter(result => result !== null)
 	})
 })
@@ -92,24 +92,27 @@ const shown = computed(() => (showsAll.value ? newest.value : newest.value.slice
 const rateText = (result: DayResult) => `${formatRate(result.rate.times(per.value))} Bs`
 const totalText = (result: DayResult) => (amount.value ? `${formatMoney(result.rate.times(amount.value))} Bs` : null)
 const amountLabel = computed(() => (amount.value ? `${formatQuantity(amount.value)} ${rate.value.symbol}` : ''))
-/** Why the rate is not one of that day. */
-function noteOf({ since, isNext }: DayResult): string {
-	if (isNext) {
-		return t('period.next')
-	}
-	return since ? t(kindOf(rate.value) === 'official' ? 'dates.inForce' : 'dates.lastReading', { day: formatFullDay(since) }) : ''
-}
+const { noteOf: noteFor } = useDayNote(country)
+const noteOf = (result: DayResult) => noteFor(rate.value, result)
+
+const singleDay = computed(() => (mode.value === 'day' ? days.value[0] ?? null : null))
+const dayRates = useDayRates(country, singleDay, clock, pairOf)
 
 // --- Copy and share: every date, not only the ones on screen ---------------------------
 
-const lines = computed(() => [
-	`${rate.value.name} · ${unit.value}`,
-	...newest.value.map((result) => {
-		const total = totalText(result)
-		const note = noteOf(result)
-		return `${formatFullDay(result.day)}: ${rateText(result)}${total ? ` · ${amountLabel.value} = ${total}` : ''}${note ? ` (${note})` : ''}`
-	}),
-])
+function describe(result: DayResult): string {
+	const total = totalText(result)
+	const note = noteOf(result)
+	return `${rateText(result)}${total ? ` · ${amountLabel.value} = ${total}` : ''}${note ? ` (${note})` : ''}`
+}
+const lines = computed(() => (singleDay.value
+	// One day: every rate, the chosen one first.
+	? [
+			formatFullDay(singleDay.value),
+			...results.value.map(result => `${rate.value.name}: ${unit.value} = ${describe(result)}`),
+			...dayRates.value.filter(row => row.value && row.code !== code.value).map(row => `${row.rate.name}: ${unitText(row.rate)} = ${row.value}${row.note ? ` (${row.note})` : ''}`),
+		]
+	: [`${rate.value.name} · ${unit.value}`, ...newest.value.map(result => `${formatFullDay(result.day)}: ${describe(result)}`)]))
 const copyText = computed(() => lines.value.join('\n'))
 const message = computed<SharedMessage | null>(() => (results.value.length
 	? { lines: lines.value, rates: [], search: `?${new URLSearchParams(query.value)}` }
@@ -219,106 +222,117 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 				</UCard>
 			</div>
 
-			<UCard as="section" :aria-label="rate.name" :aria-busy="status === 'pending'" :ui="{ body: 'flex flex-col gap-3 p-4 sm:p-4' }">
-				<div class="flex items-center gap-3">
-					<CoinIcon :symbol="rate.icon ?? rate.symbol" :color="rate.color" />
-					<div class="min-w-0 flex-1">
-						<h2 class="font-semibold">
-							{{ rate.name }}
-						</h2>
-						<p class="text-xs text-muted">
-							{{ rate.source }}
-						</p>
+			<div class="flex min-w-0 flex-col gap-3">
+				<UCard as="section" class="@container" :aria-label="rate.name" :aria-busy="status === 'pending'" :ui="{ body: 'flex flex-col gap-3 p-4 sm:p-4' }">
+					<div class="flex items-center gap-3">
+						<CoinIcon :symbol="rate.icon ?? rate.symbol" :color="rate.color" />
+						<div class="min-w-0 flex-1">
+							<h2 class="font-semibold">
+								{{ rate.name }}
+							</h2>
+							<p class="text-xs text-muted">
+								{{ rate.source }}
+							</p>
+						</div>
+						<UButton
+							v-if="results.length"
+							:icon="copied === copyText ? 'i-lucide-check' : 'i-lucide-copy'"
+							:label="copied === copyText ? $t('common.copied') : $t('dates.copy')"
+							color="neutral"
+							variant="outline"
+							class="min-h-11"
+							@click="copy(copyText)"
+						/>
 					</div>
-					<UButton
-						v-if="results.length"
-						:icon="copied === copyText ? 'i-lucide-check' : 'i-lucide-copy'"
-						:label="copied === copyText ? $t('common.copied') : $t('dates.copy')"
-						color="neutral"
-						variant="outline"
-						class="min-h-11"
-						@click="copy(copyText)"
-					/>
-				</div>
 
-				<UAlert
-					v-if="status === 'error'"
-					color="warning"
-					variant="subtle"
-					icon="i-lucide-cloud-off"
-					:title="$t('dates.failed')"
-					:actions="[{ label: $t('common.retry'), color: 'neutral', variant: 'outline', onClick: () => refresh() }]"
-				/>
-				<USkeleton v-else-if="!history" class="h-20 w-full" />
-				<p v-else-if="mode === 'days' && !days.length" class="text-sm text-muted">
-					{{ $t('dates.chooseDays') }}
-				</p>
-				<p v-else-if="!results.length" class="text-sm text-muted">
-					{{ $t(mode === 'range' ? 'dates.emptyRange' : 'dates.emptyDay') }}
-				</p>
-				<ul v-else-if="mode === 'day'" class="flex flex-col gap-3">
-					<li v-for="result in results" :key="`${result.day}:${result.isNext}`" :class="{ 'border-l-4 border-next pl-3': result.isNext }">
-						<p class="text-sm">
-							{{ formatFullDay(result.day) }}
-						</p>
-						<p class="tabular text-2xl font-bold">
-							{{ totalText(result) ?? rateText(result) }}
-						</p>
-						<p class="tabular text-sm text-muted">
-							{{ amount ? `${amountLabel} · ` : '' }}{{ unit }} = {{ rateText(result) }}
-						</p>
-						<p v-if="noteOf(result)" class="text-sm font-semibold" :class="{ 'text-next-text': result.isNext }">
-							{{ noteOf(result) }}
-						</p>
-					</li>
-				</ul>
-				<template v-else>
-					<table class="tabular w-full text-sm">
-						<caption class="sr-only">
-							{{ $t('dates.tableOf', { rate: rate.name }) }}
-						</caption>
-						<thead>
-							<tr class="border-b border-default text-xs text-muted">
-								<th scope="col" class="py-1.5 text-left font-medium">
-									{{ $t('dates.date') }}
-								</th>
-								<th scope="col" class="py-1.5 pl-3 text-right font-medium">
-									{{ unit }}
-								</th>
-								<th v-if="amount" scope="col" class="py-1.5 pl-3 text-right font-medium">
-									{{ amountLabel }}
-								</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr v-for="result in shown" :key="`${result.day}:${result.isNext}`" class="border-b border-default last:border-0">
-								<th scope="row" class="py-2 text-left font-normal">
-									{{ formatFullDay(result.day) }}
-									<span v-if="noteOf(result)" class="block text-xs" :class="result.isNext ? 'font-semibold text-next-text' : 'text-muted'">{{ noteOf(result) }}</span>
-								</th>
-								<td class="py-2 pl-3 text-right font-semibold whitespace-nowrap">
-									{{ rateText(result) }}
-								</td>
-								<td v-if="amount" class="py-2 pl-3 text-right whitespace-nowrap">
-									{{ totalText(result) }}
-								</td>
-							</tr>
-						</tbody>
-					</table>
-					<UButton
-						v-if="results.length > shown.length"
-						:label="$t('dates.showAll', { count: results.length })"
-						color="neutral"
-						variant="outline"
-						block
-						class="min-h-11"
-						@click="showsAll = true"
+					<UAlert
+						v-if="status === 'error'"
+						color="warning"
+						variant="subtle"
+						icon="i-lucide-cloud-off"
+						:title="$t('dates.failed')"
+						:actions="[{ label: $t('common.retry'), color: 'neutral', variant: 'outline', onClick: () => refresh() }]"
 					/>
-				</template>
-				<p v-if="history && missing.length && days.length && results.length" class="text-xs text-muted">
-					{{ $t('dates.missing', { days: missing.map(formatFullDay).join(' · ') }) }}
-				</p>
-			</UCard>
+					<USkeleton v-else-if="!history" class="h-20 w-full" />
+					<p v-else-if="mode === 'days' && !days.length" class="text-sm text-muted">
+						{{ $t('dates.chooseDays') }}
+					</p>
+					<p v-else-if="!results.length" class="text-sm text-muted">
+						{{ $t(mode === 'range' ? 'dates.emptyRange' : 'dates.emptyDay') }}
+					</p>
+					<ul v-else-if="mode === 'day'" class="flex flex-col gap-3">
+						<li v-for="result in results" :key="`${result.day}:${result.isNext}`" :class="{ 'border-l-4 border-next pl-3': result.isNext }">
+							<p class="text-sm">
+								{{ formatFullDay(result.day) }}
+							</p>
+							<p class="tabular text-2xl font-bold">
+								{{ totalText(result) ?? rateText(result) }}
+							</p>
+							<p class="tabular text-sm text-muted">
+								{{ amount ? `${amountLabel} · ` : '' }}{{ unit }} = {{ rateText(result) }}
+							</p>
+							<p v-if="result.before" class="flex flex-wrap items-center gap-x-2 text-sm">
+								<RateChange :change="changeOf(result, per)!" unit="Bs" class="font-semibold" />
+								<span class="text-muted">{{ $t('dates.versus', { day: formatFullDay(result.before.day) }) }}</span>
+							</p>
+							<p v-if="noteOf(result)" class="text-sm font-semibold" :class="{ 'text-next-text': result.isNext }">
+								{{ noteOf(result) }}
+							</p>
+						</li>
+					</ul>
+					<template v-else>
+						<table class="tabular w-full text-sm">
+							<caption class="sr-only">
+								{{ $t('dates.tableOf', { rate: rate.name }) }}
+							</caption>
+							<thead>
+								<tr class="border-b border-default text-xs text-muted">
+									<th scope="col" class="py-1.5 text-left font-medium">
+										{{ $t('dates.date') }}
+									</th>
+									<th scope="col" class="py-1.5 pl-3 text-right font-medium">
+										{{ unit }}
+										<span v-if="amount" class="block @sm:hidden">{{ amountLabel }}</span>
+									</th>
+									<th v-if="amount" scope="col" class="py-1.5 pl-3 text-right font-medium @max-sm:hidden">
+										{{ amountLabel }}
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="result in shown" :key="`${result.day}:${result.isNext}`" class="border-b border-default last:border-0">
+									<th scope="row" class="py-2 text-left font-normal">
+										{{ formatFullDay(result.day) }}
+										<span v-if="noteOf(result)" class="block text-xs" :class="result.isNext ? 'font-semibold text-next-text' : 'text-muted'">{{ noteOf(result) }}</span>
+									</th>
+									<td class="py-2 pl-3 text-right font-semibold whitespace-nowrap">
+										{{ rateText(result) }}
+										<!-- In a narrow card there is no room for its own column. -->
+										<span v-if="amount" class="block font-normal @sm:hidden">{{ totalText(result) }}</span>
+										<span v-if="result.before" class="block text-xs font-normal"><RateChange :change="changeOf(result, per)!" /></span>
+									</td>
+									<td v-if="amount" class="py-2 pl-3 text-right whitespace-nowrap @max-sm:hidden">
+										{{ totalText(result) }}
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<UButton
+							v-if="results.length > shown.length"
+							:label="$t('dates.showAll', { count: results.length })"
+							color="neutral"
+							variant="outline"
+							block
+							class="min-h-11"
+							@click="showsAll = true"
+						/>
+					</template>
+					<p v-if="history && missing.length && days.length && results.length" class="text-xs text-muted">
+						{{ $t('dates.missing', { days: missing.map(formatFullDay).join(' · ') }) }}
+					</p>
+				</UCard>
+				<DayRates v-if="singleDay" v-model="code" :day="singleDay" :rows="dayRates" />
+			</div>
 		</div>
 		<p class="text-xs text-muted">
 			{{ $t('dates.note') }}

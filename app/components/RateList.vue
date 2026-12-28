@@ -1,16 +1,28 @@
 <script setup lang="ts">
 import type { FeaturedRate } from '#shared/utils/catalog'
 
-defineProps<{ rates: Array<{ rate: FeaturedRate, pair: QuotePair }>, period: Period }>()
+const props = defineProps<{ rates: Array<{ rate: FeaturedRate, pair: QuotePair }>, period: Period, format: NumberFormat }>()
+
+const search = ref('')
+const shown = computed(() => {
+	const found = searchRates(props.rates.map(({ rate }) => rate), search.value)
+	return props.rates.filter(({ rate }) => found.includes(rate))
+})
 </script>
 
 <template>
 	<section class="rounded-2xl border border-default px-4 py-2" aria-labelledby="rate-list">
-		<h2 id="rate-list" class="py-2 font-semibold">
-			Tasas de cambio
-		</h2>
+		<div class="flex items-center gap-3 pb-2">
+			<h2 id="rate-list" class="font-semibold whitespace-nowrap">
+				Tasas de cambio
+			</h2>
+			<SearchBox v-model="search" label="Filtrar las tasas de cambio" class="min-w-0 flex-1" @keydown.esc="search = ''" />
+		</div>
+		<p class="text-sm text-muted" :class="shown.length ? 'sr-only' : 'border-t border-default py-4'" role="status">
+			{{ shown.length ? (search.trim() ? `${shown.length} ${shown.length === 1 ? 'resultado' : 'resultados'}` : '') : `No hay tasas para «${search.trim()}».` }}
+		</p>
 		<ul>
-			<li v-for="{ rate, pair } in rates" :key="`${rate.provider}:${rate.currency}`" class="flex min-h-15 items-center gap-3 border-t border-default py-2">
+			<li v-for="{ rate, pair } in shown" :key="`${rate.provider}:${rate.currency}`" class="flex min-h-15 items-center gap-3 border-t border-default py-2">
 				<CoinIcon :symbol="rate.icon ?? rate.symbol" :color="rate.color" />
 				<div class="min-w-0 flex-1">
 					<p class="truncate font-medium">
@@ -22,9 +34,9 @@ defineProps<{ rates: Array<{ rate: FeaturedRate, pair: QuotePair }>, period: Per
 				</div>
 				<div v-if="quoteFor(pair, period)" class="text-right">
 					<p class="tabular font-semibold whitespace-nowrap">
-						{{ formatRate(quoteFor(pair, period)!.rate) }} Bs
+						{{ swapSeparators(formatRate(quoteFor(pair, period)!.rate, format.decimals), format.separator) }} Bs
 					</p>
-					<RateChange v-if="quoteFor(pair, period)!.change" :change="quoteFor(pair, period)!.change!" class="text-xs" />
+					<RateChange v-if="quoteFor(pair, period)!.change" :change="quoteFor(pair, period)!.change!" :format="format" class="text-xs" />
 				</div>
 				<p v-else class="text-sm text-muted">
 					No disponible

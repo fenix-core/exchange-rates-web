@@ -12,25 +12,58 @@ Construida el 2026-12-27. Compartir llega en W1.4.
 |---|---|
 | Ventana abierta con un botón flotante | Página `/ve/calculadora` |
 | Resultado en `$ = Bs`, sin elegir | **"Total en"** con la lista de monedas, desplegada junto al botón y no en una ventana aparte, y una fila por cada otra moneda |
-| Un botón copia la línea completa | Copiar el total y copiar cada fila |
+| Un botón copia la línea completa | Copiar el total y copiar cada fila, con el mismo ícono |
 | `$ Bs €`: insertan donde está el cursor, y `1$ + 2$` más `€` da error | Teclas con nombre, incluido `₮ USDT`, que **reemplazan** la moneda del monto |
 | Sin tecla `=` ni recientes | `=` guarda en recientes y sigue desde el resultado |
 | "Tasa del dólar": BCV, Binance o Promedio | Se conserva, en Opciones. Por defecto BCV. Si no es BCV, el total y las tasas usadas dicen cuál es |
-| "Números sin moneda se leen como" | Se conserva, en Opciones. Por defecto dólares |
+| "Números sin moneda se leen como" | Se conserva, bajo la operación y con todas las monedas. Por defecto dólares |
 
-`app/utils/calculator.ts` **no cambia** su gramática ni sus pruebas: la app las portará. Solo se le agregan monedas del catálogo (`mt` para Mi tasa en W1.4, `cop` en W3).
+`app/utils/calculator.ts` **no cambia** su gramática ni sus pruebas: la app las portará. Solo se le agregan monedas del catálogo (Promedio, `cny`, `rub` y `try`; `mt` para Mi tasa en W1.4, `cop` en W3).
 
 ## Teclado
 
 - La lógica va en `app/utils/expression-input.ts`: función pura que recibe texto, selección y tecla, y devuelve texto y cursor. Sin Vue ni DOM, para portarla con sus casos.
-- **Teléfono:** teclado propio e `inputmode="none"`, para que no se abra el del sistema.
+- **Teléfono:** teclado propio e `inputmode="none"`, para que no se abra el del sistema ni con el foco en la operación.
+- **Foco:** pulsar una tecla con ratón o dedo deja el cursor en la operación, para seguir escribiendo; con Enter o Espacio, el foco se queda en la tecla. Escribir sin ningún campo enfocado también va a la operación (Edwin, 2026-12-27).
 - Borrar un número en medio puede dejar dos operadores juntos; escribir, no. Una moneda sobre un paréntesis cuyos montos ya la tienen no hace nada.
 - **Escritorio:** se escribe con el teclado físico. Dígitos, operadores, `$`, `€` y borrar pasan por la misma función; Enter equivale a `=`. Los nombres (`usdt`, `bs`) se escriben libres y los valida la gramática. Los botones siguen disponibles.
+- **Códigos:** cada moneda acepta su código (`2000VES + 100USD + 5USDT + 35EUR`), antes o después del monto y sin importar mayúsculas. En el teléfono solo se pueden pegar: el teclado propio no tiene letras.
 - Lo pegado no se corrige: se valida.
+
+## Filtro de las listas
+
+Toda lista desplegable de monedas, y la lista de tasas de al lado, tienen un filtro (Edwin, 2026-12-27). Busca igual que la página de tasas: nombre, código, símbolo, fuente o palabra afín. Enter elige el primer resultado. En pantallas táctiles no se abre solo el teclado, que taparía la lista. Una lista nueva usa `CurrencyPopover`.
+
+## Tecla "Más"
+
+Después de `₮ USDT`, abre las demás monedas con su tasa: Promedio, Yuan, Rublo y Lira turca (Edwin, 2026-12-27). Escriben `Prom`, `¥`, `₽` y `₺`; también se aceptan los nombres (`promedio`, `yuan`…).
+
+- `Prom` es un dólar a la tasa promedio. Permite mezclar `100$ + 50Prom` sin cambiar la "Tasa del dólar".
+- Están también en "Total en". No tienen fila propia en el resultado, para que quepa en el teléfono.
+- Se agregan en `currencies` del catálogo con `isExtra`. Mi tasa (W1.4) irá en la misma lista. La app debe llevar la misma tecla.
+
+## Línea bajo la operación
+
+Queda vacía si solo repetiría lo escrito (Edwin, 2026-12-27). Aparece cuando aporta algo; la app debe hacer lo mismo:
+
+- **Un monto sin moneda:** `Sin moneda: Dólares BCV ▾`, que abre la lista con todas las monedas. En `2 × 5$` no sale: el 2 no es un monto. Va aquí y no con el formato, porque importa solo cuando se usa (Edwin, 2026-12-27).
+- **Un número dudoso:** `Se lee 1,5 $`, si se escribió `1,500` o `1.5`.
+- Los errores y avisos, como antes.
+
+## Formato de los números
+
+Al pie del teclado, con un ⓘ que lo explica, se elige `1.234,56` o `1,234.56`, y 2 o 4 decimales (Edwin, 2026-12-27). Por defecto, `1.234,56` con 2. La app ya define 2 o 4 decimales en sus Ajustes; **le falta el selector de separadores**.
+
+- **Decimales:** solo al mostrar, copiar y dejar el resultado con `=`. Los porcentajes siguen con 2 y las tasas menores que 1, con 6.
+
+- Cambia lo escrito, el total, lo que se copia, los recientes, la tecla decimal y la lista de tasas de al lado. El resto del sitio sigue con `1.234,56`.
+- El separador elegido decide: con coma decimal, `1,500` es uno y medio y `1.500` es mil quinientos; con punto decimal, al revés. Lo pegado en el otro formato se entiende si no deja dudas (`1,234.56`).
+- Por dentro hay un solo formato, con coma decimal: `app/utils/number-format.ts` cambia los signos al mostrar y al leer. La gramática no cambia.
+- Las tasas usadas se nombran como en la lista: "Dólar BCV", "Euro BCV", no "BCV" ni "EUR".
 
 ## Datos guardados
 
-En `localStorage`, clave `calculator:last` como hoy, con número de versión: expresión, moneda del total, opciones y hasta 20 recientes. Lo guardado por la versión actual se lee sin error. La [política de privacidad](../../app/pages/privacidad.vue) debe mencionar los recientes y Mi tasa.
+En `localStorage`, clave `calculator:last` como hoy, con número de versión: expresión, moneda del total, opciones, formato de los números y hasta 20 recientes. Lo guardado por la versión actual se lee sin error. La [política de privacidad](../../app/pages/privacidad.vue) debe mencionar los recientes y Mi tasa.
 
 ## Criterios de aceptación
 

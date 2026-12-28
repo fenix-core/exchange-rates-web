@@ -10,6 +10,9 @@ const { country, quotes, pairOf, nextStartsAt, period, status, refresh } = useRa
 
 const rates = computed(() => [...country.featured, ...country.otherCurrencies].map(rate => ({ rate, pair: pairOf(rate) })))
 
+// Owned by the calculator, which remembers it; the list beside follows.
+const format = ref<NumberFormat>(DEFAULT_NUMBER_FORMAT)
+
 const title = 'Calculadora de dólares, euros y bolívares'
 const description = 'Suma y resta montos en bolívares, dólares, euros y USDT en una sola operación, con la tasa del BCV o de Binance P2P. Ejemplo: 100$ + 3000Bs.'
 const url = `${config.siteUrl}/${country.code}/calculadora`
@@ -30,8 +33,8 @@ useHead({ link: [{ rel: 'canonical', href: url }] })
 			<RefreshButton :loading="status === 'pending'" class="-ml-1 max-md:-mr-2 max-[345px]:ml-auto" @refresh="refresh()" />
 		</div>
 		<div class="flex flex-1 items-start gap-6 lg:gap-8">
-			<CalculatorPanel :country="country" :quotes="quotes" :period="period" :next-starts-at="nextStartsAt" class="mx-auto w-full max-w-[430px] min-w-0 self-stretch md:mx-0 md:min-h-[38rem] md:max-w-none" />
-			<RateList :rates="rates" :period="period" class="w-72 shrink-0 max-md:hidden lg:w-88" />
+			<CalculatorPanel v-model:format="format" :country="country" :quotes="quotes" :period="period" :next-starts-at="nextStartsAt" class="mx-auto w-full max-w-[430px] min-w-0 self-stretch md:mx-0 md:min-h-[38rem] md:max-w-none" />
+			<RateList :rates="rates" :period="period" :format="format" class="w-72 shrink-0 max-md:hidden lg:w-88" />
 		</div>
 	</div>
 </template>

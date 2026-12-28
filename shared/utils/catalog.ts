@@ -44,6 +44,12 @@ export interface CurrencyEntry {
 	source: string
 	/** CSS custom property with the colour of the icon (`main.css`). */
 	color: string
+	/** Text of the round icon, when it is not the symbol. */
+	icon?: string
+	/** Behind the "Más" key of the calculator, without a row of its own in the result. */
+	isExtra?: boolean
+	/** Provider whose dollar gives its rate, when it is not a currency of the official source. */
+	provider?: string
 }
 
 export interface CountryEntry {
@@ -54,7 +60,7 @@ export interface CountryEntry {
 	currencies: CurrencyEntry[]
 	providers: ProviderEntry[]
 	featured: FeaturedRate[]
-	/** Collapsed below the featured ones. Not in `currencies`: the calculator does not accept them. */
+	/** Collapsed below the featured ones. */
 	otherCurrencies: FeaturedRate[]
 }
 
@@ -69,6 +75,10 @@ export const COUNTRIES: CountryEntry[] = [
 			{ code: 'USD', symbol: '$', name: 'Dólar', aliases: ['$', 'usd', 'us$', 'dolar', 'dolares', 'dólar', 'dólares'], plural: 'Dólares', source: 'Tasa oficial', color: '--coin-usd' },
 			{ code: 'EUR', symbol: '€', name: 'Euro', aliases: ['€', 'eur', 'euro', 'euros'], plural: 'Euros BCV', source: 'Tasa oficial', color: '--coin-eur' },
 			{ code: 'USDT', symbol: '₮', name: 'Tether', aliases: ['₮', 'usdt'], plural: 'USDT', source: 'Binance P2P · referencia', color: '--coin-usdt' },
+			{ code: 'PROM', symbol: 'Prom', name: 'Promedio', aliases: ['prom', 'promedio'], plural: 'Promedio', source: 'Dólar, BCV y USDT', icon: '≈', color: '--coin-average', isExtra: true, provider: 'promedio' },
+			{ code: 'CNY', symbol: '¥', name: 'Yuan', aliases: ['¥', 'cny', 'yuan', 'yuanes'], plural: 'Yuanes BCV', source: 'Tasa oficial', color: '--coin-other', isExtra: true },
+			{ code: 'RUB', symbol: '₽', name: 'Rublo', aliases: ['₽', 'rub', 'rublo', 'rublos'], plural: 'Rublos BCV', source: 'Tasa oficial', color: '--coin-other', isExtra: true },
+			{ code: 'TRY', symbol: '₺', name: 'Lira turca', aliases: ['₺', 'try', 'lira', 'liras'], plural: 'Liras turcas BCV', source: 'Tasa oficial', color: '--coin-other', isExtra: true },
 		],
 		providers: [
 			{

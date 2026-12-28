@@ -5,11 +5,13 @@ function normalize(text: string): string {
 	return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 }
 
-/** Rates whose name, code, symbol, source or keywords contain every word of `query`. */
+/** Whether `texts` contain every word of `query`. An empty query matches all. */
+export function matchesSearch(texts: string[], query: string): boolean {
+	const text = normalize(texts.join(' '))
+	return normalize(query).split(/\s+/).filter(Boolean).every(word => text.includes(word))
+}
+
+/** Rates found by name, code, symbol, source or keyword. */
 export function searchRates(rates: FeaturedRate[], query: string): FeaturedRate[] {
-	const words = normalize(query).split(/\s+/).filter(Boolean)
-	return rates.filter((rate) => {
-		const text = normalize([rate.name, rate.currency, rate.symbol, rate.source, ...rate.keywords ?? []].join(' '))
-		return words.every(word => text.includes(word))
-	})
+	return rates.filter(({ name, currency, symbol, source, keywords = [] }) => matchesSearch([name, currency, symbol, source, ...keywords], query))
 }

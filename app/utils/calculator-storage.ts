@@ -3,6 +3,7 @@
 
 import type { CountryEntry } from '#shared/utils/catalog'
 import { MAX_EXPRESSION_LENGTH } from './expression-input'
+import { DEFAULT_NUMBER_FORMAT, type NumberFormat } from './number-format'
 
 export const CALCULATOR_STORAGE_KEY = 'calculator:last'
 export const MAX_RECENTS = 20
@@ -15,6 +16,8 @@ export interface CalculatorState {
 	dollarProvider: string
 	/** Currency of numbers written without one. */
 	defaultCurrency: string
+	/** How amounts are shown and typed. Expressions are always saved with a decimal comma. */
+	format: NumberFormat
 	recents: string[]
 }
 
@@ -24,6 +27,7 @@ export function defaultCalculatorState(country: CountryEntry): CalculatorState {
 		currency: country.baseCurrency,
 		dollarProvider: country.providers.find(provider => provider.kind === 'official')?.slug ?? '',
 		defaultCurrency: 'USD',
+		format: { ...DEFAULT_NUMBER_FORMAT },
 		recents: [],
 	}
 }
@@ -38,6 +42,7 @@ export function parseCalculatorState(raw: string | null, country: CountryEntry):
 	catch {
 		return defaults
 	}
+	const format = saved.format as Partial<Record<keyof NumberFormat, unknown>> | null | undefined
 	const isExpression = (value: unknown): value is string => typeof value === 'string' && value.length <= MAX_EXPRESSION_LENGTH
 	const currencyOr = (value: unknown, fallback: string) => country.currencies.find(currency => currency.code === value)?.code ?? fallback
 	return {
@@ -45,6 +50,7 @@ export function parseCalculatorState(raw: string | null, country: CountryEntry):
 		currency: currencyOr(saved.currency, defaults.currency),
 		dollarProvider: country.providers.find(provider => provider.slug === saved.dollarProvider)?.slug ?? defaults.dollarProvider,
 		defaultCurrency: currencyOr(saved.defaultCurrency, defaults.defaultCurrency),
+		format: { separator: format?.separator === 'point' ? 'point' : 'comma', decimals: format?.decimals === 4 ? 4 : 2 },
 		recents: Array.isArray(saved.recents) ? saved.recents.filter(isExpression).slice(0, MAX_RECENTS) : defaults.recents,
 	}
 }

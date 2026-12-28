@@ -1,4 +1,5 @@
 import type { ApiRatesList, RatesReading } from '#shared/types/api'
+import { findProvider } from '#shared/utils/catalog'
 import { createFreshCache } from './fresh-cache'
 
 // One upstream call per provider per minute, no matter how many visitors: the
@@ -15,9 +16,10 @@ const readRates = createFreshCache<ApiRatesList | null>({
  */
 export async function fetchProviderRates(country: string, provider: string, next = false): Promise<RatesReading | null> {
 	const { apiBaseUrl } = useRuntimeConfig()
+	const source = findProvider(country, provider)?.upstream ?? { country, provider }
 	const { value, readAt } = await readRates(`${country}:${provider}:${next ? 'next' : 'current'}`, async () => {
 		try {
-			return await $fetch<ApiRatesList>(`/v1/${country}/${provider}`, {
+			return await $fetch<ApiRatesList>(`/v1/${source.country}/${source.provider}`, {
 				baseURL: apiBaseUrl,
 				query: next ? { next: 'true' } : undefined,
 				timeout: 8000,

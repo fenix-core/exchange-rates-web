@@ -41,6 +41,7 @@
 	--coin-eur: #f47230;
 	--coin-usdt: #00b894;
 	--coin-average: #334155;
+	--coin-cop: #f2a600;
 	--coin-other: #64748b;
 }
 
@@ -49,5 +50,6 @@
 	--coin-eur: #e76624;
 	--coin-usdt: #00a888;
 	--coin-average: #cbd5e1;
+	--coin-cop: #d28e05;
 	--coin-other: #94a3b8;
 }

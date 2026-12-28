@@ -151,14 +151,20 @@ const isDefaultUsed = computed(() => !notice.value && (outcome.value.result
 const dollarProvider = computed(() => props.country.providers.find(provider => provider.slug === state.dollarProvider)!)
 /** "Dólar BCV", "Euro BCV", "USDT": as in the list of rates. */
 function rateName(code: string): string {
+	const entry = currencyOf(code)
+	if (entry.per) {
+		return `${entry.name} (${localized(unitText(entry))})`
+	}
 	return code === 'USD'
 		? t('calculator.dollar', { provider: dollarProvider.value.shortName })
-		: props.country.featured.find(rate => rate.currency === code)?.name ?? currencyOf(code).name
+		: props.country.featured.find(rate => rate.currency === code)?.name ?? entry.name
 }
+/** Of one unit, or of those its rate is shown for. */
+const shownRate = (code: string) => localized(formatRate(rates.value[code]!.times(currencyOf(code).per ?? 1), state.format.decimals))
 const ratesUsed = computed(() => {
 	const used = currencies.filter(({ code }) => rates.value[code] && (code === currency.value || shown.value?.usedCurrencies.includes(code)))
 	const list = (used.length ? used : currencies.filter(({ code }) => code === 'USD' && rates.value[code]))
-		.map(({ code }) => `${rateName(code)} ${localized(formatRate(rates.value[code]!, state.format.decimals))}`)
+		.map(({ code }) => `${rateName(code)} ${shownRate(code)}`)
 	if (props.period === 'current' && props.nextStartsAt !== null && !rates.value.EUR) {
 		return t('calculator.noCurrentRate')
 	}
@@ -180,13 +186,13 @@ const keywordsOf = (code: string) => [
 		.filter(rate => (averageSlugs.includes(rate.provider) ? rate.provider === currencyOf(code).provider : rate.currency === code))
 		.flatMap(rate => rate.keywords ?? []),
 ]
-const rateText = (code: string) => (code === baseCurrency ? '' : `${localized(formatRate(rates.value[code]!, state.format.decimals))} ${currencyOf(baseCurrency).symbol}`)
+const rateText = (code: string) => (code === baseCurrency ? '' : `${shownRate(code)} ${currencyOf(baseCurrency).symbol}`)
 const options = computed(() => currencies.filter(({ code }) => hasRate(code)).map(({ code, symbol, icon, color, plural, source }) => ({
 	code,
 	symbol: icon ?? symbol,
 	color,
 	name: code === 'USD' ? t('calculator.dollars', { provider: dollarProvider.value.kind === 'average' ? dollarProvider.value.shortName : dollarProvider.value.name }) : plural,
-	source: (code === 'USD' && dollarSource.value) || source,
+	source: (code === 'USD' && dollarSource.value) || localized(source),
 	value: amountIn(code),
 	keywords: keywordsOf(code),
 })))
@@ -268,7 +274,7 @@ const extras = computed(() => currencies.filter(({ code, isExtra }) => isExtra &
 	symbol: icon ?? symbol,
 	color,
 	name,
-	source,
+	source: localized(source),
 	value: rateText(code),
 	keywords: keywordsOf(code),
 })))
@@ -382,7 +388,7 @@ const message = computed<SharedMessage | null>(() => {
 			return {
 				name: rateName(code),
 				value: rateText(code),
-				validity: validityOf(props.quotes[provider.slug]![quoted]!, props.period, provider.kind === 'official'),
+				validity: validityOf(props.quotes[provider.slug]![quoted]!, props.period, hasValueDate(provider.kind)),
 			}
 		}),
 	}
@@ -444,7 +450,7 @@ function recentTotal(recent: string): string {
 								<SegmentedControl
 									v-model="state.dollarProvider"
 									:label="$t('calculator.dollarRate')"
-									:options="country.providers.map(({ slug, shortName }) => ({ value: slug, label: shortName }))"
+									:options="country.providers.filter(({ kind }) => kind !== 'cross').map(({ slug, shortName }) => ({ value: slug, label: shortName }))"
 								/>
 							</div>
 						</div>

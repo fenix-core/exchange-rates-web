@@ -67,7 +67,7 @@
 		"showAll": "Show all",
 		"emptyTitle": "We could not get the rates",
 		"emptyText": "The sources did not respond. We will try again in a few minutes.",
-		"others": "Other {provider} currencies",
+		"others": "Other currencies",
 		"gap": "Exchange rate gap",
 		"gapText": "{parallel} versus {official}, in Bs per dollar",
 		"readAt": "Read on {time}, Caracas time.",
@@ -96,6 +96,12 @@
 		"mean": "simple mean",
 		"sum": "Sum ÷ {count}",
 		"note": "It uses the current BCV rate, even if you choose Next. It is a reference, not an official rate."
+	},
+	"cross": {
+		"text": "The Colombian peso is worked out: the BCV dollar divided by the TRM, the pesos a dollar is worth in Colombia at its official rate.",
+		"dollar": "BCV dollar",
+		"perDollar": "Dollar in Colombia (TRM)",
+		"note": "It is a reference, not an official rate. An exchange house may use a different one."
 	},
 	"highest": {
 		"label": "Highest",

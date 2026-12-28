@@ -67,7 +67,7 @@
 		"showAll": "Ver todas",
 		"emptyTitle": "No pudimos obtener las tasas",
 		"emptyText": "Las fuentes no respondieron. Reintentaremos en unos minutos.",
-		"others": "Otras divisas del {provider}",
+		"others": "Otras divisas",
 		"gap": "Brecha cambiaria",
 		"gapText": "{parallel} contra {official}, en Bs por dólar",
 		"readAt": "Leído el {time}, hora de Caracas.",
@@ -96,6 +96,12 @@
 		"mean": "media simple",
 		"sum": "Suma ÷ {count}",
 		"note": "Usa la tasa vigente del BCV, también si eliges Próxima. Es una referencia, no una tasa oficial."
+	},
+	"cross": {
+		"text": "El peso colombiano se calcula: el dólar BCV dividido entre la TRM, los pesos que vale un dólar en Colombia según su tasa oficial.",
+		"dollar": "Dólar BCV",
+		"perDollar": "Dólar en Colombia (TRM)",
+		"note": "Es una referencia, no una tasa oficial. En una casa de cambio puede ser distinta."
 	},
 	"highest": {
 		"label": "Mayor valor",

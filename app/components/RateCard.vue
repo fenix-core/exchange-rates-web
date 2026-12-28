@@ -11,7 +11,7 @@ const props = defineProps<{
 	amount: Decimal | null
 	direction: Direction
 	highest: boolean
-	/** Official rates have a value date; the others, the time of the reading. */
+	/** Whether it has a value date; the others show the time of the reading. */
 	official: boolean
 	nextStartsAt: number | null
 	loading?: boolean
@@ -28,7 +28,7 @@ const showsNext = computed(() => props.period === 'next' && props.pair.next !== 
 const unit = computed(() => (props.amount && props.direction === 'fromBase' ? props.rate.symbol : 'Bs'))
 
 function textOf(rate: Decimal): string {
-	return formatRate(props.amount ? convert(props.amount, rate, props.direction) : rate)
+	return formatRate(props.amount ? convert(props.amount, rate, props.direction) : rate.times(props.rate.per ?? 1))
 }
 
 const value = computed(() => (quote.value ? `${textOf(quote.value.rate)} ${unit.value}` : ''))
@@ -80,7 +80,7 @@ const { copied, copy } = useCopy()
 		<div class="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
 			<!-- The rate stays in sight while an amount is converted. -->
 			<span class="tabular text-sm text-toned">
-				<template v-if="quote">1 {{ rate.symbol }} = <b v-if="amount" class="font-semibold">{{ formatRate(quote.rate) }} Bs</b></template>
+				<template v-if="quote">{{ unitText(rate) }} = <b v-if="amount" class="font-semibold">{{ formatRate(quote.rate.times(rate.per ?? 1)) }} Bs</b></template>
 			</span>
 			<USkeleton v-if="loading && !quote" class="h-8 w-32" />
 			<button

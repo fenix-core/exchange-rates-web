@@ -42,6 +42,11 @@ export function formatRate(value: Decimal, decimals = 2): string {
 	return formatAmount(value, value.abs().lt(1) ? 6 : decimals)
 }
 
+/** What a rate is given for, when it is not one unit: `1.000 COP`. */
+export function unitText({ symbol, per = 1 }: { symbol: string, per?: number }): string {
+	return `${formatAmount(new Decimal(per), 0)} ${symbol}`
+}
+
 /** `+0,25` or `−2,93`. A value that rounds to zero carries no sign. */
 export function formatSigned(value: Decimal, decimals = 2): string {
 	const body = formatAmount(value.abs(), decimals)

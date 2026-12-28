@@ -77,7 +77,7 @@ describe('catalog', () => {
 	it('names the rates in each language', () => {
 		expect(inSpanish.featured.map(rate => rate.name)).toEqual(['Dólar BCV', 'Euro BCV', 'USDT', 'Promedio'])
 		expect(inEnglish.featured.map(rate => rate.name)).toEqual(['BCV dollar', 'BCV euro', 'USDT', 'Average'])
-		expect(inEnglish.providers.map(provider => provider.shortName)).toEqual(['BCV', 'Binance', 'Average'])
+		expect(inEnglish.providers.map(provider => provider.shortName)).toEqual(['BCV', 'Binance', 'Average', 'TRM'])
 	})
 
 	it('only the texts change', () => {

@@ -24,10 +24,10 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 
 `/ve/consultar-fecha`, como la pantalla del [spec 07 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/07-history-charts.md). En la web, además:
 
-- Se consultan las ocho tasas del catálogo, una a la vez.
+- Se elige una de las ocho tasas del catálogo. En "Un día", debajo va la lista de todas las de esa fecha: tocar una la hace la principal. Copiar y Compartir envían entonces todas, la elegida primero.
 - **Dirección:** `?moneda=eur&fecha=…`, `?fechas=a,b` o `?desde=…&hasta=…`, y `monto`. Los nombres son los mismos en inglés, para que el cambio de idioma conserve la consulta. Lo que no tenga sentido se ignora. La página no se guarda en caché.
 - **El día en que cambia la tasa**, antes de las 08:00, "Hoy" muestra dos: la que rige y la Próxima.
-- Sin tasa propia ese día: "Rige la del…" para el BCV y "Sin lectura ese día: última del…" para USDT y Promedio.
+- Sin tasa propia ese día: "Rige la del…" para el BCV y el peso colombiano, y "Sin lectura ese día: última del…" para USDT y Promedio.
 - En el calendario van en gris los días sin tasa propia; se pueden elegir. La próxima, en naranja y subrayada.
 - "Próxima tasa" solo aparece si empieza otro día.
 

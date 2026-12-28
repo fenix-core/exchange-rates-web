@@ -24,6 +24,8 @@ export interface Quote {
 	startsAt: number | null
 	/** Versus the previous rate, as computed by the API. */
 	change: RateChange | null
+	/** Rates an average was made with. */
+	sources?: Array<{ currency: string, rate: Decimal }>
 }
 
 export interface QuotePair {
@@ -55,9 +57,14 @@ function toQuote(kind: ProviderKind, currency: string, list: RatesReading | null
 		return null
 	}
 	const amount = raw.status === '?' ? null : toDecimal(raw.amount_difference)
+	const sources = (raw.contributing_sources?.sources ?? []).flatMap((source) => {
+		const sourceRate = toDecimal(source.rate)
+		return sourceRate ? [{ currency: source.currency, rate: sourceRate }] : []
+	})
 	return {
 		currency,
 		rate,
+		...(sources.length ? { sources } : {}),
 		startsAt: startOf(kind, raw, list),
 		change: amount && { amount, percent: toDecimal(raw.percent_difference) },
 		endsAt: parseInstant(raw.next_valid_from),

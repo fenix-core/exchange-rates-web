@@ -64,6 +64,8 @@ describe('resolveQuotes', () => {
 			},
 		})
 		expect(resolveQuotes('average', 'USD', { current: average, next: null }, SUNDAY).current).toBeNull()
+		expect(resolveQuotes('average', 'USD', { current: average, next: null }, SUNDAY).next?.sources?.map(source => source.rate.toString()))
+			.toEqual(['949.2226', '1107.8708'])
 	})
 
 	it('keeps a market reading current even if the clock runs late', () => {
@@ -117,8 +119,8 @@ describe('buildCalculatorRates', () => {
 
 describe('dates', () => {
 	it('are always those of Caracas', () => {
-		expect(formatDay(Date.parse('2026-12-28T04:00:00Z'))).toBe('lun 28/12')
-		expect(formatDay(Date.parse('2026-12-28T03:59:59Z'))).toBe('dom 27/12')
+		expect(formatDay(Date.parse('2026-12-28T04:00:00Z'))).toBe('lunes 28/12')
+		expect(formatDay(Date.parse('2026-12-28T03:59:59Z'))).toBe('domingo 27/12')
 		expect(formatDayTime(Date.parse('2026-12-27T04:05:00Z'))).toBe('27/12 · 00:05')
 	})
 })

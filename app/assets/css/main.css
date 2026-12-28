@@ -5,6 +5,22 @@
 	--font-sans: 'Inter', system-ui, sans-serif;
 }
 
+/* Next rate, not in force yet. Always next to the word "Próxima". */
+@theme inline {
+	--color-next: var(--rate-next);
+	--color-next-text: var(--rate-next-text);
+}
+
+:root {
+	--rate-next: #f97316;
+	--rate-next-text: #ad4a06;
+}
+
+.dark {
+	--rate-next: #fb923c;
+	--rate-next-text: #fdba74;
+}
+
 /* Rates are compared digit by digit: keep columns aligned. */
 .tabular {
 	font-variant-numeric: tabular-nums;

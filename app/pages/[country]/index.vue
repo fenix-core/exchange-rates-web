@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { findCountry } from '#shared/utils/catalog'
+import { findCountry, type FeaturedRate } from '#shared/utils/catalog'
 
 definePageMeta({
 	validate: route => typeof route.params.country === 'string' && Boolean(findCountry(route.params.country)),
@@ -40,14 +40,43 @@ const empty = computed(() => country.featured.every((rate) => {
 
 const isHighest = (provider: string, currency: string) => provider === official?.slug && highest.value?.currency === currency
 
-const otherCurrencies = computed(() => Object.entries(country.otherCurrencies).flatMap(([code, entry]) => {
-	const quote = quoteFor(officialQuotes.value[code], period.value)
-	return quote ? [{ code, ...entry, quote }] : []
-}))
+const isAverage = (rate: FeaturedRate) => country.providers.some(provider => provider.slug === rate.provider && provider.kind === 'average')
 
-function showNext() {
-	period.value = 'next'
-	window.scrollTo({ top: 0 })
+const otherRates = computed(() => country.otherCurrencies.filter((rate) => {
+	const { current, next } = pairOf(rate)
+	return current ?? next
+}))
+const highestOther = computed(() => otherRates.value.find(rate => isHighest(rate.provider, rate.currency)))
+
+const search = ref('')
+/** On phones the search box is hidden behind a button. */
+const searchOpen = ref(false)
+const searchInput = useTemplateRef('searchInput')
+const isSearching = computed(() => search.value.trim() !== '')
+const shownRates = computed(() => (isSearching.value ? searchRates([...country.featured, ...otherRates.value], search.value) : country.featured))
+
+function toggleSearch() {
+	searchOpen.value = !searchOpen.value
+	if (searchOpen.value) {
+		nextTick(() => searchInput.value?.inputRef?.focus())
+	}
+	else {
+		search.value = ''
+	}
+}
+
+function cardProps(rate: FeaturedRate) {
+	return {
+		rate,
+		pair: pairOf(rate),
+		period: period.value,
+		amount: amount.value ?? null,
+		direction: direction.value,
+		highest: isHighest(rate.provider, rate.currency),
+		official: rate.provider === official?.slug,
+		nextStartsAt: nextStartsAt.value,
+		loading: status.value === 'pending',
+	}
 }
 
 // Title and description always use the rate in force, never the next one.
@@ -105,25 +134,22 @@ useHead({
 <template>
 	<div class="flex flex-col gap-3 pt-4">
 		<div class="flex flex-wrap items-center gap-x-2">
-			<h1 class="min-w-0 flex-1 text-lg font-bold sm:text-2xl">
+			<h1 class="min-w-0 flex-1 text-base font-bold min-[400px]:text-lg sm:text-2xl">
 				{{ heading }}
 			</h1>
 			<!-- Next to the title; on phones it wraps to its own line. -->
 			<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" class="order-last w-full sm:order-none sm:w-auto" />
 			<UButton
-				icon="i-lucide-refresh-cw"
+				:icon="searchOpen ? 'i-lucide-x' : 'i-lucide-search'"
 				color="neutral"
 				variant="ghost"
-				class="size-11 justify-center"
-				aria-label="Actualizar tasas"
-				:loading="status === 'pending'"
-				@click="refresh()"
+				class="size-11 justify-center md:hidden"
+				:aria-label="searchOpen ? 'Cerrar el buscador' : 'Buscar una divisa'"
+				:aria-expanded="searchOpen"
+				@click="toggleSearch"
 			/>
+			<RefreshButton :loading="status === 'pending'" @refresh="refresh()" />
 		</div>
-
-		<p v-if="period === 'next' && nextStartsAt !== null" class="rounded-xl bg-primary/10 px-3 py-2 text-sm" role="status">
-			Con la tasa del {{ formatDay(nextStartsAt) }}, que aún no está vigente.
-		</p>
 
 		<UAlert
 			v-if="empty && status !== 'pending'"
@@ -135,46 +161,67 @@ useHead({
 			:actions="[{ label: 'Reintentar', color: 'neutral', size: 'lg', onClick: () => refresh() }]"
 		/>
 
-		<ConversionForm v-model:text="amountText" v-model:direction="direction" :invalid="amount === undefined" />
+		<div class="flex flex-col gap-2 md:flex-row md:items-start">
+			<UInput
+				ref="searchInput"
+				v-model="search"
+				size="lg"
+				icon="i-lucide-search"
+				autocomplete="off"
+				enterkeyhint="search"
+				placeholder="Buscar divisa"
+				aria-label="Buscar una divisa por nombre, código o fuente"
+				class="md:w-56"
+				:class="{ 'max-md:hidden': !searchOpen }"
+				:ui="{ base: 'min-h-11 pe-11 text-base', trailing: 'pe-1' }"
+				@keydown.esc="search = ''"
+			>
+				<template v-if="search" #trailing>
+					<UButton icon="i-lucide-x" color="neutral" variant="link" size="sm" aria-label="Borrar búsqueda" @click="search = ''" />
+				</template>
+			</UInput>
+			<ConversionForm v-model:text="amountText" v-model:direction="direction" :invalid="amount === undefined" class="flex-1" />
+		</div>
 
-		<section class="grid grid-cols-1 items-start gap-3 md:grid-cols-2" aria-label="Tasas de cambio">
-			<RateCard
-				v-for="rate in country.featured"
-				:key="`${rate.provider}:${rate.currency}`"
-				:rate="rate"
-				:pair="pairOf(rate)"
-				:period="period"
-				:amount="amount ?? null"
-				:direction="direction"
-				:highest="isHighest(rate.provider, rate.currency)"
-				:official="rate.provider === official?.slug"
-				:next-starts-at="nextStartsAt"
-				:loading="status === 'pending'"
-				@show-next="showNext"
-			/>
+		<section aria-label="Tasas de cambio">
+			<h2 class="sr-only">
+				Tasas de cambio
+			</h2>
+			<p class="sr-only" role="status">
+				{{ isSearching ? `${shownRates.length} ${shownRates.length === 1 ? 'resultado' : 'resultados'}` : '' }}
+			</p>
+			<div v-if="shownRates.length" class="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2">
+				<RateCard v-for="rate in shownRates" :key="`${rate.provider}:${rate.currency}`" v-bind="cardProps(rate)" @select-period="period = $event">
+					<template v-if="isAverage(rate)" #info="{ quote }">
+						<AverageTag :quote="quote" :featured="country.featured" />
+					</template>
+				</RateCard>
+			</div>
+			<div v-else class="flex flex-col items-center gap-2 rounded-lg py-8 text-sm text-muted ring ring-default">
+				<p>No hay tasas para «{{ search.trim() }}».</p>
+				<UButton label="Ver todas" variant="soft" class="min-h-11" @click="search = ''" />
+			</div>
 		</section>
 
-		<GapCard :country="country" :quotes="quotes" :period="period" />
+		<template v-if="!isSearching">
+			<GapCard :country="country" :quotes="quotes" :period="period" />
 
-		<UCard v-if="otherCurrencies.length" as="section" aria-labelledby="other-currencies" :ui="{ body: 'p-4 sm:p-4' }">
-			<h2 id="other-currencies" class="font-semibold">
-				Otras divisas del {{ official?.name }}
-			</h2>
-			<ul class="mt-1 grid grid-cols-1 gap-x-8 text-sm sm:grid-cols-3">
-				<li v-for="entry in otherCurrencies" :key="entry.code" class="flex min-h-9 items-center justify-between gap-2">
-					<span class="flex flex-wrap items-center gap-x-2">
-						<span>{{ entry.name }} <span class="text-muted">{{ entry.symbol }}</span></span>
-						<HighestValueTag
-							v-if="official && isHighest(official.slug, entry.code)"
-							:article="entry.article"
-							:rate="entry.quote.rate"
-							:next-starts-at="period === 'next' ? nextStartsAt : null"
-						/>
-					</span>
-					<span class="tabular text-right whitespace-nowrap">{{ formatRate(entry.quote.rate) }} Bs</span>
-				</li>
-			</ul>
-		</UCard>
+			<OtherRates
+				v-if="otherRates.length"
+				:title="`Otras divisas del ${official?.name}`"
+				:count="otherRates.length"
+				:summary="otherRates.map(rate => rate.name).join(' · ')"
+			>
+				<template v-if="highestOther" #collapsed>
+					<HighestValueTag
+						:article="highestOther.article"
+						:rate="highest!.rate"
+						:next-starts-at="period === 'next' ? nextStartsAt : null"
+					/>
+				</template>
+				<RateCard v-for="rate in otherRates" :key="rate.currency" v-bind="cardProps(rate)" @select-period="period = $event" />
+			</OtherRates>
+		</template>
 
 		<p class="text-xs text-muted">
 			<template v-if="readAt !== null">

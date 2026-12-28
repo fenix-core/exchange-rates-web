@@ -26,6 +26,12 @@ export default defineNuxtConfig({
 		'/api/rates/**': { cors: false, headers: { 'cache-control': 'no-store' } },
 	},
 
+	experimental: {
+		// Data inside the HTML: as a separate cached file it could come from
+		// another moment and not match the rates already on screen.
+		payloadExtraction: false,
+	},
+
 	runtimeConfig: {
 		// Server-only (NUXT_* env vars override each key).
 		apiBaseUrl: 'https://rates-api.jeaninformatico.com',

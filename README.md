@@ -29,11 +29,13 @@ app/
   pages/[country]/index.vue   rates dashboard (SSR, swr 120s)
   pages/[country]/calculadora.vue  mixed-currency calculator, same as the mobile app
   pages/privacidad.vue        privacy policy (required by AdSense)
-  components/                 RateCard, ConversionForm, GapCard, Calculator*, AdSlot, CaptchaGate
+  components/                 RateCard, RateList, OtherRates, GapCard, CalculatorPanel, AppHeader, AppBottomBar, AdSlot, CaptchaGate
   composables/useCountryRates all providers of a country via the BFF
   composables/useRateBoard    current and next rates, periodic refresh
   utils/validity.ts           which rate is in force (pure, with tests)
   utils/calculator.ts         expression parser/evaluator (Decimal, no floats)
+  utils/rate-search.ts        search box (pure, with tests)
+  utils/sections.ts           sections of the menu
   utils/expression-input.ts   calculator keypad (pure, with tests)
 server/
   api/rates/[country]/[provider].get.ts   BFF proxy, catalogued pairs only, cached 60s

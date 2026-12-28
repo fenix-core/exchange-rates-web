@@ -1,20 +1,24 @@
 # Estado actual
 
-Última actualización: **2026-12-27** (W1.1 y W1.3, posteriores al release `0.0.006`). El despliegue se sigue en el [hub](https://github.com/fenix-core/exchange-rates-stack/blob/main/.ai/context/current-state.md).
+Última actualización: **2026-12-27** (W1.1, W1.3 y el menú de W1.2, posteriores al release `0.0.006`). El despliegue se sigue en el [hub](https://github.com/fenix-core/exchange-rates-stack/blob/main/.ai/context/current-state.md).
 
 ## Páginas
 
 | Ruta | Contenido |
 |---|---|
 | `/` | Redirige a `/ve` mientras haya un solo país |
-| `/ve` | Vigente y próxima, conversión, tarjetas de Dólar BCV, Euro BCV, USDT y Promedio, mayor valor, otras divisas del BCV, brecha cambiaria |
-| `/ve/calculadora` | Calculadora mixta (`100$ + 3000Bs`), igual a la de la app: teclado propio, total en la moneda elegida, copiar, recientes y opciones |
+| `/ve` | Vigente y próxima, conversión, tarjetas de Dólar BCV, Euro BCV, USDT y Promedio, buscador, mayor valor, cálculo del promedio, otras divisas del BCV colapsadas, brecha cambiaria |
+| `/ve/calculadora` | Calculadora mixta (`100$ + 3000Bs`), igual a la de la app: teclado propio, total en la moneda elegida, copiar, recientes y opciones. Desde 768 px, con la lista de tasas al lado |
 | `/privacidad` | Política de privacidad, prerenderizada |
 | `/sitemap.xml`, `/robots.txt`, `/ads.txt` | Generadas desde la configuración |
 
 ## Límite de los datos de hoy
 
 La API desplegada no envía `valid_from` ni conserva la tasa anterior. Desde que el BCV publica hasta el día en que rige, Dólar BCV, Euro BCV y Promedio salen "No disponible" en Vigente, con el valor nuevo en la franja Próxima, y no hay variaciones. Se resuelve desplegando la API nueva con PostgreSQL, sin cambios en la web.
+
+## Datos dentro del HTML
+
+`payloadExtraction: false` en `nuxt.config.ts`: con `swr`, Nuxt guardaba el HTML y sus datos en dos cachés, y podían ser de momentos distintos. No volver a activarlo.
 
 ## Funciona solo con configuración
 
@@ -25,11 +29,11 @@ Variables en [`.env.example`](../../.env.example).
 
 ## Pruebas
 
-`pnpm test` cubre la calculadora y su teclado, la vigencia, la conversión y las caches. No hay pruebas de componentes ni de punta a punta.
+`pnpm test` cubre la calculadora y su teclado, el buscador, la vigencia, la conversión y las caches. No hay pruebas de componentes ni de punta a punta.
 
 ## No existe todavía
 
-Menú, página de diferencias, compartir, tasa personalizada, gráfico histórico, consulta por fecha, snippet del widget, analítica y banner de cookies. Las entregas y su orden están en el [spec 02](../specs/02-portal.md).
+Página de diferencias, inglés, compartir, tasa personalizada, gráfico histórico, consulta por fecha, snippet del widget, analítica y banner de cookies. Las entregas y su orden están en el [spec 02](../specs/02-portal.md).
 
 ## Pendientes con responsable
 

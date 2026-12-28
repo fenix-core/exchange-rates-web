@@ -21,7 +21,7 @@ function choose(code: string) {
 </script>
 
 <template>
-	<UModal v-model:open="open" :title="label" :ui="{ content: 'max-w-sm', body: 'p-2 sm:p-2' }">
+	<UPopover v-model:open="open" :content="{ align: 'start', collisionPadding: 12 }">
 		<button
 			type="button"
 			class="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-default px-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
@@ -32,15 +32,15 @@ function choose(code: string) {
 				<span class="block text-[11px] text-muted">{{ label }}</span>
 				<span class="block truncate text-sm font-semibold">{{ current.name }}</span>
 			</span>
-			<UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 text-primary" />
+			<UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 text-primary transition-transform" :class="{ 'rotate-180': open }" />
 		</button>
 
-		<template #body>
-			<ul>
+		<template #content>
+			<ul :aria-label="label" class="w-80 max-w-[calc(100vw-1.5rem)] p-1.5">
 				<li v-for="option in options" :key="option.code">
 					<button
 						type="button"
-						class="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg px-2 text-left hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
+						class="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg px-2 text-left hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
 						:class="{ 'bg-primary/10': option.code === current.code }"
 						:aria-pressed="option.code === current.code"
 						@click="choose(option.code)"
@@ -56,5 +56,5 @@ function choose(code: string) {
 				</li>
 			</ul>
 		</template>
-	</UModal>
+	</UPopover>
 </template>

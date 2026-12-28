@@ -6,7 +6,7 @@ export function useShare() {
 
 	async function share(message: SharedMessage) {
 		// The address goes inside the text: some apps drop one of the two.
-		const text = shareText(message, location.origin + location.pathname)
+		const text = shareText(message, location.origin + location.pathname + (message.search ?? ''))
 		if (navigator.share) {
 			try {
 				await navigator.share({ text })

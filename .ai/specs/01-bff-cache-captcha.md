@@ -14,6 +14,8 @@ El navegador nunca llama a la API: pide a `/api/rates/{country}/{provider}` y el
 |---|---|---|
 | Datos por proveedor | 60 s; hasta 5 min se entrega lo guardado y se renueva por detrás | `server/utils/fresh-cache.ts` |
 | Tasas y calculadora, en los dos idiomas | 120 s, `swr` | `routeRules` en `nuxt.config.ts` |
+| Historial, por mes de publicación | 5 min el mes en curso, 24 h los terminados | `server/utils/history.ts` ([spec 04](04-history.md#bff)) |
+| Consultar fecha | Ninguna: su dirección lleva la consulta | `routeRules` |
 | Navegador | Ninguna: siempre revalida | `server/plugins/page-cache.ts` |
 | Refresco con la pestaña visible | 300 s, configurable | `app/composables/useRateBoard.ts` |
 
@@ -38,5 +40,5 @@ Evita que el BFF sea un espejo gratuito de la API y que tráfico de bots ponga e
 
 1. Se activa solo si están definidos proveedor, clave pública, clave secreta, `NUXT_SESSION_PASSWORD` y `NUXT_INTERNAL_TOKEN`.
 2. `POST /api/captcha/verify` valida el token y entrega una cookie sellada de 6 horas.
-3. Sin cookie válida, `/api/rates/**` responde 403 con `captchaRequired`, y la página muestra el captcha.
+3. Sin cookie válida, `/api/rates/**` y `/api/history/**` responden 403 con `captchaRequired`, y la página muestra el captcha.
 4. El renderizado en servidor se identifica con el token interno, que nunca llega al navegador.

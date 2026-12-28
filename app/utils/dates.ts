@@ -53,6 +53,11 @@ export function formatDay(instant: number, locale: AppLocale): string {
 	return `${WEEKDAYS[parts.weekday!]![locale]}${locale === 'en' ? ',' : ''} ${shortDate(parts, locale)}`
 }
 
+/** `lunes 28/12/2026`, `Monday, Dec 28, 2026`, from a day as `2026-12-28`. */
+export function formatFullDay(day: string, locale: AppLocale): string {
+	return `${formatDay(Date.parse(`${day}T12:00:00-04:00`), locale)}${locale === 'en' ? ', ' : '/'}${day.slice(0, 4)}`
+}
+
 /** `27/12 · 15:20`, `Dec 27 · 15:20` */
 export function formatDayTime(instant: number, locale: AppLocale): string {
 	const parts = partsOf(instant)

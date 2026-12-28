@@ -12,6 +12,8 @@ export interface SharedMessage {
 	/** What is said first: a title, a total or some comparisons. */
 	lines: string[]
 	rates: SharedRate[]
+	/** Query that opens the same result. */
+	search?: string
 }
 
 /**

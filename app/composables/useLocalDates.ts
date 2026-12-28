@@ -3,6 +3,7 @@ export function useLocalDates() {
 	const { locale } = useI18n()
 	return {
 		formatDay: (instant: number) => formatDay(instant, locale.value),
+		formatFullDay: (day: string) => formatFullDay(day, locale.value),
 		formatDayTime: (instant: number) => formatDayTime(instant, locale.value),
 	}
 }

@@ -21,6 +21,7 @@ export default defineNuxtConfig({
 		pages: {
 			'[country]/diferencias': { en: '/[country]/differences' },
 			'[country]/calculadora': { en: '/[country]/calculator' },
+			'[country]/consultar-fecha': { en: '/[country]/rates-by-date' },
 			'privacidad': { en: '/privacy' },
 		},
 	},
@@ -46,6 +47,10 @@ export default defineNuxtConfig({
 		'/en/ve/calculator': { swr: 120 },
 		'/privacidad': { swr: 3600 },
 		'/en/privacy': { swr: 3600 },
+		// Not cached: its address carries the query. The BFF caches the data.
+		'/ve/consultar-fecha': { headers: { 'cache-control': 'no-cache' } },
+		'/en/ve/rates-by-date': { headers: { 'cache-control': 'no-cache' } },
+		'/api/history/**': { cors: false, headers: { 'cache-control': 'no-store' } },
 		'/api/rates/**': { cors: false, headers: { 'cache-control': 'no-store' } },
 	},
 

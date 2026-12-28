@@ -4,7 +4,7 @@ La pantalla, las reglas del teclado, la tecla `=` y los casos de prueba son los 
 
 **Las dos calculadoras deben ser la misma** para quien pasa de una a otra (Edwin, 2026-12-27): mismo orden, teclas, nombres y comportamiento. Un cambio en una se lleva a la otra. Desde 768 px, la web pone al lado la lista de tasas (`RateList`); la lista tiene un ancho fijo y la calculadora ocupa el resto (Edwin, 2026-12-27).
 
-Construida el 2026-12-27. Compartir llega en W1.4.
+Construida el 2026-12-27. Compartir ([spec 02](02-portal.md#compartir-y-mi-tasa-w14)) está junto a copiar el total.
 
 ## Qué cambió
 

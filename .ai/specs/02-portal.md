@@ -95,7 +95,10 @@ Como el [spec 05 de la app](https://github.com/fenix-core/exchange-rates-app/blo
 
 ## Compartir y Mi tasa (W1.4)
 
-- **Compartir:** texto o imagen, siempre con las tasas usadas, su fecha y si son próximas. Usa `navigator.share`; si no existe, copia el texto o descarga la imagen.
+- **Compartir** (hecho, solo texto; la imagen queda para después): botón en Tasas, en Diferencias y junto al total de la calculadora. Abre el menú del sistema (`navigator.share`); si no existe, copia el texto y lo avisa.
+  - Envía lo que se ve: las tasas encontradas con el buscador y el monto escrito, las frases de Diferencias o el cálculo. Después de `=`, la operación que llevó al resultado.
+  - Cada tasa va debajo de su vigencia, o de "Próxima" con su fecha. Una tasa sin próxima lleva la fecha de su lectura, no "la de hoy": el texto se lee otro día.
+  - La dirección va dentro del texto: algunas aplicaciones descartan uno de los dos.
 - **Mi tasa:** bolívares por dólar, guardada en el navegador. Aparece como tarjeta y en la calculadora, con su nombre. No entra en Diferencias ni en el historial. Se lee después de hidratar: el servidor no la conoce.
 
 ## Idiomas (W1.5)

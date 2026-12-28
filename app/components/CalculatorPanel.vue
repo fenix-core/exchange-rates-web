@@ -11,6 +11,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { formatDay } = useLocalDates()
+const { validityOf } = useValidity()
 
 const format = defineModel<NumberFormat>('format', { required: true })
 
@@ -354,9 +355,39 @@ const pad = computed<PadKey[]>(() => [
 	{ label: '=', name: t('calculator.keys.equals'), tone: 'equals', action: equals },
 ])
 
-// --- Copy and recents ---------------------------------------------------------
+// --- Copy, share and recents ---------------------------------------------------------
 
 const { copied, copy } = useCopy()
+
+const message = computed<SharedMessage | null>(() => {
+	if (!outcome.value.result) {
+		return null
+	}
+	// After `=` the expression is only its result: what led to it says more.
+	const source = isSettled.value && settled.value ? state.recents[0] ?? state.expression : state.expression
+	let { interpretation, usedCurrencies } = outcome.value.result
+	try {
+		({ interpretation, usedCurrencies } = evaluate(source))
+	}
+	catch {
+		// Its rate is gone: share the result as written.
+	}
+	const operation = localized(interpretation.replaceAll('-', '−'))
+	// `92.363,65 Bs` alone is already the total.
+	const isTotal = !/.[+−×÷]/.test(operation) && usedCurrencies.every(code => code === currency.value)
+	return {
+		lines: [isTotal ? total.value : `${operation} = ${total.value}`],
+		rates: currencies.filter(({ code }) => rates.value[code] && (code === currency.value || usedCurrencies.includes(code))).map(({ code }) => {
+			const { provider, currency: quoted } = calculatorSource(props.country, code, state.dollarProvider)
+			return {
+				name: rateName(code),
+				value: rateText(code),
+				validity: validityOf(props.quotes[provider.slug]![quoted]!, props.period, provider.kind === 'official'),
+			}
+		}),
+	}
+})
+
 const recentsOpen = ref(false)
 
 function openRecent(recent: string) {
@@ -476,6 +507,7 @@ function recentTotal(recent: string): string {
 				<p class="min-w-0 flex-1 text-xs" :class="period === 'next' ? 'font-medium text-next-text' : 'text-muted'">
 					{{ ratesUsed }}
 				</p>
+				<ShareButton :message="message" class="-mt-3 -mr-3 -mb-1 md:-my-1.5" />
 				<UButton
 					:icon="copied === total ? 'i-lucide-check' : 'i-lucide-copy'"
 					variant="ghost"

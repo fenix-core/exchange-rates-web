@@ -1,4 +1,4 @@
-import type { CountryEntry } from '#shared/utils/catalog'
+import type { CountryEntry, ProviderEntry } from '#shared/utils/catalog'
 import type { Decimal } from './decimal'
 import { quoteFor, type Period, type QuotePair } from './validity'
 
@@ -40,4 +40,13 @@ export function buildCalculatorRates(country: CountryEntry, quotes: CountryQuote
 	// Only currencies the calculator knows how to name.
 	const known = new Set(country.currencies.map(currency => currency.code))
 	return Object.fromEntries(Object.entries(result).filter((entry): entry is [string, Decimal] => known.has(entry[0]) && entry[1] !== undefined))
+}
+
+/** Where the rate of a currency of the calculator comes from. */
+export function calculatorSource(country: CountryEntry, code: string, dollarProvider: string): { provider: ProviderEntry, currency: string } {
+	const own = code === 'USD' ? dollarProvider : country.currencies.find(currency => currency.code === code)?.provider
+	const provider = country.providers.find(entry => (own ? entry.slug === own : entry.kind === 'parallel' && entry.dollarCurrency === code))
+	return provider
+		? { provider, currency: provider.dollarCurrency }
+		: { provider: country.providers.find(entry => entry.kind === 'official')!, currency: code }
 }

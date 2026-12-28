@@ -6,7 +6,8 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { validityLine } = useValidity()
+const { validityOf, validityLine } = useValidity()
+const { sentenceOf } = useComparison()
 const { country, official, pairOf, nextStartsAt, period, status, refresh } = useRateBoard(useActiveCountryCode())
 
 const keyOf = (rate: FeaturedRate) => `${rate.provider}:${rate.currency}`
@@ -72,6 +73,35 @@ function restoreQuantity() {
 	}
 }
 
+// --- Share --------------------------------------------------------------------------
+
+const message = computed<SharedMessage | null>(() => {
+	const against = baseQuote.value
+	if (!against) {
+		return null
+	}
+	const lines = others.value.flatMap((rate) => {
+		const quote = quoteOf(rate)
+		if (!quote) {
+			return []
+		}
+		const change = compareRates(against.rate, quote.rate)
+		return `${sentenceOf(rate, base.value, change)}${change.percent ? ` (${formatSigned(change.percent)} %)` : ''}`
+	})
+	const rates = [base.value, ...others.value].flatMap((rate) => {
+		const quote = quoteOf(rate)
+		return quote
+			? {
+					name: rate.name,
+					value: `${formatRate(quote.rate)} Bs`,
+					validity: validityOf(pairOf(rate), period.value, isOfficial(rate)),
+					conversion: `${formatQuantity(quantity.value)} = ${formatMoney(quote.rate.times(quantity.value))} Bs`,
+				}
+			: []
+	})
+	return lines.length ? { lines, rates } : null
+})
+
 // --- Title, always with the rates in force ----------------------------------------
 
 const gap = computed(() => {
@@ -90,13 +120,14 @@ usePageSeo({
 
 <template>
 	<div class="flex flex-col gap-3 pt-4">
-		<div class="flex min-h-11 items-center gap-2">
-			<!-- No room for it on the narrowest phones; the bottom bar names the page. -->
-			<h1 class="min-w-0 flex-1 text-base font-bold max-[345px]:sr-only min-[400px]:text-lg sm:text-2xl">
+		<div class="flex flex-wrap items-center gap-x-2">
+			<h1 class="min-w-0 flex-1 text-base font-bold min-[400px]:text-lg sm:text-2xl">
 				{{ $t('comparison.heading') }}
 			</h1>
-			<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" class="max-[345px]:flex-1" />
-			<RefreshButton :loading="status === 'pending'" class="-ml-1 max-md:-mr-2 max-[345px]:ml-auto" @refresh="refresh()" />
+			<!-- Next to the title; on phones it wraps to its own line, as on the rates page. -->
+			<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" class="order-last w-full sm:order-none sm:w-auto" />
+			<ShareButton :message="message" />
+			<RefreshButton :loading="status === 'pending'" @refresh="refresh()" />
 		</div>
 
 		<div class="flex flex-col gap-1">

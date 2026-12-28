@@ -17,6 +17,13 @@
 		"ad": "Advertisement",
 		"adPlaceholder": "Ad space ({name})"
 	},
+	"share": {
+		"button": "Share",
+		"rates": "Exchange rates in Venezuela",
+		"copied": "Text copied",
+		"copiedText": "Paste it in any chat or email.",
+		"failed": "The text could not be copied"
+	},
 	"nav": {
 		"sections": "Sections",
 		"rates": "Rates",

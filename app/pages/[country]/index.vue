@@ -8,6 +8,7 @@ definePageMeta({
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { formatDayTime } = useLocalDates()
+const { validityOf } = useValidity()
 const { country, official, quotes, officialQuotes, pairOf, nextStartsAt, period, highest, readAt, status, refresh } = useRateBoard(useActiveCountryCode())
 
 const DIRECTION_KEY = 'conversion:direction'
@@ -81,6 +82,26 @@ function cardProps(rate: FeaturedRate) {
 	}
 }
 
+// What is on screen: the rates found, and the amount if there is one.
+const message = computed<SharedMessage | null>(() => {
+	const rates = shownRates.value.flatMap((rate) => {
+		const quote = quoteFor(pairOf(rate), period.value)
+		if (!quote) {
+			return []
+		}
+		const [from, to] = direction.value === 'toBase' ? [rate.symbol, 'Bs'] : ['Bs', rate.symbol]
+		return [{
+			name: rate.name,
+			value: `${formatRate(quote.rate)} Bs`,
+			validity: validityOf(pairOf(rate), period.value, rate.provider === official?.slug),
+			conversion: amount.value
+				? `${formatQuantity(amount.value)} ${from} = ${formatRate(convert(amount.value, quote.rate, direction.value))} ${to}`
+				: undefined,
+		}]
+	})
+	return rates.length ? { lines: [t('share.rates')], rates } : null
+})
+
 // Title and description always use the rate in force, never the next one.
 const dollarText = computed(() => {
 	const dollar = official && officialQuotes.value[official.dollarCurrency]?.current
@@ -139,6 +160,7 @@ useHead({
 				:aria-expanded="searchOpen"
 				@click="toggleSearch"
 			/>
+			<ShareButton :message="message" />
 			<RefreshButton :loading="status === 'pending'" @refresh="refresh()" />
 		</div>
 

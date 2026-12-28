@@ -14,7 +14,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { validityLine } = useValidity()
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+const { sentenceOf } = useComparison()
 
 const showsNext = computed(() => props.period === 'next' && props.pair.next !== null)
 
@@ -26,10 +26,10 @@ const view = computed(() => {
 	}
 	const change = compareRates(baseQuote.rate, quote.rate)
 	const direction = directionOf(change.amount)
-	const quantity = formatAmount(props.quantity, Math.min(props.quantity.decimalPlaces(), 8))
+	const quantity = formatQuantity(props.quantity)
 	return {
 		change,
-		sentence: t(`comparison.${direction}`, { rate: capitalize(props.rate.article), base: props.base.article, amount: formatAmount(change.amount.abs()) }),
+		sentence: sentenceOf(props.rate, props.base, change),
 		totals: [
 			{ label: t('comparison.atRate', { quantity, rate: props.base.name }), value: formatMoney(baseQuote.rate.times(props.quantity)) },
 			{ label: t('comparison.atRate', { quantity, rate: props.rate.name }), value: formatMoney(quote.rate.times(props.quantity)) },

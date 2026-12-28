@@ -6,6 +6,7 @@ const PAGES = [
 		{ es: `/${code}`, en: `/en/${code}`, changefreq: 'hourly' },
 		{ es: `/${code}/diferencias`, en: `/en/${code}/differences`, changefreq: 'hourly' },
 		{ es: `/${code}/calculadora`, en: `/en/${code}/calculator`, changefreq: 'hourly' },
+		{ es: `/${code}/consultar-fecha`, en: `/en/${code}/rates-by-date`, changefreq: 'daily' },
 	]),
 	{ es: '/privacidad', en: '/en/privacy', changefreq: 'yearly' },
 ]

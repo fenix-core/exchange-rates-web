@@ -68,7 +68,7 @@ export function useRateBoard(countryCode: string) {
 		return quotes.value[rate.provider]?.[rate.currency] ?? { current: null, next: null }
 	}
 
-	return { country, official, quotes, officialQuotes, pairOf, nextStartsAt, period, highest, readAt, status, refresh }
+	return { country, official, clock, quotes, officialQuotes, pairOf, nextStartsAt, period, highest, readAt, status, refresh }
 }
 
 /**

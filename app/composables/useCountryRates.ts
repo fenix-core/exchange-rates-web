@@ -8,7 +8,7 @@ export function useCaptchaRequired() {
 	return useState('captcha-required', () => false)
 }
 
-function isCaptchaRejection(reason: unknown): boolean {
+export function isCaptchaRejection(reason: unknown): boolean {
 	const error = reason as { statusCode?: number, data?: { data?: { captchaRequired?: boolean } } }
 	return error?.statusCode === 403 || error?.data?.data?.captchaRequired === true
 }

@@ -18,6 +18,8 @@ export interface FreshCacheOptions {
 	maxStaleMs: number
 	/** After a failure the source is left alone for this long. */
 	retryMs: number
+	/** Beyond this many keys, the least recently read one is dropped. */
+	maxEntries?: number
 	now?: () => number
 }
 
@@ -27,8 +29,9 @@ interface Entry<T> {
 	failure?: { at: number, error: unknown }
 }
 
-export function createFreshCache<T>({ freshMs, maxStaleMs, retryMs, now = Date.now }: FreshCacheOptions) {
-	// Callers must build keys from validated values, so this map stays bounded.
+export function createFreshCache<T>({ freshMs, maxStaleMs, retryMs, maxEntries = Infinity, now = Date.now }: FreshCacheOptions) {
+	// Callers must build keys from validated values; when those are too many,
+	// `maxEntries` keeps this map bounded.
 	const entries = new Map<string, Entry<T>>()
 
 	function load(entry: Entry<T>, loader: () => Promise<T>): Promise<Reading<T>> {
@@ -50,7 +53,12 @@ export function createFreshCache<T>({ freshMs, maxStaleMs, retryMs, now = Date.n
 
 	return async function read(key: string, loader: () => Promise<T>): Promise<Reading<T>> {
 		const entry = entries.get(key) ?? {}
+		// Moved to the end: the map is in order of use.
+		entries.delete(key)
 		entries.set(key, entry)
+		if (entries.size > maxEntries) {
+			entries.delete(entries.keys().next().value!)
+		}
 
 		const { reading, failure } = entry
 		const age = reading ? now() - reading.readAt : Infinity

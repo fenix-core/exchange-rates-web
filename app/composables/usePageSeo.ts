@@ -3,7 +3,8 @@ export function usePageSeo(page: { title: MaybeRefOrGetter<string>, description:
 	const { siteUrl } = useRuntimeConfig().public
 	const { locale } = useI18n()
 	const switchLocalePath = useSwitchLocalePath()
-	const urlIn = (code: AppLocale) => siteUrl.replace(/\/$/, '') + switchLocalePath(code)
+	// Without the query: every variant of a page has the same canonical.
+	const urlIn = (code: AppLocale) => siteUrl.replace(/\/$/, '') + switchLocalePath(code).replace(/[?#].*$/, '')
 	// Fixed on creation: while leaving, the route is already the next page's.
 	const url = urlIn(locale.value)
 	const alternates = [['es', urlIn('es')], ['en', urlIn('en')], ['x-default', urlIn('es')]] as const

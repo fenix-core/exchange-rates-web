@@ -43,6 +43,27 @@ export interface ApiRatesList {
 	rates: Record<string, ApiRate>
 }
 
+/** One publication in `/history`. */
+export interface ApiHistoryItem {
+	published_at: string
+	valid_from: string
+	rate: string
+}
+
+export interface ApiHistory {
+	data: ApiHistoryItem[]
+}
+
+/** What our BFF returns for a range of days: each rate by the day it applies from. */
+export interface HistoryReading {
+	/** The last one that applies from a day before the range. */
+	previous: ApiHistoryItem | null
+	/** Oldest first, one per day. */
+	items: ApiHistoryItem[]
+	/** ISO instant of the oldest answer used. */
+	fetched_at: string
+}
+
 /** What our BFF returns: the API list plus when it was read. */
 export interface RatesReading extends ApiRatesList {
 	/** ISO instant at which the server got the list from the API. */

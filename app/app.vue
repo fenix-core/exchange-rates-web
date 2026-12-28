@@ -6,10 +6,11 @@ const { locale } = useI18n()
 
 useRateClock(useActiveCountryCode())
 
-// The calculator carries no ads, so not even their script.
+// These pages carry no ads, so not even their script.
+const PAGES_WITHOUT_ADS = ['country-calculadora', 'country-consultar-fecha']
 const route = useRoute()
 const routeBaseName = useRouteBaseName()
-const loadsAds = computed(() => Boolean(config.adsenseClient) && routeBaseName(route) !== 'country-calculadora')
+const loadsAds = computed(() => Boolean(config.adsenseClient) && !PAGES_WITHOUT_ADS.includes(String(routeBaseName(route))))
 
 useHead({
 	htmlAttrs: { lang: locale },

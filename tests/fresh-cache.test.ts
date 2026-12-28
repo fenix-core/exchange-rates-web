@@ -51,4 +51,13 @@ describe('createFreshCache', () => {
 		const { read } = setup()
 		await expect(read('k', fail)).rejects.toThrow('down')
 	})
+
+	it('forgets the least recently read key when there are too many', async () => {
+		const read = createFreshCache<string>({ freshMs: 60, maxStaleMs: 300, retryMs: 15, maxEntries: 2, now: () => 0 })
+		const loader = vi.fn(async () => 'a')
+		for (const key of ['k1', 'k2', 'k1', 'k3', 'k1', 'k2']) {
+			await read(key, loader)
+		}
+		expect(loader.mock.calls).toHaveLength(4)
+	})
 })

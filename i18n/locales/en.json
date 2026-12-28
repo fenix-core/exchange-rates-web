@@ -48,7 +48,7 @@
 		"up": "Up"
 	},
 	"rates": {
-		"heading": "BCV dollar rate in Venezuela today",
+		"heading": "Exchange rates in Venezuela today",
 		"title": "BCV dollar today: {rate}",
 		"description": "BCV dollar today: {rate}. Compare it with the BCV euro, Binance P2P and the average dollar, and convert dollars, euros and bolivars.",
 		"descriptionEmpty": "Official BCV rate, Binance P2P dollar and average dollar in Venezuela, with a calculator for dollars, euros and bolivars.",

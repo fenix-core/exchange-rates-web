@@ -106,7 +106,7 @@ Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público
 | `/privacidad` | `/en/privacy` |
 
 - **El idioma es el de la dirección:** no se detecta, no se guarda y no se redirige a nadie. Cada página lleva su título, descripción, canonical y `hreflang` (`usePageSeo`).
-- **Selector** junto al tema, con el ícono de traducir (文A): enlaza la misma página en el otro idioma. En el teléfono solo muestra el otro.
+- **Selector** junto al tema: el ícono de traducir (文A) con el código del idioma actual abre la lista de idiomas, cada uno con su nombre propio y el actual marcado. Lleva a la misma página.
 - **Números:** `1.234,56` en los dos. En la calculadora se elige aparte ([spec 03](03-calculator.md#formato-de-los-números)).
 - **Fechas:** `lunes 28/12` en español y `Monday, Dec 28` en inglés, para que no se lea al revés.
 - **Buscador y calculadora** entienden los dos idiomas a la vez: `rublo` y `ruble`, `100 dólares` y `100 dollars`.

@@ -26,7 +26,7 @@ const params = { country: useActiveCountryCode() }
 				</NuxtLink>
 			</nav>
 			<div class="ml-auto flex items-center gap-1">
-				<UBadge color="neutral" variant="subtle" class="max-[345px]:hidden">
+				<UBadge color="neutral" variant="subtle" class="max-[380px]:hidden">
 					🇻🇪 <span class="max-[400px]:sr-only">Venezuela</span>
 				</UBadge>
 				<LanguageSwitch />

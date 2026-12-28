@@ -48,7 +48,7 @@
 		"up": "Sube"
 	},
 	"rates": {
-		"heading": "Dólar BCV hoy en Venezuela",
+		"heading": "Tasas de cambio hoy en Venezuela",
 		"title": "Dólar BCV hoy: {rate}",
 		"description": "Dólar BCV hoy: {rate}. Compara con el euro BCV, Binance P2P y el dólar promedio, y calcula montos en dólares, euros y bolívares.",
 		"descriptionEmpty": "Tasa oficial del BCV, dólar Binance P2P y dólar promedio en Venezuela, con calculadora de dólares, euros y bolívares.",

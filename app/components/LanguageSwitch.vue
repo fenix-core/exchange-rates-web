@@ -1,28 +1,33 @@
 <script setup lang="ts">
-// Links to the same page in the other language, so search engines follow them too.
+// Search engines find the other language by the `hreflang` of each page.
 const { locale } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 const LANGUAGES = [{ code: 'es', name: 'Español' }, { code: 'en', name: 'English' }] as const
+const current = computed(() => LANGUAGES.find(({ code }) => code === locale.value)!)
+
+// Not `to`: Nuxt UI would turn the address into the one of the current language.
+const items = computed(() => LANGUAGES.map(({ code, name }) => ({
+	label: name,
+	lang: code,
+	type: 'checkbox' as const,
+	checked: code === locale.value,
+	class: 'min-h-11 items-center',
+	onSelect: () => navigateTo(switchLocalePath(code)),
+})))
 </script>
 
 <template>
-	<nav class="flex items-center" :aria-label="$t('nav.language')">
-		<UIcon name="i-lucide-languages" class="size-4.5 shrink-0 text-muted max-md:hidden" />
-		<!-- On phones there is only room for the other language. -->
-		<NuxtLink
-			v-for="{ code, name } in LANGUAGES"
-			:key="code"
-			:to="switchLocalePath(code)"
-			:lang="code"
-			:hreflang="code"
-			:title="name"
-			:aria-label="name"
-			:aria-current="code === locale ? 'true' : undefined"
-			class="flex h-11 min-w-9 items-center justify-center gap-1 rounded-lg px-1 text-xs uppercase focus-visible:outline-2 focus-visible:outline-primary"
-			:class="code === locale ? 'font-bold text-primary max-md:hidden' : 'font-medium text-muted hover:text-default'"
-		>
-			<UIcon name="i-lucide-languages" class="size-4.5 md:hidden" />
-			{{ code }}
-		</NuxtLink>
-	</nav>
+	<UDropdownMenu :items="items" :content="{ align: 'end', collisionPadding: 12 }" :modal="false" :ui="{ content: 'min-w-40' }">
+		<UButton
+			icon="i-lucide-languages"
+			trailing-icon="i-lucide-chevron-down"
+			color="neutral"
+			variant="ghost"
+			class="min-h-11 gap-1 px-1.5 text-xs font-semibold uppercase"
+			:ui="{ leadingIcon: 'size-4.5', trailingIcon: 'size-3.5 text-muted max-[380px]:hidden' }"
+			:label="current.code"
+			:aria-label="`${$t('nav.language')}: ${current.name}`"
+			:title="`${$t('nav.language')}: ${current.name}`"
+		/>
+	</UDropdownMenu>
 </template>

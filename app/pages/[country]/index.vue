@@ -5,7 +5,9 @@ definePageMeta({
 	validate: route => typeof route.params.country === 'string' && Boolean(findCountry(route.params.country)),
 })
 
-const config = useRuntimeConfig().public
+const { t } = useI18n()
+const localePath = useLocalePath()
+const { formatDayTime } = useLocalDates()
 const { country, official, quotes, officialQuotes, pairOf, nextStartsAt, period, highest, readAt, status, refresh } = useRateBoard(useActiveCountryCode())
 
 const DIRECTION_KEY = 'conversion:direction'
@@ -84,24 +86,13 @@ const dollarText = computed(() => {
 	const dollar = official && officialQuotes.value[official.dollarCurrency]?.current
 	return dollar ? `${formatAmount(dollar.rate)} Bs` : ''
 })
-const heading = 'Dólar BCV hoy en Venezuela'
-const title = computed(() => (dollarText.value ? `Dólar BCV hoy: ${dollarText.value}` : heading))
-const description = computed(() => dollarText.value
-	? `Dólar BCV hoy: ${dollarText.value}. Compara con el euro BCV, Binance P2P y el dólar promedio, y calcula montos en dólares, euros y bolívares.`
-	: 'Tasa oficial del BCV, dólar Binance P2P y dólar promedio en Venezuela, con calculadora de dólares, euros y bolívares.')
-
-useSeoMeta({
-	title,
-	description,
-	ogTitle: title,
-	ogDescription: description,
-	ogType: 'website',
-	ogUrl: `${config.siteUrl}/${country.code}`,
-	twitterCard: 'summary',
+const heading = computed(() => t('rates.heading'))
+usePageSeo({
+	title: () => (dollarText.value ? t('rates.title', { rate: dollarText.value }) : heading.value),
+	description: () => (dollarText.value ? t('rates.description', { rate: dollarText.value }) : t('rates.descriptionEmpty')),
 })
 
 useHead({
-	link: [{ rel: 'canonical', href: `${config.siteUrl}/${country.code}` }],
 	script: computed(() => {
 		const specifications = Object.values(officialQuotes.value)
 			.flatMap(pair => pair.current ?? [])
@@ -122,7 +113,7 @@ useHead({
 			innerHTML: JSON.stringify({
 				'@context': 'https://schema.org',
 				'@type': 'WebPage',
-				'name': heading,
+				'name': heading.value,
 				'about': { '@type': 'Organization', 'name': 'Banco Central de Venezuela' },
 				'mainEntity': specifications,
 			}),
@@ -144,7 +135,7 @@ useHead({
 				color="neutral"
 				variant="ghost"
 				class="size-11 justify-center md:hidden"
-				:aria-label="searchOpen ? 'Cerrar el buscador' : 'Buscar una divisa'"
+				:aria-label="$t(searchOpen ? 'rates.closeSearch' : 'rates.openSearch')"
 				:aria-expanded="searchOpen"
 				@click="toggleSearch"
 			/>
@@ -156,9 +147,9 @@ useHead({
 			color="warning"
 			variant="subtle"
 			icon="i-lucide-cloud-off"
-			title="No pudimos obtener las tasas"
-			description="Las fuentes no respondieron. Reintentaremos en unos minutos."
-			:actions="[{ label: 'Reintentar', color: 'neutral', size: 'lg', onClick: () => refresh() }]"
+			:title="$t('rates.emptyTitle')"
+			:description="$t('rates.emptyText')"
+			:actions="[{ label: $t('common.retry'), color: 'neutral', size: 'lg', onClick: () => refresh() }]"
 		/>
 
 		<div class="flex flex-col gap-2 md:flex-row md:items-start">
@@ -169,26 +160,26 @@ useHead({
 				icon="i-lucide-search"
 				autocomplete="off"
 				enterkeyhint="search"
-				placeholder="Buscar divisa"
-				aria-label="Buscar una divisa por nombre, código o fuente"
+				:placeholder="$t('rates.searchPlaceholder')"
+				:aria-label="$t('rates.searchLabel')"
 				class="md:w-56"
 				:class="{ 'max-md:hidden': !searchOpen }"
 				:ui="{ base: 'min-h-11 pe-11 text-base', trailing: 'pe-1' }"
 				@keydown.esc="search = ''"
 			>
 				<template v-if="search" #trailing>
-					<UButton icon="i-lucide-x" color="neutral" variant="link" size="sm" aria-label="Borrar búsqueda" @click="search = ''" />
+					<UButton icon="i-lucide-x" color="neutral" variant="link" size="sm" :aria-label="$t('common.clearSearch')" @click="search = ''" />
 				</template>
 			</UInput>
 			<ConversionForm v-model:text="amountText" v-model:direction="direction" :invalid="amount === undefined" class="flex-1" />
 		</div>
 
-		<section aria-label="Tasas de cambio">
+		<section :aria-label="$t('common.rates')">
 			<h2 class="sr-only">
-				Tasas de cambio
+				{{ $t('common.rates') }}
 			</h2>
 			<p class="sr-only" role="status">
-				{{ isSearching ? `${shownRates.length} ${shownRates.length === 1 ? 'resultado' : 'resultados'}` : '' }}
+				{{ isSearching ? $t('common.results', shownRates.length) : '' }}
 			</p>
 			<div v-if="shownRates.length" class="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2">
 				<RateCard v-for="rate in shownRates" :key="`${rate.provider}:${rate.currency}`" v-bind="cardProps(rate)" @select-period="period = $event">
@@ -198,8 +189,8 @@ useHead({
 				</RateCard>
 			</div>
 			<div v-else class="flex flex-col items-center gap-2 rounded-lg py-8 text-sm text-muted ring ring-default">
-				<p>No hay tasas para «{{ search.trim() }}».</p>
-				<UButton label="Ver todas" variant="soft" class="min-h-11" @click="search = ''" />
+				<p>{{ $t('common.noRates', { query: search.trim() }) }}</p>
+				<UButton :label="$t('rates.showAll')" variant="soft" class="min-h-11" @click="search = ''" />
 			</div>
 		</section>
 
@@ -208,7 +199,7 @@ useHead({
 
 			<OtherRates
 				v-if="otherRates.length"
-				:title="`Otras divisas del ${official?.name}`"
+				:title="$t('rates.others', { provider: official?.name })"
 				:count="otherRates.length"
 				:summary="otherRates.map(rate => rate.name).join(' · ')"
 			>
@@ -225,30 +216,40 @@ useHead({
 
 		<p class="text-xs text-muted">
 			<template v-if="readAt !== null">
-				Leído el {{ formatDayTime(readAt) }}, hora de Caracas.
+				{{ $t('rates.readAt', { time: formatDayTime(readAt) }) }}
 			</template>
-			Fuentes:
+			{{ $t('rates.sources') }}
 			<template v-for="(provider, index) in country.providers.filter(entry => entry.url)" :key="provider.slug">
-				<template v-if="index"> y </template><a :href="provider.url" class="text-default underline" target="_blank" rel="noopener">{{ provider.name }}</a>
+				<template v-if="index">{{ ` ${$t('rates.and')} ` }}</template><a :href="provider.url" class="text-default underline" target="_blank" rel="noopener">{{ provider.name }}</a>
 			</template>.
-			Sitio independiente, sin afiliación con el BCV, organismos públicos ni Binance.
+			{{ $t('rates.independent') }}
 		</p>
 
 		<AdSlot name="inFeed" />
 
 		<section class="flex flex-col gap-2 text-sm text-muted">
 			<h2 class="text-base font-semibold text-default">
-				¿Qué tasa usar?
+				{{ $t('rates.whichTitle') }}
 			</h2>
-			<p>
-				La <strong>tasa BCV</strong> es la oficial publicada por el Banco Central de Venezuela y es la referencia
-				legal para precios y facturación. <strong>Binance P2P</strong> refleja el precio del USDT entre particulares
-				(mercado paralelo) y el <strong>dólar promedio</strong> es la media simple de ambas.
-			</p>
-			<p>
-				Usa la <NuxtLink :to="`/${country.code}/calculadora`" class="text-default underline">calculadora</NuxtLink> para combinar montos, por ejemplo
-				<span class="font-mono">100$ + 1000Bs</span>, y obtener el total en la moneda que elijas.
-			</p>
+			<i18n-t keypath="rates.whichText" tag="p" scope="global">
+				<template #bcv>
+					<strong>{{ $t('rates.whichBcv') }}</strong>
+				</template>
+				<template #binance>
+					<strong>Binance P2P</strong>
+				</template>
+				<template #average>
+					<strong>{{ $t('rates.whichAverage') }}</strong>
+				</template>
+			</i18n-t>
+			<i18n-t keypath="rates.calculatorText" tag="p" scope="global">
+				<template #calculator>
+					<NuxtLink :to="localePath({ name: 'country-calculadora', params: { country: country.code } })" class="text-default underline">{{ $t('rates.calculatorLink') }}</NuxtLink>
+				</template>
+				<template #example>
+					<span class="font-mono">100$ + 1000Bs</span>
+				</template>
+			</i18n-t>
 		</section>
 
 		<AdSlot name="bottom" />

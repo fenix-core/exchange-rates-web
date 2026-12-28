@@ -4,7 +4,7 @@ Portal público en Nuxt 4 (SSR + SPA) de tasas de cambio de Venezuela: Fase 2 de
 
 ## Reglas duras
 
-- Las comunes del ecosistema (ADR 0009/0011/0012 del hub): código e identificadores en **inglés**, docs en `.ai/` en **español**, textos de UI en español.
+- Las comunes del ecosistema (ADR 0009/0011/0012 del hub): código e identificadores en **inglés**, docs en `.ai/` en **español**, textos de UI en español e inglés ([idiomas](.ai/specs/02-portal.md#idiomas-w15)).
 - **Nunca commits directos a `main`**: rama tipada (`feature/`, `fix/`, `chore/`…) + PR. Activar el hook: `git config core.hooksPath .githooks`. Sin `Co-Authored-By`.
 - **Montos:** siempre `Decimal` (`app/utils/decimal.ts`), nunca `number`/`parseFloat`.
 - **Vigencia:** una tasa con fecha futura nunca se rotula como vigente ([spec 02](.ai/specs/02-portal.md)).

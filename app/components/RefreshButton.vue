@@ -9,7 +9,7 @@ defineEmits<{ refresh: [] }>()
 		color="neutral"
 		variant="ghost"
 		class="size-11 justify-center"
-		aria-label="Actualizar tasas"
+		:aria-label="$t('common.refresh')"
 		:loading="loading"
 		@click="$emit('refresh')"
 	/>

@@ -5,13 +5,29 @@ export default defineNuxtConfig({
 	compatibilityDate: '2026-10-01',
 	devtools: { enabled: true },
 
-	modules: ['@nuxt/ui'],
+	modules: ['@nuxt/ui', '@nuxtjs/i18n'],
+
+	// Spanish keeps its addresses; English lives under `/en`. The language is
+	// always the one of the address: nobody is redirected.
+	i18n: {
+		defaultLocale: 'es',
+		strategy: 'prefix_except_default',
+		locales: [
+			{ code: 'es', language: 'es', file: 'es.json' },
+			{ code: 'en', language: 'en', file: 'en.json' },
+		],
+		detectBrowserLanguage: false,
+		customRoutes: 'config',
+		pages: {
+			'[country]/calculadora': { en: '/[country]/calculator' },
+			'privacidad': { en: '/privacy' },
+		},
+	},
 
 	css: ['~/assets/css/main.css'],
 
 	app: {
 		head: {
-			htmlAttrs: { lang: 'es' },
 			link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
 			meta: [{ name: 'theme-color', content: '#0f766e' }],
 		},
@@ -20,9 +36,13 @@ export default defineNuxtConfig({
 	routeRules: {
 		// Single country for now; `/` becomes a real landing once there are more.
 		'/': { redirect: { to: '/ve', statusCode: 302 } },
+		'/en': { redirect: { to: '/en/ve', statusCode: 302 } },
 		'/ve': { swr: 120 },
+		'/en/ve': { swr: 120 },
 		'/ve/calculadora': { swr: 120 },
-		'/privacidad': { prerender: true },
+		'/en/ve/calculator': { swr: 120 },
+		'/privacidad': { swr: 3600 },
+		'/en/privacy': { swr: 3600 },
 		'/api/rates/**': { cors: false, headers: { 'cache-control': 'no-store' } },
 	},
 

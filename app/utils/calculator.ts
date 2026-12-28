@@ -15,7 +15,16 @@
 import type { CurrencyEntry } from '#shared/utils/catalog'
 import { Decimal, formatAmount } from './decimal'
 
-export class CalculatorError extends Error {}
+export type CalculatorErrorCode =
+	| 'invalidNumber' | 'unknownCurrency' | 'invalidCharacter' | 'empty' | 'malformed' | 'unclosedParenthesis' | 'numberExpected'
+	| 'twoCurrencies' | 'alreadyMoney' | 'moneyTimesMoney' | 'divisionByZero' | 'numberByMoney' | 'missingRate'
+
+/** The message is in Spanish; `code` and `detail` give it in the language of the page. */
+export class CalculatorError extends Error {
+	constructor(message: string, readonly code: CalculatorErrorCode, readonly detail = '') {
+		super(message)
+	}
+}
 
 export interface CalculatorContext {
 	baseCurrency: string
@@ -79,7 +88,7 @@ export function parseLocaleNumber(text: string): Decimal {
 	}
 
 	if (!/^\d+(?:\.\d+)?$/.test(normalized) && !/^\d+\.$/.test(normalized)) {
-		throw new CalculatorError(`Número inválido: «${text}»`)
+		throw new CalculatorError(`Número inválido: «${text}»`, 'invalidNumber', text)
 	}
 	return new Decimal(normalized.endsWith('.') ? normalized.slice(0, -1) : normalized)
 }
@@ -157,14 +166,14 @@ export function tokenize(expression: string, currencies: CurrencyEntry[]): Token
 				currency = aliases.get(word)
 			}
 			if (!currency) {
-				throw new CalculatorError(`Moneda desconocida: «${wordMatch[0]}»`)
+				throw new CalculatorError(`Moneda desconocida: «${wordMatch[0]}»`, 'unknownCurrency', wordMatch[0])
 			}
 			tokens.push({ kind: 'unit', currency })
 			position += word.length
 			continue
 		}
 
-		throw new CalculatorError(`Carácter no válido: «${char}»`)
+		throw new CalculatorError(`Carácter no válido: «${char}»`, 'invalidCharacter', char)
 	}
 
 	return tokens
@@ -182,11 +191,11 @@ class Parser {
 
 	parse(): Value {
 		if (this.tokens.length === 0) {
-			throw new CalculatorError('Escribe una operación, por ejemplo: 100$ + 1000Bs')
+			throw new CalculatorError('Escribe una operación, por ejemplo: 100$ + 1000Bs', 'empty')
 		}
 		const value = this.expression()
 		if (this.index < this.tokens.length) {
-			throw new CalculatorError('Operación incompleta o mal formada')
+			throw new CalculatorError('Operación incompleta o mal formada', 'malformed')
 		}
 		return value
 	}
@@ -251,13 +260,13 @@ class Parser {
 			value = this.expression()
 			const closing = this.peek()
 			if (closing?.kind !== 'paren' || closing.value !== ')') {
-				throw new CalculatorError('Falta cerrar un paréntesis')
+				throw new CalculatorError('Falta cerrar un paréntesis', 'unclosedParenthesis')
 			}
 			this.index++
 			this.pieces.push(')')
 		}
 		else {
-			throw new CalculatorError('Se esperaba un número')
+			throw new CalculatorError('Se esperaba un número', 'numberExpected')
 		}
 
 		let suffixUnit: string | undefined
@@ -267,7 +276,7 @@ class Parser {
 			this.index++
 		}
 		if (prefixUnit && suffixUnit && prefixUnit !== suffixUnit) {
-			throw new CalculatorError('Un monto no puede tener dos monedas distintas')
+			throw new CalculatorError('Un monto no puede tener dos monedas distintas', 'twoCurrencies')
 		}
 
 		const currency = prefixUnit ?? suffixUnit
@@ -275,7 +284,7 @@ class Parser {
 			return value
 		}
 		if (value.isMoney) {
-			throw new CalculatorError('Ese grupo ya tiene moneda; no se le puede asignar otra')
+			throw new CalculatorError('Ese grupo ya tiene moneda; no se le puede asignar otra', 'alreadyMoney')
 		}
 		this.pieces.push(` ${this.symbolOf(currency)}`)
 		return { amount: value.amount.times(this.rateOf(currency)), isMoney: true }
@@ -292,17 +301,17 @@ class Parser {
 
 	private multiply(left: Value, right: Value): Value {
 		if (left.isMoney && right.isMoney) {
-			throw new CalculatorError('No se pueden multiplicar dos montos con moneda')
+			throw new CalculatorError('No se pueden multiplicar dos montos con moneda', 'moneyTimesMoney')
 		}
 		return { amount: left.amount.times(right.amount), isMoney: left.isMoney || right.isMoney }
 	}
 
 	private divide(left: Value, right: Value): Value {
 		if (right.amount.isZero()) {
-			throw new CalculatorError('División entre cero')
+			throw new CalculatorError('División entre cero', 'divisionByZero')
 		}
 		if (!left.isMoney && right.isMoney) {
-			throw new CalculatorError('No se puede dividir un número entre un monto con moneda')
+			throw new CalculatorError('No se puede dividir un número entre un monto con moneda', 'numberByMoney')
 		}
 		// money ÷ money is a plain ratio; money ÷ number stays money.
 		return { amount: left.amount.dividedBy(right.amount), isMoney: left.isMoney && !right.isMoney }
@@ -324,7 +333,7 @@ class Parser {
 		}
 		const rate = this.context.rates[currency]
 		if (!rate || rate.isZero()) {
-			throw new CalculatorError(`No hay tasa disponible para ${currency}`)
+			throw new CalculatorError(`No hay tasa disponible para ${currency}`, 'missingRate', currency)
 		}
 		return rate
 	}

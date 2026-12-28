@@ -38,7 +38,9 @@ app/
   utils/number-format.ts      1.234,56 or 1,234.56 in the calculator (pure, with tests)
   utils/calculator-reading.ts hint under the expression (pure, with tests)
   utils/sections.ts           sections of the menu
+  utils/localize-catalog.ts   catalog texts in the language of the page (pure, with tests)
   utils/expression-input.ts   calculator keypad (pure, with tests)
+i18n/locales/{es,en}.json     UI texts; Spanish at `/ve`, English at `/en/ve`
 server/
   api/rates/[country]/[provider].get.ts   BFF proxy, catalogued pairs only, cached 60s
   api/captcha/{status,verify}             human-session cookie

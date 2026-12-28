@@ -1,13 +1,18 @@
 <script setup lang="ts">
+import { en, es } from '@nuxt/ui/locale'
+
 const config = useRuntimeConfig().public
+const { locale } = useI18n()
 
 useRateClock(useActiveCountryCode())
 
 // The calculator carries no ads, so not even their script.
 const route = useRoute()
-const loadsAds = computed(() => Boolean(config.adsenseClient) && !route.path.endsWith('/calculadora'))
+const routeBaseName = useRouteBaseName()
+const loadsAds = computed(() => Boolean(config.adsenseClient) && routeBaseName(route) !== 'country-calculadora')
 
 useHead({
+	htmlAttrs: { lang: locale },
 	titleTemplate: title => (title ? `${title} · ${config.siteName}` : config.siteName),
 	// AdSense: the loader script and account meta must be in the server HTML
 	// so Google can verify the site; nothing is injected when unconfigured.
@@ -23,7 +28,7 @@ useHead({
 </script>
 
 <template>
-	<UApp :toaster="{ position: 'top-center', duration: 4000 }">
+	<UApp :locale="locale === 'en' ? en : es" :toaster="{ position: 'top-center', duration: 4000 }">
 		<div class="flex min-h-dvh flex-col max-md:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
 			<AppHeader />
 			<main class="mx-auto w-full max-w-5xl flex-1 px-4 pb-8 sm:px-6">

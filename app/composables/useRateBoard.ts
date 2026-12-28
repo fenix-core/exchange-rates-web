@@ -15,7 +15,9 @@ function useSelectedPeriod() {
 
 /** The readings of a country classified by date, plus the period in use. */
 export function useRateBoard(countryCode: string) {
-	const { country, data, status, refresh } = useCountryRates(countryCode)
+	const { country: entry, data, status, refresh } = useCountryRates(countryCode)
+	// Pages are created again when the language changes.
+	const country = localizeCountry(entry, useI18n().locale.value)
 	const now = useRateNow()
 	const selected = useSelectedPeriod()
 

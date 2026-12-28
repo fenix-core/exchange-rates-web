@@ -9,6 +9,9 @@ const props = defineProps<{
 	nextStartsAt: number | null
 }>()
 
+const { t } = useI18n()
+const { formatDay } = useLocalDates()
+
 const format = defineModel<NumberFormat>('format', { required: true })
 
 const { currencies, baseCurrency } = props.country
@@ -66,7 +69,7 @@ const outcome = computed<{ result?: CalculatorResult, error?: string }>(() => {
 		return { result: evaluate(state.expression) }
 	}
 	catch (error) {
-		return { error: error instanceof CalculatorError ? error.message : 'No se pudo calcular' }
+		return { error: error instanceof CalculatorError ? t(`calculator.errors.${error.code}`, { detail: localized(error.detail) }) : t('calculator.errors.failed') }
 	}
 })
 
@@ -95,7 +98,7 @@ const isNegative = computed(() => shown.value !== undefined && shown.value.total
 
 function amountIn(code: string): string {
 	if (!hasRate(code)) {
-		return 'No disponible'
+		return t('common.unavailable')
 	}
 	return localized(formatMoney(shown.value?.totals[code] ?? new Decimal(0), state.format.decimals))
 }
@@ -117,7 +120,7 @@ watch(() => [state.expression, props.period, state.dollarProvider, state.currenc
 	clearTimeout(settleTimer)
 	settleTimer = setTimeout(() => {
 		showError.value = true
-		announcement.value = outcome.value.result ? `Total: ${total.value}` : ''
+		announcement.value = outcome.value.result ? t('calculator.totalIs', { total: total.value }) : ''
 	}, 800)
 })
 onBeforeUnmount(() => clearTimeout(settleTimer))
@@ -128,13 +131,13 @@ const reading = computed<{ text: string, isError?: boolean }>(() => {
 	}
 	if (outcome.value.result) {
 		const { interpretation } = outcome.value.result
-		return { text: hasDoubtfulNumber(state.expression, interpretation) ? localized(`Se lee ${interpretation.replaceAll('-', '−')}`) : '' }
+		return { text: hasDoubtfulNumber(state.expression, interpretation) ? t('calculator.readAs', { text: localized(interpretation.replaceAll('-', '−')) }) : '' }
 	}
 	if (!outcome.value.error) {
-		return { text: 'Por ejemplo: 100$ + 3000Bs o 50USD' }
+		return { text: t('calculator.example') }
 	}
 	return showError.value && !isIncomplete(state.expression, currencies)
-		? { text: localized(outcome.value.error), isError: true }
+		? { text: outcome.value.error, isError: true }
 		: { text: '…' }
 })
 
@@ -148,7 +151,7 @@ const dollarProvider = computed(() => props.country.providers.find(provider => p
 /** "Dólar BCV", "Euro BCV", "USDT": as in the list of rates. */
 function rateName(code: string): string {
 	return code === 'USD'
-		? `Dólar ${dollarProvider.value.name.replace('Dólar ', '').replace(' P2P', '')}`
+		? t('calculator.dollar', { provider: dollarProvider.value.shortName })
 		: props.country.featured.find(rate => rate.currency === code)?.name ?? currencyOf(code).name
 }
 const ratesUsed = computed(() => {
@@ -156,9 +159,9 @@ const ratesUsed = computed(() => {
 	const list = (used.length ? used : currencies.filter(({ code }) => code === 'USD' && rates.value[code]))
 		.map(({ code }) => `${rateName(code)} ${localized(formatRate(rates.value[code]!, state.format.decimals))}`)
 	if (props.period === 'current' && props.nextStartsAt !== null && !rates.value.EUR) {
-		return 'Sin tasa vigente del BCV. Puedes calcular con la Próxima.'
+		return t('calculator.noCurrentRate')
 	}
-	const prefix = props.period === 'next' && props.nextStartsAt !== null ? `Próxima, ${formatDay(props.nextStartsAt)}` : 'Vigentes'
+	const prefix = props.period === 'next' && props.nextStartsAt !== null ? t('calculator.nextOn', { day: formatDay(props.nextStartsAt) }) : t('calculator.current')
 	return [prefix, ...list].join(' · ')
 })
 
@@ -167,17 +170,21 @@ const dollarSource = computed(() => (dollarProvider.value.kind === 'official'
 	? undefined
 	: props.country.featured.find(rate => rate.provider === state.dollarProvider)?.source))
 
+/** Their rates are quoted in dollars, but they are not the dollar. */
+const averageSlugs = props.country.providers.filter(({ kind }) => kind === 'average').map(({ slug }) => slug)
 /** Same words as the search box of the rates page, plus what the calculator accepts. */
 const keywordsOf = (code: string) => [
 	...currencyOf(code).aliases,
-	...[...props.country.featured, ...props.country.otherCurrencies].filter(rate => rate.currency === code && !currencyOf(code).provider).flatMap(rate => rate.keywords ?? []),
+	...[...props.country.featured, ...props.country.otherCurrencies]
+		.filter(rate => (averageSlugs.includes(rate.provider) ? rate.provider === currencyOf(code).provider : rate.currency === code))
+		.flatMap(rate => rate.keywords ?? []),
 ]
 const rateText = (code: string) => (code === baseCurrency ? '' : `${localized(formatRate(rates.value[code]!, state.format.decimals))} ${currencyOf(baseCurrency).symbol}`)
 const options = computed(() => currencies.filter(({ code }) => hasRate(code)).map(({ code, symbol, icon, color, plural, source }) => ({
 	code,
 	symbol: icon ?? symbol,
 	color,
-	name: code === 'USD' ? `${plural} ${dollarProvider.value.name.replace('Dólar ', '')}` : plural,
+	name: code === 'USD' ? t('calculator.dollars', { provider: dollarProvider.value.kind === 'average' ? dollarProvider.value.shortName : dollarProvider.value.name }) : plural,
 	source: (code === 'USD' && dollarSource.value) || source,
 	value: amountIn(code),
 	keywords: keywordsOf(code),
@@ -216,7 +223,7 @@ function resultText(base: Decimal, code: string): string {
 function equals() {
 	const { result } = outcome.value
 	if (!result) {
-		notice.value = state.expression.trim() ? 'Completa la operación' : ''
+		notice.value = state.expression.trim() ? t('calculator.incomplete') : ''
 		return
 	}
 	if (!isSettled.value) {
@@ -225,7 +232,7 @@ function equals() {
 	}
 	isSettled.value = true
 	write(resultText(result.totalBase, currency.value))
-	notice.value = 'Resultado guardado en recientes'
+	notice.value = t('calculator.saved')
 }
 
 function press(key: ExpressionKey) {
@@ -337,14 +344,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onWindowKeydown))
 interface PadKey { label: string, name?: string, tone?: 'operator' | 'equals', action: () => void }
 const digit = (value: string): PadKey => ({ label: value, action: () => press({ kind: 'digit', value }) })
 const operator = (value: Operator, name: string): PadKey => ({ label: value, name, tone: 'operator', action: () => press({ kind: 'operator', value }) })
-const other = (label: string, name: string, kind: 'comma' | 'open' | 'close' | 'backspace' | 'clear'): PadKey =>
+const other = (label: string, kind: 'comma' | 'open' | 'close' | 'backspace' | 'clear', name = t(`calculator.keys.${kind}`)): PadKey =>
 	({ label, name, tone: kind === 'comma' ? undefined : 'operator', action: () => press({ kind }) })
 const pad = computed<PadKey[]>(() => [
-	digit('7'), digit('8'), digit('9'), other('⌫', 'Borrar', 'backspace'), other('C', 'Limpiar', 'clear'),
-	digit('4'), digit('5'), digit('6'), operator('×', 'Por'), operator('÷', 'Entre'),
-	digit('1'), digit('2'), digit('3'), operator('+', 'Más'), operator('−', 'Menos'),
-	digit('0'), other(decimalKey.value, state.format.separator === 'comma' ? 'Coma decimal' : 'Punto decimal', 'comma'), other('(', 'Abrir paréntesis', 'open'), other(')', 'Cerrar paréntesis', 'close'),
-	{ label: '=', name: 'Igual: guardar y seguir con el resultado', tone: 'equals', action: equals },
+	digit('7'), digit('8'), digit('9'), other('⌫', 'backspace'), other('C', 'clear'),
+	digit('4'), digit('5'), digit('6'), operator('×', t('calculator.keys.times')), operator('÷', t('calculator.keys.dividedBy')),
+	digit('1'), digit('2'), digit('3'), operator('+', t('calculator.keys.plus')), operator('−', t('calculator.keys.minus')),
+	digit('0'), other(decimalKey.value, 'comma', t(state.format.separator === 'comma' ? 'calculator.keys.comma' : 'calculator.keys.point')), other('(', 'open'), other(')', 'close'),
+	{ label: '=', name: t('calculator.keys.equals'), tone: 'equals', action: equals },
 ])
 
 // --- Copy and recents ---------------------------------------------------------
@@ -354,7 +361,7 @@ const recentsOpen = ref(false)
 
 function openRecent(recent: string) {
 	isSettled.value = false
-	notice.value = 'Calculado con las tasas actuales'
+	notice.value = t('calculator.recalculated')
 	write(recent)
 	recentsOpen.value = false
 }
@@ -371,10 +378,10 @@ function recentTotal(recent: string): string {
 
 <template>
 	<div class="flex flex-1 flex-col gap-2">
-		<section class="rounded-2xl border border-default py-1 pr-3 pl-1" aria-label="Operación">
+		<section class="rounded-2xl border border-default py-1 pr-3 pl-1" :aria-label="$t('calculator.expression')">
 			<div class="flex items-center">
-				<UModal v-model:open="recentsOpen" title="Cálculos recientes" description="Se recalculan con las tasas actuales." :ui="{ content: 'max-w-sm' }">
-					<UButton icon="i-lucide-history" variant="ghost" class="size-11 justify-center" aria-label="Cálculos recientes" />
+				<UModal v-model:open="recentsOpen" :title="$t('calculator.recents')" :description="$t('calculator.recentsText')" :ui="{ content: 'max-w-sm' }">
+					<UButton icon="i-lucide-history" variant="ghost" class="size-11 justify-center" :aria-label="$t('calculator.recents')" />
 					<template #body>
 						<ul v-if="state.recents.length" class="flex flex-col gap-2">
 							<li v-for="recent in state.recents" :key="recent">
@@ -389,24 +396,24 @@ function recentTotal(recent: string): string {
 							</li>
 						</ul>
 						<p v-else class="text-sm text-muted">
-							Aún no hay cálculos. Se guardan al pulsar =.
+							{{ $t('calculator.recentsEmpty') }}
 						</p>
-						<UButton v-if="state.recents.length" label="Borrar recientes" color="neutral" variant="link" class="mt-3 min-h-11" @click="state.recents = []" />
+						<UButton v-if="state.recents.length" :label="$t('calculator.clearRecents')" color="neutral" variant="link" class="mt-3 min-h-11" @click="state.recents = []" />
 					</template>
 				</UModal>
 
 				<UPopover :content="{ align: 'start' }">
-					<UButton icon="i-lucide-settings-2" variant="ghost" class="size-11 justify-center" aria-label="Opciones" />
+					<UButton icon="i-lucide-settings-2" variant="ghost" class="size-11 justify-center" :aria-label="$t('calculator.options')" />
 					<template #content>
 						<div class="flex max-w-80 flex-col gap-3 p-4 text-sm">
 							<div class="flex flex-col gap-1">
 								<p class="font-medium">
-									Tasa del dólar
+									{{ $t('calculator.dollarRate') }}
 								</p>
 								<SegmentedControl
 									v-model="state.dollarProvider"
-									label="Tasa del dólar"
-									:options="country.providers.map(({ slug, name }) => ({ value: slug, label: name.replace('Dólar ', '').replace(' P2P', '') }))"
+									:label="$t('calculator.dollarRate')"
+									:options="country.providers.map(({ slug, shortName }) => ({ value: slug, label: shortName }))"
 								/>
 							</div>
 						</div>
@@ -417,7 +424,7 @@ function recentTotal(recent: string): string {
 					ref="input"
 					v-model="typed"
 					class="tabular h-11 min-w-0 flex-1 bg-transparent text-right text-2xl outline-none"
-					aria-label="Operación"
+					:aria-label="$t('calculator.expression')"
 					aria-describedby="calculator-reading"
 					inputmode="none"
 					autocomplete="off"
@@ -434,7 +441,7 @@ function recentTotal(recent: string): string {
 				<CurrencyPopover
 					v-if="isDefaultUsed"
 					v-slot="{ open }"
-					label="Moneda de los montos sin moneda"
+					:label="$t('calculator.noCurrencyList')"
 					:options="defaultOptions"
 					:selected="state.defaultCurrency"
 					align="end"
@@ -444,9 +451,9 @@ function recentTotal(recent: string): string {
 					<button
 						type="button"
 						class="relative z-10 -mb-6 flex h-11 cursor-pointer items-start gap-1 text-muted focus-visible:outline-2 focus-visible:outline-primary"
-						:aria-label="`Montos sin moneda: ${defaultName}. Cambiar`"
+						:aria-label="$t('calculator.noCurrencyLabel', { name: defaultName })"
 					>
-						Sin moneda:
+						{{ $t('calculator.noCurrency') }}
 						<span class="font-semibold text-teal-700 dark:text-primary">{{ defaultName }}</span>
 						<UIcon name="i-lucide-chevron-down" class="mt-0.5 size-4 shrink-0 text-primary transition-transform" :class="{ 'rotate-180': open }" />
 					</button>
@@ -454,8 +461,8 @@ function recentTotal(recent: string): string {
 			</div>
 		</section>
 
-		<section class="rounded-2xl border border-default px-3 py-1.5" aria-label="Total">
-			<CurrencyPicker v-model="state.currency" label="Total en" :options="options" />
+		<section class="rounded-2xl border border-default px-3 py-1.5" :aria-label="$t('calculator.total')">
+			<CurrencyPicker v-model="state.currency" :label="$t('calculator.totalIn')" :options="options" />
 			<p
 				class="tabular flex min-h-9 items-center justify-end leading-none font-bold md:min-h-11 whitespace-nowrap"
 				:class="[totalSize, isNegative ? 'text-red-700 dark:text-red-400' : '', { 'opacity-45': !outcome.result && shown }]"
@@ -473,7 +480,7 @@ function recentTotal(recent: string): string {
 					:icon="copied === total ? 'i-lucide-check' : 'i-lucide-copy'"
 					variant="ghost"
 					class="-mt-3 -mr-2 -mb-1 size-11 md:-my-1.5 justify-center"
-					:aria-label="`Copiar ${total}`"
+					:aria-label="$t('common.copy', { value: total })"
 					:disabled="!outcome.result"
 					@click="copy(total)"
 				/>
@@ -484,7 +491,7 @@ function recentTotal(recent: string): string {
 						type="button"
 						class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default"
 						:disabled="!hasRate(entry.code)"
-						:aria-label="`${entry.plural}: ${amountIn(entry.code)}. Usar como total`"
+						:aria-label="$t('calculator.useAsTotal', { name: entry.plural, value: amountIn(entry.code) })"
 						@click="state.currency = entry.code"
 					>
 						<CoinIcon :symbol="entry.symbol" :color="entry.color" small />
@@ -498,7 +505,7 @@ function recentTotal(recent: string): string {
 						:icon="copied === withSymbol(entry.code) ? 'i-lucide-check' : 'i-lucide-copy'"
 						variant="ghost"
 						class="-mr-2 size-11 justify-center"
-						:aria-label="`Copiar ${withSymbol(entry.code)}`"
+						:aria-label="$t('common.copy', { value: withSymbol(entry.code) })"
 						:disabled="!outcome.result || !hasRate(entry.code)"
 						@click="copy(withSymbol(entry.code))"
 					/>
@@ -507,32 +514,32 @@ function recentTotal(recent: string): string {
 		</section>
 
 		<!-- `pointerdown.prevent` keeps the focus, and so the cursor, in the expression. -->
-		<div class="grid gap-1.5" :style="{ gridTemplateColumns: `repeat(${mainCurrencies.length + 1}, minmax(0, 1fr))` }" role="group" aria-label="Moneda del monto" @pointerdown.prevent>
+		<div class="grid gap-1.5" :style="{ gridTemplateColumns: `repeat(${mainCurrencies.length + 1}, minmax(0, 1fr))` }" role="group" :aria-label="$t('calculator.currencyKeys')" @pointerdown.prevent>
 			<button
 				v-for="entry in mainCurrencies"
 				:key="entry.code"
 				type="button"
 				class="min-h-12 cursor-pointer rounded-xl border border-default bg-primary/10 leading-none font-bold hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-40"
 				:disabled="!hasRate(entry.code)"
-				:aria-label="`Moneda del monto: ${entry.plural}`"
+				:aria-label="$t('calculator.currencyKey', { name: entry.plural })"
 				@click="press({ kind: 'currency', symbol: entry.symbol }); focusAfterPointer($event)"
 			>
 				{{ entry.symbol }}
 				<small class="mt-0.5 block text-[11px] font-semibold">{{ entry.code }}</small>
 			</button>
-			<CurrencyPopover label="Más monedas" :options="extras" align="end" :focus-after="focusInput" @choose="pressExtra">
+			<CurrencyPopover :label="$t('calculator.moreList')" :options="extras" align="end" :focus-after="focusInput" @choose="pressExtra">
 				<button
 					type="button"
 					class="flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-xl border border-default bg-primary/10 leading-none font-bold hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-40"
 					:disabled="!extras.length"
-					aria-label="Más monedas para el monto"
+					:aria-label="$t('calculator.moreLabel')"
 				>
 					<UIcon name="i-lucide-ellipsis" class="size-4" />
-					<small class="mt-0.5 text-[11px] font-semibold">Más</small>
+					<small class="mt-0.5 text-[11px] font-semibold">{{ $t('calculator.more') }}</small>
 				</button>
 			</CurrencyPopover>
 		</div>
-		<div class="grid min-h-48 flex-1 grid-cols-5 grid-rows-4 gap-1.5" role="group" aria-label="Teclado" @pointerdown.prevent>
+		<div class="grid min-h-48 flex-1 grid-cols-5 grid-rows-4 gap-1.5" role="group" :aria-label="$t('calculator.keypad')" @pointerdown.prevent>
 			<button
 				v-for="key in pad"
 				:key="key.label"
@@ -549,24 +556,24 @@ function recentTotal(recent: string): string {
 		</div>
 		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			<div class="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
-				<InfoTag label="Formato">
-					<p>Cómo se ven y se escriben los montos en la calculadora y en la lista de tasas.</p>
+				<InfoTag :label="$t('calculator.format')">
+					<p>{{ $t('calculator.formatText') }}</p>
 					<ul class="flex flex-col gap-1">
-						<li><b class="tabular">1.234,56</b>: punto para los miles y coma para los decimales.</li>
-						<li><b class="tabular">1,234.56</b>: coma para los miles y punto para los decimales.</li>
+						<li><b class="tabular">1.234,56</b>{{ $t('calculator.formatComma') }}</li>
+						<li><b class="tabular">1,234.56</b>{{ $t('calculator.formatPoint') }}</li>
 					</ul>
-					<p><b>Decimales:</b> cuántos se muestran y se copian, 2 o 4. Por dentro se calcula siempre con la tasa completa.</p>
+					<p><b>{{ $t('calculator.decimals') }}</b>{{ $t('calculator.decimalsText') }}</p>
 				</InfoTag>
 				<SegmentedControl
 					v-model="state.format.separator"
-					label="Separadores de miles y decimales"
+					:label="$t('calculator.separators')"
 					class="tabular"
 					:options="[{ value: 'comma', label: '1.234,56' }, { value: 'point', label: '1,234.56' }]"
 				/>
 			</div>
 			<div class="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
-				<span class="text-xs font-medium text-muted">Decimales</span>
-				<SegmentedControl v-model="decimals" label="Cantidad de decimales" class="tabular" :options="[{ value: '2', label: '2' }, { value: '4', label: '4' }]" />
+				<span class="text-xs font-medium text-muted">{{ $t('calculator.decimals') }}</span>
+				<SegmentedControl v-model="decimals" :label="$t('calculator.decimalCount')" class="tabular" :options="[{ value: '2', label: '2' }, { value: '4', label: '4' }]" />
 			</div>
 		</div>
 	</div>

@@ -1,21 +1,24 @@
 <script setup lang="ts">
 defineProps<{ article: string, rate: Decimal, nextStartsAt: number | null }>()
+const { formatDay } = useLocalDates()
 </script>
 
 <template>
-	<InfoTag label="Mayor valor">
-		<p>
-			Es la moneda del BCV con la tasa más alta, llamada <strong>Moneda de Mayor Valor (MMV)</strong>. Su tasa es
-			el <strong>Tipo de Cambio de la Moneda de Mayor Valor (TCMMV)</strong>.
-		</p>
-		<p>
-			Sirve de referencia para pagos al Estado, como los tributos de alcaldías y gobernaciones y las multas
-			tributarias. Se pagan en bolívares.
-		</p>
+	<InfoTag :label="$t('highest.label')">
+		<i18n-t keypath="highest.text" tag="p" scope="global">
+			<template #mmv>
+				<strong>{{ $t('highest.mmv') }}</strong>
+			</template>
+			<template #tcmmv>
+				<strong>{{ $t('highest.tcmmv') }}</strong>
+			</template>
+		</i18n-t>
+		<p>{{ $t('highest.use') }}</p>
 		<p class="text-muted">
-			{{ nextStartsAt === null ? 'Hoy es' : `El ${formatDay(nextStartsAt)} será` }} {{ article }}, con
-			{{ formatRate(rate) }} Bs. Se calcula cada vez y puede cambiar de moneda. Este sitio no calcula tributos
-			ni multas.
+			{{ nextStartsAt === null
+				? $t('highest.today', { article, rate: formatRate(rate) })
+				: $t('highest.next', { day: formatDay(nextStartsAt), article, rate: formatRate(rate) }) }}
+			{{ $t('highest.note') }}
 		</p>
 	</InfoTag>
 </template>

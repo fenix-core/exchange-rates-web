@@ -30,7 +30,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<aside v-if="enabled || showPlaceholder" class="my-4 flex min-h-[100px] w-full items-center justify-center overflow-hidden sm:min-h-[120px]" aria-label="Publicidad">
+	<aside v-if="enabled || showPlaceholder" class="my-4 flex min-h-[100px] w-full items-center justify-center overflow-hidden sm:min-h-[120px]" :aria-label="$t('common.ad')">
 		<ins
 			v-if="enabled"
 			class="adsbygoogle block w-full"
@@ -40,7 +40,7 @@ onMounted(() => {
 			data-full-width-responsive="true"
 		/>
 		<div v-else class="flex h-[100px] w-full items-center justify-center rounded-md border border-dashed border-default text-xs text-dimmed">
-			Espacio publicitario ({{ name }})
+			{{ $t('common.adPlaceholder', { name }) }}
 		</div>
 	</aside>
 </template>

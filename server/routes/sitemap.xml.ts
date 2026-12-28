@@ -4,6 +4,7 @@ import { COUNTRIES } from '#shared/utils/catalog'
 const PAGES = [
 	...COUNTRIES.flatMap(({ code }) => [
 		{ es: `/${code}`, en: `/en/${code}`, changefreq: 'hourly' },
+		{ es: `/${code}/diferencias`, en: `/en/${code}/differences`, changefreq: 'hourly' },
 		{ es: `/${code}/calculadora`, en: `/en/${code}/calculator`, changefreq: 'hourly' },
 	]),
 	{ es: '/privacidad', en: '/en/privacy', changefreq: 'yearly' },

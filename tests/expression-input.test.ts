@@ -131,7 +131,8 @@ describe('pressKey', () => {
 			}
 		}
 		expect(failures.slice(0, 5)).toEqual([])
-	})
+		// About 2 s; the default limit of 5 s fails on a busy computer.
+	}, 30_000)
 })
 
 describe('isIncomplete', () => {

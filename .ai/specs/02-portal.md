@@ -14,7 +14,7 @@ Una por PR, en este orden. El avance se marca en la [Fase 2 del hub](https://git
 |---|---|---|
 | **W0** | Publicar la versión actual en el VPS | Edwin: despliegue y subdominio |
 | **W1.1** | Vigencia correcta, próxima tasa, mayor valor, íconos, colores | — |
-| **W1.2** | Menú y barra inferior (hechos), Diferencias | W1.1 |
+| **W1.2** | Menú, barra inferior y Diferencias (hechos) | W1.1 |
 | **W1.5** | Español e inglés (hecho) | W1.2 |
 | **W1.3** | Calculadora ([spec 03](03-calculator.md)) | W1.2 |
 | **W1.4** | Compartir y Mi tasa | W1.3 |
@@ -28,7 +28,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 | Ruta | Contenido | Anuncios |
 |---|---|---|
 | `/ve` | Tasas, conversión, otras divisas del BCV | Sí, después de las tarjetas |
-| `/ve/diferencias` | Comparar tasas | Uno, al final |
+| `/ve/diferencias` | Comparar dos tasas | Uno, al final |
 | `/ve/calculadora` | Calculadora mixta | **Ninguno** |
 | `/ve/historial` | Gráfica y tabla (W2) | Uno, al final |
 | `/ve/consultar-fecha` | Un día, varios o un rango (W2) | **Ninguno** |
@@ -40,7 +40,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 
 ## Navegación
 
-- **Teléfono:** barra inferior fija: Tasas · Diferencias · Calculadora · Historial. Hoy están Tasas y Calculadora; cada sección se agrega en `app/utils/sections.ts` cuando existe. El menú lateral llega cuando haya más que no quepan.
+- **Teléfono:** barra inferior fija: Tasas · Diferencias · Calculadora · Historial. Hoy están las tres primeras; cada sección se agrega en `app/utils/sections.ts` cuando existe. El menú lateral llega cuando haya más que no quepan.
 - **Desde 768 px:** los mismos enlaces en la cabecera, sin barra inferior. El nombre y el logo solo van en el teléfono: junto al menú, "Tasas de Cambio" se confunde con la sección Tasas, y las flechas, con un botón de intercambiar. Vuelven si el sitio adopta una marca propia.
 - La página actual va marcada con color, línea y `aria-current`.
 - **Tema:** interruptor con sol y luna, no un botón suelto.
@@ -86,9 +86,12 @@ El texto, las normas y las fuentes están en el [spec 01 de la app](https://gith
 
 ## Diferencias
 
-Como el [spec 05 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/05-comparison.md): una frase por tasa, la diferencia con signo y las dos cuentas. Reemplaza a `GapCard`, y en `/ve` queda un resumen con enlace.
+Como el [spec 05 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/05-comparison.md): una frase por tasa, la diferencia con signo y las dos cuentas. En la web, además:
 
-La base se elige en la **lista de monedas**: botón con ícono y nombre que abre una hoja con ícono, nombre, fuente y valor. La calculadora usa el mismo componente; no se usa el `<select>` del navegador.
+- Se comparan Dólar BCV, Euro BCV, USDT y **Promedio**. Yuan, rublo y lira no: la frase sería cierta, pero inútil.
+- La base se elige en la lista de monedas con filtro de la calculadora y se recuerda (`comparison:base`). La cantidad no: vacía o en cero, vuelve a 100.
+- En Próxima, la base y cada tarjeta dicen en naranja su fecha, o que usan la de hoy. Lleva borde naranja toda comparación en la que entre una tasa próxima.
+- En `/ve`, la tarjeta "Brecha cambiaria" es el resumen y enlaza aquí.
 
 ## Compartir y Mi tasa (W1.4)
 
@@ -102,6 +105,7 @@ Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público
 | Español | Inglés |
 |---|---|
 | `/ve` | `/en/ve` |
+| `/ve/diferencias` | `/en/ve/differences` |
 | `/ve/calculadora` | `/en/ve/calculator` |
 | `/privacidad` | `/en/privacy` |
 

@@ -41,8 +41,3 @@ export function buildCalculatorRates(country: CountryEntry, quotes: CountryQuote
 	const known = new Set(country.currencies.map(currency => currency.code))
 	return Object.fromEntries(Object.entries(result).filter((entry): entry is [string, Decimal] => known.has(entry[0]) && entry[1] !== undefined))
 }
-
-/** Percentage by which `parallel` is above `official` (the "brecha cambiaria"). */
-export function gapPercent(official: Decimal, parallel: Decimal): Decimal {
-	return parallel.dividedBy(official).minus(1).times(100)
-}

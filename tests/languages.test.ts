@@ -37,7 +37,7 @@ describe('messages', () => {
 		const used = [...quoted].filter(key => groups.has(key.split('.')[0]!))
 		expect(used.filter(key => !(key in spanish))).toEqual([])
 		// Keys built from a code are covered by their type.
-		const built = /^calculator\.(?:errors|keys)\./
+		const built = /^(?:calculator\.(?:errors|keys)\.|comparison\.(?:more|less|same)$)/
 		expect(Object.keys(spanish).filter(key => !built.test(key) && !quoted.has(key))).toEqual([])
 		expect(SECTIONS.every(({ label }) => label in spanish)).toBe(true)
 	})

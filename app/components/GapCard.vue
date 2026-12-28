@@ -7,7 +7,9 @@ const props = defineProps<{
 	period: Period
 }>()
 
-const comparison = computed(() => {
+const localePath = useLocalePath()
+
+const gap = computed(() => {
 	const official = props.country.providers.find(provider => provider.kind === 'official')
 	const parallel = props.country.providers.find(provider => provider.kind === 'parallel')
 	if (!official || !parallel) {
@@ -21,23 +23,31 @@ const comparison = computed(() => {
 	return {
 		official,
 		parallel,
-		change: { amount: parallelRate.minus(officialRate), percent: gapPercent(officialRate, parallelRate) },
+		change: compareRates(officialRate, parallelRate),
 	}
 })
 </script>
 
 <template>
-	<UCard v-if="comparison" :ui="{ body: 'p-4 sm:p-4' }">
-		<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-			<div>
-				<h2 class="font-semibold">
-					{{ $t('rates.gap') }}
-				</h2>
-				<p class="text-xs text-muted">
-					{{ $t('rates.gapText', { parallel: comparison.parallel.name, official: comparison.official.name }) }}
-				</p>
-			</div>
-			<RateChange :change="comparison.change" class="ml-auto text-lg font-bold" />
+	<NuxtLink
+		v-if="gap"
+		:to="localePath({ name: 'country-diferencias', params: { country: country.code } })"
+		class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-default p-4 ring ring-default hover:bg-elevated/50 focus-visible:outline-2 focus-visible:outline-primary"
+	>
+		<div>
+			<h2 class="font-semibold">
+				{{ $t('rates.gap') }}
+			</h2>
+			<p class="text-xs text-muted">
+				{{ $t('rates.gapText', { parallel: gap.parallel.name, official: gap.official.name }) }}
+			</p>
 		</div>
-	</UCard>
+		<div class="ml-auto flex flex-col items-end">
+			<RateChange :change="gap.change" class="text-lg font-bold" />
+			<span class="flex items-center gap-0.5 text-xs font-medium text-teal-700 dark:text-primary">
+				{{ $t('comparison.seeAll') }}
+				<UIcon name="i-lucide-chevron-right" class="size-3.5" />
+			</span>
+		</div>
+	</NuxtLink>
 </template>

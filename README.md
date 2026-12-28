@@ -27,13 +27,15 @@ pnpm dev                              # http://localhost:3000
 ```
 app/
   pages/[country]/index.vue   rates dashboard (SSR, swr 120s)
+  pages/[country]/diferencias.vue  one rate against the others
   pages/[country]/calculadora.vue  mixed-currency calculator, same as the mobile app
   pages/privacidad.vue        privacy policy (required by AdSense)
-  components/                 RateCard, RateList, OtherRates, GapCard, CalculatorPanel, AppHeader, AppBottomBar, AdSlot, CaptchaGate
+  components/                 RateCard, RateList, OtherRates, GapCard, ComparisonCard, CalculatorPanel, AppHeader, AppBottomBar, AdSlot, CaptchaGate
   composables/useCountryRates all providers of a country via the BFF
   composables/useRateBoard    current and next rates, periodic refresh
   utils/validity.ts           which rate is in force (pure, with tests)
   utils/calculator.ts         expression parser/evaluator (Decimal, no floats)
+  utils/comparison.ts         difference between two rates (pure, with tests)
   utils/rate-search.ts        search box (pure, with tests)
   utils/number-format.ts      1.234,56 or 1,234.56 in the calculator (pure, with tests)
   utils/calculator-reading.ts hint under the expression (pure, with tests)

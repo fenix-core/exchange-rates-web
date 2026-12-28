@@ -23,15 +23,15 @@ useHead({
 </script>
 
 <template>
-	<UApp :toaster="null">
-		<div class="flex min-h-dvh flex-col">
+	<UApp :toaster="{ position: 'top-center', duration: 4000 }">
+		<div class="flex min-h-dvh flex-col max-md:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
 			<AppHeader />
-			<main class="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 sm:px-6">
+			<main class="mx-auto w-full max-w-5xl flex-1 px-4 pb-8 sm:px-6">
 				<NuxtPage />
 			</main>
 			<AppFooter />
 		</div>
-		<CalculatorButton />
+		<AppBottomBar />
 		<CaptchaGate />
 	</UApp>
 </template>

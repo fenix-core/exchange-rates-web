@@ -6,7 +6,9 @@ definePageMeta({
 })
 
 const config = useRuntimeConfig().public
-const { country, quotes, nextStartsAt, period } = useRateBoard(useActiveCountryCode())
+const { country, quotes, pairOf, nextStartsAt, period, status, refresh } = useRateBoard(useActiveCountryCode())
+
+const rates = computed(() => [...country.featured, ...country.otherCurrencies].map(rate => ({ rate, pair: pairOf(rate) })))
 
 const title = 'Calculadora de dólares, euros y bolívares'
 const description = 'Suma y resta montos en bolívares, dólares, euros y USDT en una sola operación, con la tasa del BCV o de Binance P2P. Ejemplo: 100$ + 3000Bs.'
@@ -17,15 +19,19 @@ useHead({ link: [{ rel: 'canonical', href: url }] })
 </script>
 
 <template>
-	<!-- One phone-wide column on every screen, as in the app. On phones it fills the height below the header. -->
-	<div class="mx-auto flex min-h-[min(calc(100dvh-4.5rem),46rem)] w-full max-w-[430px] flex-col gap-2 pt-2 sm:pt-4">
-		<div class="flex min-h-11 items-center gap-1">
-			<UButton :to="`/${country.code}`" icon="i-lucide-arrow-left" color="neutral" variant="ghost" class="-ml-2 size-11 justify-center" aria-label="Volver a las tasas" />
-			<h1 class="min-w-0 flex-1 text-base font-bold min-[360px]:text-lg sm:text-xl">
+	<!-- On phones, the screen of the app: it fills the height between the header and the bottom bar. -->
+	<div class="flex flex-col gap-2 pt-2 max-md:min-h-[min(calc(100dvh-7.5rem),44rem)] md:gap-3 md:pt-4">
+		<div class="flex min-h-11 items-center gap-2">
+			<!-- No room for it on the narrowest phones; the bottom bar names the page. -->
+			<h1 class="min-w-0 flex-1 text-base font-bold max-[345px]:sr-only min-[400px]:text-lg sm:text-2xl">
 				Calculadora
 			</h1>
-			<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" />
+			<PeriodSwitch v-if="nextStartsAt !== null" v-model="period" :next-starts-at="nextStartsAt" class="max-[345px]:flex-1" />
+			<RefreshButton :loading="status === 'pending'" class="-ml-1 max-md:-mr-2 max-[345px]:ml-auto" @refresh="refresh()" />
 		</div>
-		<CalculatorPanel :country="country" :quotes="quotes" :period="period" :next-starts-at="nextStartsAt" class="flex-1" />
+		<div class="flex flex-1 items-start gap-6 lg:gap-8">
+			<CalculatorPanel :country="country" :quotes="quotes" :period="period" :next-starts-at="nextStartsAt" class="mx-auto w-full max-w-[430px] min-w-0 self-stretch md:mx-0 md:min-h-[38rem] md:max-w-none" />
+			<RateList :rates="rates" :period="period" class="w-72 shrink-0 max-md:hidden lg:w-88" />
+		</div>
 	</div>
 </template>

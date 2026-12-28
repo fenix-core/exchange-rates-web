@@ -2,16 +2,16 @@
 
 La pantalla, las reglas del teclado, la tecla `=` y los casos de prueba son los del [spec 06 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/06-calculator.md). Aquí está cómo se llega desde lo que existe y lo propio de la web.
 
-**Las dos calculadoras deben ser la misma** para quien pasa de una a otra (Edwin, 2026-12-27): mismo orden, teclas, nombres y comportamiento. Un cambio en una se lleva a la otra. En pantallas anchas la web conserva la columna de teléfono, centrada, de 430 px.
+**Las dos calculadoras deben ser la misma** para quien pasa de una a otra (Edwin, 2026-12-27): mismo orden, teclas, nombres y comportamiento. Un cambio en una se lleva a la otra. Desde 768 px, la web pone al lado la lista de tasas (`RateList`); la lista tiene un ancho fijo y la calculadora ocupa el resto (Edwin, 2026-12-27).
 
-Construida el 2026-12-27. Compartir llega en W1.4; hasta W1.2 se entra por el botón flotante.
+Construida el 2026-12-27. Compartir llega en W1.4.
 
 ## Qué cambió
 
 | Antes | Ahora |
 |---|---|
 | Ventana abierta con un botón flotante | Página `/ve/calculadora` |
-| Resultado en `$ = Bs`, sin elegir | **"Total en"** con la lista de monedas, y una fila por cada otra moneda |
+| Resultado en `$ = Bs`, sin elegir | **"Total en"** con la lista de monedas, desplegada junto al botón y no en una ventana aparte, y una fila por cada otra moneda |
 | Un botón copia la línea completa | Copiar el total y copiar cada fila |
 | `$ Bs €`: insertan donde está el cursor, y `1$ + 2$` más `€` da error | Teclas con nombre, incluido `₮ USDT`, que **reemplazan** la moneda del monto |
 | Sin tecla `=` ni recientes | `=` guarda en recientes y sigue desde el resultado |
@@ -39,5 +39,5 @@ En `localStorage`, clave `calculator:last` como hoy, con número de versión: ex
 - [ ] 20.000 secuencias de teclas al azar no producen dos monedas en un monto.
 - [ ] `$1` y luego `€` queda `€1`; `1$ + 2$` y luego `€` queda `1$ + 2€`.
 - [ ] Cambiar la moneda del total no altera la expresión.
-- [ ] Con las cuatro monedas básicas cabe sin desplazarse a 360 × 780, sin contar las barras del navegador.
+- [ ] Con las cuatro monedas básicas cabe sin desplazarse a 360 × 780, con la barra inferior del sitio y sin contar las del navegador.
 - [ ] La página no carga ningún anuncio ni su script.

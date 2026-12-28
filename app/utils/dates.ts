@@ -13,7 +13,15 @@ const partsFormatter = new Intl.DateTimeFormat('en-US', {
 	hourCycle: 'h23',
 })
 
-const WEEKDAYS: Record<string, string> = { Sun: 'dom', Mon: 'lun', Tue: 'mar', Wed: 'mié', Thu: 'jue', Fri: 'vie', Sat: 'sáb' }
+const WEEKDAYS: Record<string, string> = {
+	Sun: 'domingo',
+	Mon: 'lunes',
+	Tue: 'martes',
+	Wed: 'miércoles',
+	Thu: 'jueves',
+	Fri: 'viernes',
+	Sat: 'sábado',
+}
 
 function partsOf(instant: number): Record<string, string> {
 	return Object.fromEntries(partsFormatter.formatToParts(instant).map(part => [part.type, part.value]))
@@ -31,7 +39,7 @@ export function dayKey(instant: number): string {
 	return `${year}-${month}-${day}`
 }
 
-/** `lun 28/12` */
+/** `lunes 28/12` */
 export function formatDay(instant: number): string {
 	const { weekday = '', day, month } = partsOf(instant)
 	return `${WEEKDAYS[weekday]} ${day}/${month}`

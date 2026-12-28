@@ -14,7 +14,8 @@ Una por PR, en este orden. El avance se marca en la [Fase 2 del hub](https://git
 |---|---|---|
 | **W0** | Publicar la versión actual en el VPS | Edwin: despliegue y subdominio |
 | **W1.1** | Vigencia correcta, próxima tasa, mayor valor, íconos, colores | — |
-| **W1.2** | Menú, barra inferior, Diferencias | W1.1 |
+| **W1.2** | Menú y barra inferior (hechos), Diferencias | W1.1 |
+| **W1.5** | Español e inglés | W1.2 |
 | **W1.3** | Calculadora ([spec 03](03-calculator.md)) | W1.2 |
 | **W1.4** | Compartir y Mi tasa | W1.3 |
 | **W2** | Historial y Consultar fecha ([spec 04](04-history.md)) | API nueva en producción |
@@ -39,18 +40,27 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 
 ## Navegación
 
-- **Teléfono:** menú lateral con botón arriba a la izquierda y barra inferior fija: Tasas · Diferencias · Calculadora · Historial. Reemplaza el botón flotante, que hoy enlaza a la calculadora. Historial aparece en W2.
-- **Escritorio** (desde 1024 px): los mismos enlaces en la cabecera, sin barra inferior.
+- **Teléfono:** barra inferior fija: Tasas · Diferencias · Calculadora · Historial. Hoy están Tasas y Calculadora; cada sección se agrega en `app/utils/sections.ts` cuando existe. El menú lateral llega cuando haya más que no quepan.
+- **Desde 768 px:** los mismos enlaces en la cabecera, sin barra inferior. El nombre y el logo solo van en el teléfono: junto al menú, "Tasas de Cambio" se confunde con la sección Tasas, y las flechas, con un botón de intercambiar. Vuelven si el sitio adopta una marca propia.
+- La página actual va marcada con color, línea y `aria-current`.
+- **Tema:** interruptor con sol y luna, no un botón suelto.
 - Son enlaces reales (`NuxtLink`): el botón de volver del navegador funciona sin código propio.
 - Personalizar la barra llega en W3, cuando hay cinco secciones.
 
 ## Tasas (`/ve`)
 
-1. **Vigente · Próxima**, solo si hay próxima. Selector compacto junto al título; en el teléfono, debajo. La próxima lleva su fecha en pequeño (`lun 28/12`). Siempre empieza en Vigente, no se guarda y se conserva al cambiar de página.
+1. **Vigente · Próxima**, solo si hay próxima. Selector compacto junto al título; en el teléfono, debajo. La próxima lleva su fecha en pequeño, con el día completo (`lunes 28/12`). Al elegirla, un toast avisa que aún no está vigente; no hay aviso fijo. Siempre empieza en Vigente, no se guarda y se conserva al cambiar de página.
 2. **Conversión:** un monto y el sentido `Divisa → Bs` o `Bs → Divisa`, aplicado a todas las tarjetas. Campo y sentido en una sola fila cuando caben: las tasas deben verse sin desplazarse.
-3. **Tarjetas:** Dólar BCV, Euro BCV, USDT y Promedio. Ícono, nombre, fuente, valor, variación en monto y porcentaje, vigencia y franja de la próxima con el monto ya convertido.
-4. **Otras divisas del BCV:** CNY, RUB y TRY, en lista compacta.
-5. **Pie:** hora de lectura, fuentes con enlace y texto de no afiliación.
+3. **Buscador:** por nombre, código, símbolo, fuente o palabra afín (`keywords`), sin tildes ni mayúsculas. Encuentra también las colapsadas. En el teléfono se abre con una lupa.
+4. **Tarjetas:** Dólar BCV, Euro BCV, USDT y Promedio. Todas con las mismas filas y la misma altura, en Vigente y en Próxima:
+   - ícono, nombre, fuente y etiqueta con información, si tiene;
+   - `1 $ = 948,97 Bs` y el valor con su ícono de copiar: con un monto escrito, la tasa sigue a la vista;
+   - vigencia y variación;
+   - franja con la **otra** tasa, ya convertida: la próxima si se ve la vigente, y al revés. Tocarla cambia.
+   - La que muestra la próxima lleva borde y texto naranjas. El naranja solo significa eso y va siempre con la palabra "Próxima".
+5. **Promedio:** su etiqueta explica la media simple con las tasas que usó la API (`contributing_sources`), no con las de las otras tarjetas.
+6. **Otras divisas del BCV:** CNY, RUB y TRY, con las mismas tarjetas, colapsadas al entrar.
+7. **Pie:** hora de lectura, fuentes con enlace y texto de no afiliación.
 
 ### Vigencia
 
@@ -65,9 +75,9 @@ La moneda del BCV con la tasa más alta de las cinco lleva la etiqueta "Mayor va
 
 El texto, las normas y las fuentes están en el [spec 01 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/01-domain-rules.md). Para la etiqueta y para `/ve/acerca-de-las-tasas`:
 
-- La MMV se usa para expresar multas; no se afirma que todos los impuestos la usen.
+- La MMV es referencia para pagos al Estado: tributos de alcaldías y gobernaciones, y multas tributarias (Edwin, 2026-12-27). No se afirma que todos los impuestos la usen: no consta para el IVA ni el ISLR.
 - MMV y Unidad Tributaria no son lo mismo. No se escribe que equivalen hasta leer la reforma de 2026 en Gaceta Oficial.
-- El sitio no calcula multas ni impuestos, y lo dice.
+- El sitio no calcula tributos ni multas, y lo dice.
 
 ### Números
 
@@ -85,12 +95,22 @@ La base se elige en la **lista de monedas**: botón con ícono y nombre que abre
 - **Compartir:** texto o imagen, siempre con las tasas usadas, su fecha y si son próximas. Usa `navigator.share`; si no existe, copia el texto o descarga la imagen.
 - **Mi tasa:** bolívares por dólar, guardada en el navegador. Aparece como tarjeta y en la calculadora, con su nombre. No entra en Diferencias ni en el historial. Se lee después de hidratar: el servidor no la conoce.
 
+## Idiomas (W1.5)
+
+Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público sigue siendo Venezuela: el español es el idioma por defecto y conserva sus direcciones. **Sin construir.** Propuesta, por confirmar:
+
+- `/ve` en español y `/en/ve` en inglés, cada una con su título, descripción, canonical y `hreflang`. El idioma está en la dirección, no solo en el navegador: si no, el buscador no ve el inglés.
+- Selector junto al tema. La elección se recuerda; no se redirige sola a nadie.
+- Los números siguen como `1.234,56` en los dos idiomas: es lo que acepta la calculadora, y `1.234` significaría otra cosa.
+- La regla "textos de UI en español" del ADR 0009 del hub debe ajustarse.
+
 ## En qué se aparta de la app
 
 | Tema | App | Web |
 |---|---|---|
 | Promedio | Oculto hasta F5 | Visible: ya existe |
-| Otras divisas del BCV | No se muestran | Lista compacta |
+| Otras divisas del BCV | No se muestran | Tarjetas colapsadas |
+| Aviso de Próxima | Aviso fijo arriba | Toast y naranja en cada tarjeta |
 | Origen de datos | API directa | BFF con captcha y caché |
 | Gesto de actualizar | Deslizar hacia abajo | Botón y refresco automático; se respeta el gesto del navegador |
 | Anuncios | Uno, desde F6 | AdSense, según la tabla de páginas |

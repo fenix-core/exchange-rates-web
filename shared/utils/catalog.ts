@@ -25,6 +25,8 @@ export interface FeaturedRate {
 	source: string
 	/** Unit of a converted amount. */
 	symbol: string
+	/** More words that find it in the search box. */
+	keywords?: string[]
 	/** Text of the round icon, when it is not the symbol. */
 	icon?: string
 	/** CSS custom property with the colour of the icon (`main.css`). */
@@ -52,8 +54,8 @@ export interface CountryEntry {
 	currencies: CurrencyEntry[]
 	providers: ProviderEntry[]
 	featured: FeaturedRate[]
-	/** Official currencies without a card. Not in `currencies`: the calculator does not accept them. */
-	otherCurrencies: Record<string, { name: string, article: string, symbol: string }>
+	/** Collapsed below the featured ones. Not in `currencies`: the calculator does not accept them. */
+	otherCurrencies: FeaturedRate[]
 }
 
 export const COUNTRIES: CountryEntry[] = [
@@ -94,16 +96,16 @@ export const COUNTRIES: CountryEntry[] = [
 			},
 		],
 		featured: [
-			{ provider: 'bcv', currency: 'USD', name: 'Dólar BCV', article: 'el Dólar BCV', source: 'BCV · oficial', symbol: '$', color: '--coin-usd' },
-			{ provider: 'bcv', currency: 'EUR', name: 'Euro BCV', article: 'el Euro BCV', source: 'BCV · oficial', symbol: '€', color: '--coin-eur' },
-			{ provider: 'binance', currency: 'USDT', name: 'USDT', article: 'el USDT', source: 'Binance P2P · referencia', symbol: '₮', color: '--coin-usdt' },
-			{ provider: 'promedio', currency: 'USD', name: 'Promedio', article: 'el Promedio', source: 'Dólar BCV y USDT · referencia', symbol: '$', icon: '≈', color: '--coin-average' },
+			{ provider: 'bcv', currency: 'USD', name: 'Dólar BCV', article: 'el Dólar BCV', source: 'BCV · oficial', symbol: '$', color: '--coin-usd', keywords: ['estados unidos'] },
+			{ provider: 'bcv', currency: 'EUR', name: 'Euro BCV', article: 'el Euro BCV', source: 'BCV · oficial', symbol: '€', color: '--coin-eur', keywords: ['europa'] },
+			{ provider: 'binance', currency: 'USDT', name: 'USDT', article: 'el USDT', source: 'Binance P2P · referencia', symbol: '₮', color: '--coin-usdt', keywords: ['dólar', 'paralelo', 'tether', 'cripto'] },
+			{ provider: 'promedio', currency: 'USD', name: 'Promedio', article: 'el Promedio', source: 'BCV y USDT · referencia', symbol: '$', icon: '≈', color: '--coin-average', keywords: ['dólar', 'media'] },
 		],
-		otherCurrencies: {
-			CNY: { name: 'Yuan', article: 'el yuan', symbol: '¥' },
-			RUB: { name: 'Rublo', article: 'el rublo', symbol: '₽' },
-			TRY: { name: 'Lira turca', article: 'la lira turca', symbol: '₺' },
-		},
+		otherCurrencies: [
+			{ provider: 'bcv', currency: 'CNY', name: 'Yuan', article: 'el yuan', source: 'BCV · oficial', symbol: '¥', color: '--coin-other', keywords: ['china', 'renminbi'] },
+			{ provider: 'bcv', currency: 'RUB', name: 'Rublo', article: 'el rublo', source: 'BCV · oficial', symbol: '₽', color: '--coin-other', keywords: ['rusia'] },
+			{ provider: 'bcv', currency: 'TRY', name: 'Lira turca', article: 'la lira turca', source: 'BCV · oficial', symbol: '₺', color: '--coin-other', keywords: ['turquía'] },
+		],
 	},
 ]
 

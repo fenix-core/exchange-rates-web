@@ -385,7 +385,7 @@ function recentTotal(recent: string): string {
 			<p class="sr-only" role="status">
 				{{ announcement }}
 			</p>
-			<p class="min-h-4 text-xs text-muted">
+			<p class="min-h-4 text-xs" :class="period === 'next' ? 'font-medium text-next-text' : 'text-muted'">
 				{{ ratesUsed }}
 			</p>
 			<ul class="mt-1">

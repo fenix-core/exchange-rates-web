@@ -15,7 +15,7 @@ Una por PR, en este orden. El avance se marca en la [Fase 2 del hub](https://git
 | **W0** | Publicar la versión actual en el VPS | Edwin: despliegue y subdominio |
 | **W1.1** | Vigencia correcta, próxima tasa, mayor valor, íconos, colores | — |
 | **W1.2** | Menú y barra inferior (hechos), Diferencias | W1.1 |
-| **W1.5** | Español e inglés | W1.2 |
+| **W1.5** | Español e inglés (hecho) | W1.2 |
 | **W1.3** | Calculadora ([spec 03](03-calculator.md)) | W1.2 |
 | **W1.4** | Compartir y Mi tasa | W1.3 |
 | **W2** | Historial y Consultar fecha ([spec 04](04-history.md)) | API nueva en producción |
@@ -97,12 +97,21 @@ La base se elige en la **lista de monedas**: botón con ícono y nombre que abre
 
 ## Idiomas (W1.5)
 
-Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público sigue siendo Venezuela: el español es el idioma por defecto y conserva sus direcciones. **Sin construir.** Propuesta, por confirmar:
+Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público sigue siendo Venezuela: el español es el idioma por defecto y conserva sus direcciones.
 
-- `/ve` en español y `/en/ve` en inglés, cada una con su título, descripción, canonical y `hreflang`. El idioma está en la dirección, no solo en el navegador: si no, el buscador no ve el inglés.
-- Selector junto al tema. La elección se recuerda; no se redirige sola a nadie.
-- El idioma no cambia los números: `1.234,56` en los dos. En la calculadora se elige aparte ([spec 03](03-calculator.md#formato-de-los-números)).
-- La regla "textos de UI en español" del ADR 0009 del hub debe ajustarse.
+| Español | Inglés |
+|---|---|
+| `/ve` | `/en/ve` |
+| `/ve/calculadora` | `/en/ve/calculator` |
+| `/privacidad` | `/en/privacy` |
+
+- **El idioma es el de la dirección:** no se detecta, no se guarda y no se redirige a nadie. Cada página lleva su título, descripción, canonical y `hreflang` (`usePageSeo`).
+- **Selector** junto al tema, con el ícono de traducir (文A): enlaza la misma página en el otro idioma. En el teléfono solo muestra el otro.
+- **Números:** `1.234,56` en los dos. En la calculadora se elige aparte ([spec 03](03-calculator.md#formato-de-los-números)).
+- **Fechas:** `lunes 28/12` en español y `Monday, Dec 28` en inglés, para que no se lea al revés.
+- **Buscador y calculadora** entienden los dos idiomas a la vez: `rublo` y `ruble`, `100 dólares` y `100 dollars`.
+- **MMV y TCMMV** conservan su nombre legal en español, con su significado en inglés.
+- **Dónde van los textos:** los de pantalla, en `i18n/locales/`; los de monedas, tasas y proveedores, en el campo `en` del catálogo. `tests/languages.test.ts` falla si a un idioma le falta uno.
 
 ## En qué se aparta de la app
 

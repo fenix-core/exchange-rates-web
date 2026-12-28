@@ -11,7 +11,7 @@ const current = computed(() => props.options.find(option => option.code === mode
 		<button
 			type="button"
 			class="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-default px-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
-			:aria-label="`${label}: ${current.name}. Cambiar`"
+			:aria-label="$t('common.change', { label, value: current.name })"
 		>
 			<CoinIcon :symbol="current.symbol" :color="current.color" small />
 			<span class="min-w-0 leading-tight">

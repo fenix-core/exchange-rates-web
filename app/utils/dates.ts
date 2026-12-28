@@ -1,3 +1,5 @@
+import type { AppLocale } from '#shared/utils/catalog'
+
 // Fixed time zone so server and client render the same text (no hydration
 // mismatch) and visitors abroad still see Caracas time, which is what the
 // BCV publishes in. The text is assembled by hand because the Spanish
@@ -13,14 +15,20 @@ const partsFormatter = new Intl.DateTimeFormat('en-US', {
 	hourCycle: 'h23',
 })
 
-const WEEKDAYS: Record<string, string> = {
-	Sun: 'domingo',
-	Mon: 'lunes',
-	Tue: 'martes',
-	Wed: 'miércoles',
-	Thu: 'jueves',
-	Fri: 'viernes',
-	Sat: 'sábado',
+const WEEKDAYS: Record<string, Record<AppLocale, string>> = {
+	Sun: { es: 'domingo', en: 'Sunday' },
+	Mon: { es: 'lunes', en: 'Monday' },
+	Tue: { es: 'martes', en: 'Tuesday' },
+	Wed: { es: 'miércoles', en: 'Wednesday' },
+	Thu: { es: 'jueves', en: 'Thursday' },
+	Fri: { es: 'viernes', en: 'Friday' },
+	Sat: { es: 'sábado', en: 'Saturday' },
+}
+const ENGLISH_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** `28/12`, or `Dec 28`: in English, `28/12` could be read the other way round. */
+function shortDate({ day, month }: Record<string, string>, locale: AppLocale): string {
+	return locale === 'en' ? `${ENGLISH_MONTHS[Number(month) - 1]} ${Number(day)}` : `${day}/${month}`
 }
 
 function partsOf(instant: number): Record<string, string> {
@@ -39,14 +47,14 @@ export function dayKey(instant: number): string {
 	return `${year}-${month}-${day}`
 }
 
-/** `lunes 28/12` */
-export function formatDay(instant: number): string {
-	const { weekday = '', day, month } = partsOf(instant)
-	return `${WEEKDAYS[weekday]} ${day}/${month}`
+/** `lunes 28/12`, `Monday, Dec 28` */
+export function formatDay(instant: number, locale: AppLocale): string {
+	const parts = partsOf(instant)
+	return `${WEEKDAYS[parts.weekday!]![locale]}${locale === 'en' ? ',' : ''} ${shortDate(parts, locale)}`
 }
 
-/** `27/12 · 15:20` */
-export function formatDayTime(instant: number): string {
-	const { day, month, hour, minute } = partsOf(instant)
-	return `${day}/${month} · ${hour}:${minute}`
+/** `27/12 · 15:20`, `Dec 27 · 15:20` */
+export function formatDayTime(instant: number, locale: AppLocale): string {
+	const parts = partsOf(instant)
+	return `${shortDate(parts, locale)} · ${parts.hour}:${parts.minute}`
 }

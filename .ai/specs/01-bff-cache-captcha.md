@@ -13,7 +13,7 @@ El navegador nunca llama a la API: pide a `/api/rates/{country}/{provider}` y el
 | Capa | Duración | Dónde |
 |---|---|---|
 | Datos por proveedor | 60 s; hasta 5 min se entrega lo guardado y se renueva por detrás | `server/utils/fresh-cache.ts` |
-| Página `/ve` | 120 s, `swr` | `routeRules` en `nuxt.config.ts` |
+| Tasas y calculadora, en los dos idiomas | 120 s, `swr` | `routeRules` en `nuxt.config.ts` |
 | Navegador | Ninguna: siempre revalida | `server/plugins/page-cache.ts` |
 | Refresco con la pestaña visible | 300 s, configurable | `app/composables/useRateBoard.ts` |
 

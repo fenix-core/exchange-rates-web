@@ -15,7 +15,7 @@ defineProps<{ label: string }>()
 			</span>
 		</button>
 		<template #content>
-			<div class="flex max-w-xs flex-col gap-2 p-4 text-sm">
+			<div class="flex max-w-[min(20rem,calc(100vw-1.5rem))] flex-col gap-2 p-4 text-sm">
 				<slot />
 			</div>
 		</template>

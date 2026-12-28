@@ -22,6 +22,7 @@ declare global {
 
 const CAPTCHA_ACTION = 'rates'
 
+const { locale } = useI18n()
 const config = useRuntimeConfig().public
 const provider = config.captchaProvider
 const siteKey = config.captchaSiteKey
@@ -76,7 +77,7 @@ async function runTurnstile() {
 		'sitekey': siteKey,
 		'action': CAPTCHA_ACTION,
 		'appearance': 'interaction-only',
-		'language': 'es',
+		'language': locale.value,
 		'callback': (token: string) => submitToken(token),
 		'before-interactive-callback': () => (visible.value = true),
 		'error-callback': () => (failed.value = true),
@@ -133,17 +134,17 @@ watch(captchaRequired, (required) => {
 		v-show="visible || failed"
 		class="fixed bottom-20 left-4 z-50 max-w-[calc(100vw-2rem)] rounded-lg border border-default bg-default p-3 shadow-lg sm:bottom-6"
 		role="dialog"
-		aria-label="Verificación de seguridad"
+		:aria-label="$t('captcha.label')"
 	>
 		<p class="mb-2 text-xs text-muted">
-			Verificación rápida para mantener las tasas actualizadas.
+			{{ $t('captcha.text') }}
 		</p>
 		<div ref="container" />
 		<UButton
 			v-if="failed"
 			class="mt-2"
 			size="xs"
-			label="Reintentar"
+			:label="$t('common.retry')"
 			icon="i-lucide-refresh-cw"
 			@click="challenge"
 		/>

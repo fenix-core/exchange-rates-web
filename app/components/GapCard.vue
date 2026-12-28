@@ -31,10 +31,10 @@ const comparison = computed(() => {
 		<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 			<div>
 				<h2 class="font-semibold">
-					Brecha cambiaria
+					{{ $t('rates.gap') }}
 				</h2>
 				<p class="text-xs text-muted">
-					{{ comparison.parallel.name }} contra {{ comparison.official.name }}, en Bs por dólar
+					{{ $t('rates.gapText', { parallel: comparison.parallel.name, official: comparison.official.name }) }}
 				</p>
 			</div>
 			<RateChange :change="comparison.change" class="ml-auto text-lg font-bold" />

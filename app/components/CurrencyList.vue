@@ -27,7 +27,7 @@ function chooseFirst() {
 
 <template>
 	<div class="flex max-h-(--reka-popover-content-available-height) w-80 max-w-[calc(100vw-1.5rem)] flex-col gap-1 p-1.5">
-		<SearchBox v-model="search" :label="`Filtrar: ${label}`" class="shrink-0" @keydown.enter.prevent="chooseFirst" />
+		<SearchBox v-model="search" :label="$t('common.filter', { label })" class="shrink-0" @keydown.enter.prevent="chooseFirst" />
 		<ul v-if="shown.length" :aria-label="label" class="min-h-0 overflow-y-auto">
 			<li v-for="option in shown" :key="option.code">
 				<button
@@ -48,7 +48,7 @@ function chooseFirst() {
 			</li>
 		</ul>
 		<p class="px-2 text-sm text-muted" :class="shown.length ? 'sr-only' : 'py-3'" role="status">
-			{{ shown.length ? (search.trim() ? `${shown.length} ${shown.length === 1 ? 'resultado' : 'resultados'}` : '') : `No hay monedas para «${search.trim()}».` }}
+			{{ shown.length ? (search.trim() ? $t('common.results', shown.length) : '') : $t('common.noCurrencies', { query: search.trim() }) }}
 		</p>
 	</div>
 </template>

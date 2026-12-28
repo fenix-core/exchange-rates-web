@@ -119,8 +119,10 @@ describe('buildCalculatorRates', () => {
 
 describe('dates', () => {
 	it('are always those of Caracas', () => {
-		expect(formatDay(Date.parse('2026-12-28T04:00:00Z'))).toBe('lunes 28/12')
-		expect(formatDay(Date.parse('2026-12-28T03:59:59Z'))).toBe('domingo 27/12')
-		expect(formatDayTime(Date.parse('2026-12-27T04:05:00Z'))).toBe('27/12 · 00:05')
+		expect(formatDay(Date.parse('2026-12-28T04:00:00Z'), 'es')).toBe('lunes 28/12')
+		expect(formatDay(Date.parse('2026-12-28T03:59:59Z'), 'es')).toBe('domingo 27/12')
+		expect(formatDayTime(Date.parse('2026-12-27T04:05:00Z'), 'es')).toBe('27/12 · 00:05')
+		expect(formatDay(Date.parse('2026-12-28T04:00:00Z'), 'en')).toBe('Monday, Dec 28')
+		expect(formatDayTime(Date.parse('2026-01-05T04:05:00Z'), 'en')).toBe('Jan 5 · 00:05')
 	})
 })

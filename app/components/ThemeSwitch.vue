@@ -14,8 +14,8 @@ const isDark = computed({
 			type="button"
 			role="switch"
 			:aria-checked="isDark"
-			aria-label="Modo oscuro"
-			:title="isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+			:aria-label="$t('nav.darkMode')"
+			:title="$t(isDark ? 'nav.toLight' : 'nav.toDark')"
 			class="flex h-11 cursor-pointer items-center rounded-lg px-1 focus-visible:outline-2 focus-visible:outline-primary"
 			@click="isDark = !isDark"
 		>

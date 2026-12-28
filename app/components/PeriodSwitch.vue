@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{ nextStartsAt: number }>()
+const { t } = useI18n()
+const { formatDay } = useLocalDates()
 const period = defineModel<Period>({ required: true })
 
 // Whatever changed the period (this control or a card), say it once. The orange
@@ -10,8 +12,8 @@ watch(period, (value) => {
 	if (value === 'next') {
 		toast.add({
 			id: TOAST_ID,
-			title: `Tasas del ${formatDay(props.nextStartsAt)}`,
-			description: 'Aún no están vigentes.',
+			title: t('period.toastTitle', { day: formatDay(props.nextStartsAt) }),
+			description: t('period.toastText'),
 			icon: 'i-lucide-calendar-clock',
 			color: 'warning',
 		})
@@ -25,10 +27,10 @@ watch(period, (value) => {
 <template>
 	<SegmentedControl
 		v-model="period"
-		label="Tasas a usar"
+		:label="$t('period.label')"
 		:options="[
-			{ value: 'current', label: 'Vigente' },
-			{ value: 'next', label: 'Próxima', hint: formatDay(nextStartsAt), activeClass: 'text-next-text' },
+			{ value: 'current', label: $t('period.current') },
+			{ value: 'next', label: $t('period.next'), hint: formatDay(nextStartsAt), activeClass: 'text-next-text' },
 		]"
 	/>
 </template>

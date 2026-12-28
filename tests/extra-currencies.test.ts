@@ -53,6 +53,8 @@ describe('ISO codes', () => {
 		['10CNY', '1415.1'],
 		['(100USD - 50USD) × 2', '94897'],
 		['100USD + 50$', '142345.5'],
+		['100 dollars + 50 dollar', '142345.5'],
+		['10 yuans', '1415.1'],
 	])('%s is %s Bs', (text, total) => {
 		expect(evaluateExpression(toGrammar(text), contextFor('bcv')).totalBase.toString()).toBe(total)
 	})

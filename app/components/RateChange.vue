@@ -3,17 +3,18 @@
 // the amount and the percentage.
 const props = defineProps<{ change: RateChange, format?: NumberFormat }>()
 
+const { t } = useI18n()
 const view = computed(() => {
 	const { amount, percent } = props.change
 	const { separator, decimals } = props.format ?? DEFAULT_NUMBER_FORMAT
 	const signed = formatSigned(amount, decimals)
 	const text = swapSeparators(percent ? `${signed} (${formatSigned(percent)} %)` : signed, separator)
 	if (!/[1-9]/.test(text)) {
-		return { text, tone: 'text-muted', icon: null, label: 'Sin variación' }
+		return { text, tone: 'text-muted', icon: null, label: t('change.none') }
 	}
 	return amount.isNegative()
-		? { text, tone: 'text-red-700 dark:text-red-400', icon: 'i-lucide-arrow-down', label: 'Baja' }
-		: { text, tone: 'text-green-800 dark:text-green-400', icon: 'i-lucide-arrow-up', label: 'Sube' }
+		? { text, tone: 'text-red-700 dark:text-red-400', icon: 'i-lucide-arrow-down', label: t('change.down') }
+		: { text, tone: 'text-green-800 dark:text-green-400', icon: 'i-lucide-arrow-up', label: t('change.up') }
 })
 </script>
 

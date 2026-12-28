@@ -13,6 +13,7 @@
 | `/privacidad` | Política de privacidad |
 | `/en/ve`, `/en/ve/differences`, `/en/ve/calculator`, `/en/privacy` | Las mismas páginas en inglés ([idiomas](../specs/02-portal.md#idiomas-w15)) |
 | `/sitemap.xml`, `/robots.txt`, `/ads.txt` | Generadas desde la configuración |
+| `/version`, `/version.json` | Release y fecha de la imagen en ejecución, sin caché. Fuera de la imagen responde `0.0.1-dev` |
 
 ## Límite de los datos de hoy
 

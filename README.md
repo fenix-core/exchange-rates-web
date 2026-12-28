@@ -48,6 +48,7 @@ server/
   api/rates/[country]/[provider].get.ts   BFF proxy, catalogued pairs only, cached 60s
   api/captcha/{status,verify}             human-session cookie
   routes/{ads.txt,robots.txt,sitemap.xml} generated from runtime config
+  routes/version{,.json}                  release the running image was built from
 shared/utils/catalog.ts       countries, providers and currency aliases
 ```
 
@@ -67,6 +68,7 @@ Tags follow the API scheme: `<release tag>-alpine` (e.g. `0.0.001-alpine`) alway
 ```bash
 gh release create 0.0.001 --generate-notes        # triggers publish.yaml
 docker run --rm -p 3000:3000 --env-file .env fenixcoreenterprises/exchange-rates-web:0.0.001-alpine
+curl http://localhost:3000/version                # {"version":"0.0.001","buildDate":"…"}
 ```
 
 ## Ads and captcha

@@ -5,7 +5,7 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 | Entrega | Contenido | Estado |
 |---|---|---|
 | **W2.1** | BFF de historial y [Consultar fecha](#consultar-fecha-w21) | Hecho |
-| **W2.2** | [Historial](#página-historial-w22): gráfica, resumen y agrupación | Pendiente. Las lecturas de USDT y Promedio empiezan el 2026-12-28: con pocos días, la gráfica solo sirve para el BCV |
+| **W2.2** | [Historial](#página-historial-w22): gráfica, resumen, tabla y agrupación | Hecho |
 
 ## BFF
 
@@ -33,12 +33,17 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 
 ## Página Historial (W2.2)
 
-- **Rango:** accesos directos hasta 3 meses, o fechas "Desde" y "Hasta" libres. Al elegir una, la otra se limita a 3 meses y la página lo dice.
-- **Se aparta de la app:** su límite gratuito son los últimos 90 días ([spec 07](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/07-history-charts.md)). Hay que revisarlo antes de F5: la web ya dará gratis los períodos antiguos.
-- La gráfica se dibuja en el navegador, con el espacio reservado. El servidor entrega la tabla y el resumen: son el contenido accesible y el que lee el buscador.
-- Rango, agrupación y monedas van en la URL (`?rango=30d&monedas=usd,eur`), para poder enlazar una consulta. El canonical es la página sin parámetros.
-- **Librería de gráficas:** sin decidir. Condiciones: licencia permisiva, carga diferida solo en esta página y menos de 60 KB comprimidos. Se elige en el PR de W2; si ninguna cumple, SVG propio como en el mockup.
-- El Promedio histórico se comprueba en la API antes de ofrecerlo.
+`/ve/historial`, en inglés `/en/ve/history`.
+
+- **Rango:** accesos directos (7, 30 y 90 días, este mes, mes anterior) o fechas libres en el calendario, hasta 3 meses.
+- **Series:** hasta tres entre Dólar BCV, Euro BCV, USDT y Promedio. De inicio, Dólar y Euro BCV: las lecturas de USDT y Promedio empiezan el 2026-12-28. Las otras divisas se ven solas, porque su escala es otra. No hay "Editar monedas": se eligen ahí mismo y van en la dirección.
+- **Agrupación:** Día por defecto; Semana (de lunes a domingo) y Mes se representan por su última tasa, según el día en que empieza a regir.
+- **Resumen:** del primer al último punto del período, con mínimo y máximo. En la tabla, la primera variación se compara con la tasa anterior al período.
+- Si los datos empiezan después que el período, se dice desde cuándo.
+- **Se aparta de la app:** su límite gratuito son los últimos 90 días ([spec 07](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/07-history-charts.md)). Hay que revisarlo antes de F5: la web ya da gratis los períodos antiguos.
+- **Gráfica: SVG propio** (`HistoryChart.vue`), sin librería: son líneas y una guía. Se dibuja en el navegador, con el espacio reservado; el servidor entrega la tabla y el resumen. Se recorre con el puntero, el dedo o las flechas.
+- **Dirección:** `?monedas=usd,eur&rango=30d&grupo=semana`, o `desde` y `hasta`. El canonical es la página sin parámetros.
+- Cada serie se pide aparte: si una falla, las demás se ven igual.
 
 ## Criterios de aceptación
 
@@ -46,4 +51,4 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 - [x] Del 01/10 al 01/01 responde 200; del 01/10 al 02/01, 400, aunque se llame al BFF directamente.
 - [x] Un rango de 3 meses de hace dos años se acepta; sin datos, muestra el mensaje de rango vacío.
 - [x] Dos URL equivalentes comparten caché; una moneda fuera del catálogo responde 404.
-- [ ] Sin JavaScript se ven el resumen y la tabla. Hecho en Consultar fecha.
+- [x] Sin JavaScript se ven el resumen y la tabla.

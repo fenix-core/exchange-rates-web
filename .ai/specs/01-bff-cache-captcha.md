@@ -15,7 +15,7 @@ El navegador nunca llama a la API: pide a `/api/rates/{country}/{provider}` y el
 | Datos por proveedor | 60 s; hasta 5 min se entrega lo guardado y se renueva por detrás | `server/utils/fresh-cache.ts` |
 | Tasas y calculadora, en los dos idiomas | 120 s, `swr` | `routeRules` en `nuxt.config.ts` |
 | Historial, por mes de publicación | 5 min el mes en curso, 24 h los terminados | `server/utils/history.ts` ([spec 04](04-history.md#bff)) |
-| Consultar fecha | Ninguna: su dirección lleva la consulta | `routeRules` |
+| Historial y Consultar fecha, las páginas | Ninguna: su dirección lleva la consulta | `routeRules` |
 | Navegador | Ninguna: siempre revalida | `server/plugins/page-cache.ts` |
 | Refresco con la pestaña visible | 300 s, configurable | `app/composables/useRateBoard.ts` |
 

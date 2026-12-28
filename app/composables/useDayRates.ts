@@ -7,6 +7,8 @@ export interface DayRate {
 	isPending: boolean
 	/** `948,97 Bs`, or `null` without data. */
 	value: string | null
+	/** Versus the rate before. */
+	change: RateChange | null
 	/** Why the rate is not one of that day. */
 	note: string
 }
@@ -23,16 +25,17 @@ export function useDayRates(country: CountryEntry, day: Ref<string | null>, now:
 	return computed<DayRate[]>(() => {
 		const chosen = day.value
 		return chosen === null ? [] : readings.map(({ rate, rates: known, status }) => {
-			const next = pairOf(rate).next
-			const isNext = chosen > today.value && next !== null && next.startsAt !== null && dayKey(next.startsAt) === chosen
-			const found = isNext ? { rate: next.rate, since: null } : resultOn(known.value ?? [], chosen)
+			const per = new Decimal(rate.per ?? 1)
+			const found = chosen > today.value ? nextOn(pairOf(rate), chosen) : resultOn(known.value ?? [], chosen)
+			const isNext = found?.isNext ?? false
 			return {
 				code: codeOf(rate),
 				rate,
 				isNext,
 				isPending: !isNext && !known.value && status.value !== 'error',
-				value: found ? `${formatRate(found.rate.times(rate.per ?? 1))} Bs` : null,
-				note: found ? noteOf(rate, { since: found.since, isNext }) : '',
+				value: found ? `${formatRate(found.rate.times(per))} Bs` : null,
+				change: found && changeOf(found, per),
+				note: found ? noteOf(rate, found) : '',
 			}
 		})
 	})

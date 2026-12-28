@@ -49,7 +49,7 @@ watch(query, value => router.replace({ query: value }))
 
 const next = computed(() => {
 	const quote = pairOf(rate.value).next
-	return quote?.startsAt ? { day: dayKey(quote.startsAt), rate: quote.rate } : null
+	return quote?.startsAt ? { day: dayKey(quote.startsAt) } : null
 })
 
 // --- Rates --------------------------------------------------------------------------
@@ -77,7 +77,7 @@ const results = computed<DayResult[]>(() => {
 	}
 	return days.value.flatMap((day) => {
 		const found = day <= today.value ? resultOn(known, day) : null
-		const upcoming = next.value?.day === day ? { day, rate: next.value.rate, since: null, isNext: true } : null
+		const upcoming = nextOn(pairOf(rate.value), day)
 		return [found, upcoming].filter(result => result !== null)
 	})
 })
@@ -223,7 +223,7 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 			</div>
 
 			<div class="flex min-w-0 flex-col gap-3">
-				<UCard as="section" :aria-label="rate.name" :aria-busy="status === 'pending'" :ui="{ body: 'flex flex-col gap-3 p-4 sm:p-4' }">
+				<UCard as="section" class="@container" :aria-label="rate.name" :aria-busy="status === 'pending'" :ui="{ body: 'flex flex-col gap-3 p-4 sm:p-4' }">
 					<div class="flex items-center gap-3">
 						<CoinIcon :symbol="rate.icon ?? rate.symbol" :color="rate.color" />
 						<div class="min-w-0 flex-1">
@@ -271,6 +271,10 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 							<p class="tabular text-sm text-muted">
 								{{ amount ? `${amountLabel} · ` : '' }}{{ unit }} = {{ rateText(result) }}
 							</p>
+							<p v-if="result.before" class="flex flex-wrap items-center gap-x-2 text-sm">
+								<RateChange :change="changeOf(result, per)!" unit="Bs" class="font-semibold" />
+								<span class="text-muted">{{ $t('dates.versus', { day: formatFullDay(result.before.day) }) }}</span>
+							</p>
 							<p v-if="noteOf(result)" class="text-sm font-semibold" :class="{ 'text-next-text': result.isNext }">
 								{{ noteOf(result) }}
 							</p>
@@ -288,8 +292,9 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 									</th>
 									<th scope="col" class="py-1.5 pl-3 text-right font-medium">
 										{{ unit }}
+										<span v-if="amount" class="block @sm:hidden">{{ amountLabel }}</span>
 									</th>
-									<th v-if="amount" scope="col" class="py-1.5 pl-3 text-right font-medium">
+									<th v-if="amount" scope="col" class="py-1.5 pl-3 text-right font-medium @max-sm:hidden">
 										{{ amountLabel }}
 									</th>
 								</tr>
@@ -302,8 +307,11 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 									</th>
 									<td class="py-2 pl-3 text-right font-semibold whitespace-nowrap">
 										{{ rateText(result) }}
+										<!-- In a narrow card there is no room for its own column. -->
+										<span v-if="amount" class="block font-normal @sm:hidden">{{ totalText(result) }}</span>
+										<span v-if="result.before" class="block text-xs font-normal"><RateChange :change="changeOf(result, per)!" /></span>
 									</td>
-									<td v-if="amount" class="py-2 pl-3 text-right whitespace-nowrap">
+									<td v-if="amount" class="py-2 pl-3 text-right whitespace-nowrap @max-sm:hidden">
 										{{ totalText(result) }}
 									</td>
 								</tr>

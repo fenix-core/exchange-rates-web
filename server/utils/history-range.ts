@@ -17,8 +17,9 @@ export function publicationMonths({ from, to }: DayRange): DayRange[] {
 }
 
 /**
- * The rates that apply from a day of the range, plus the one before: it still
- * applies on the first day until the hour at which its own rate starts.
+ * The rates that apply from a day of the range, plus the two before. The last one
+ * still applies on the first day until the hour at which its own rate starts; the
+ * other says how much that one changed.
  */
 export function selectRange(published: ApiHistoryItem[], { from, to }: DayRange): Pick<HistoryReading, 'previous' | 'items'> {
 	const byDay = new Map<string, ApiHistoryItem>()
@@ -27,9 +28,8 @@ export function selectRange(published: ApiHistoryItem[], { from, to }: DayRange)
 		byDay.set(dayKey(Date.parse(valid_from)), { published_at, valid_from, rate })
 	}
 	const days = [...byDay.keys()].sort()
-	const before = days.filter(day => day < from).at(-1)
 	return {
-		previous: before ? byDay.get(before)! : null,
+		previous: days.filter(day => day < from).slice(-2).map(day => byDay.get(day)!),
 		items: days.filter(day => day >= from && day <= to).map(day => byDay.get(day)!),
 	}
 }

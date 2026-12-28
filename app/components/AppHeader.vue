@@ -21,7 +21,8 @@ const params = { country: useActiveCountryCode() }
 					class="flex items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium text-muted hover:text-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
 					exact-active-class="!border-primary !font-semibold !text-primary"
 				>
-					<UIcon :name="section.icon" class="size-4" />
+					<!-- On a tablet the five sections only fit without icons. -->
+					<UIcon :name="section.icon" class="size-4 max-lg:hidden" />
 					{{ $t(section.label) }}
 				</NuxtLink>
 			</nav>

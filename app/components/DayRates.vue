@@ -23,11 +23,14 @@ const { formatFullDay } = useLocalDates()
 				>
 					<CoinIcon :symbol="row.rate.icon ?? row.rate.symbol" :color="row.rate.color" />
 					<span class="min-w-0 flex-1">
-						<span class="block text-sm font-semibold">{{ row.rate.name }} <span class="text-xs font-normal text-muted">{{ unitText(row.rate) }}</span></span>
+						<span class="block text-sm font-semibold">{{ row.rate.name }} <span class="text-xs font-normal whitespace-nowrap text-muted">{{ unitText(row.rate) }}</span></span>
 						<span v-if="row.note" class="block text-xs" :class="row.isNext ? 'font-semibold text-next-text' : 'text-muted'">{{ row.note }}</span>
 					</span>
 					<USkeleton v-if="row.isPending" class="h-5 w-20" />
-					<span v-else-if="row.value" class="tabular text-right font-semibold whitespace-nowrap">{{ row.value }}</span>
+					<span v-else-if="row.value" class="tabular text-right font-semibold whitespace-nowrap">
+						{{ row.value }}
+						<span v-if="row.change" class="block text-xs font-normal"><RateChange :change="row.change" /></span>
+					</span>
 					<span v-else class="text-right text-sm text-muted">{{ $t('dates.noData') }}</span>
 				</button>
 			</li>

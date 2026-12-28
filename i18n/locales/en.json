@@ -170,7 +170,8 @@
 		"failed": "We could not get the rates of those dates",
 		"note": "The BCV rate is the one that applies on that day, not the one published on it. USDT and the average change during the day: the last reading is shown.",
 		"allRates": "All the rates of that day",
-		"noData": "No data"
+		"noData": "No data",
+		"versus": "versus the one of {day}"
 	},
 	"history": {
 		"title": "BCV dollar and euro history in Venezuela, with chart",

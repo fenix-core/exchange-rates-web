@@ -170,7 +170,8 @@
 		"failed": "No pudimos obtener las tasas de esas fechas",
 		"note": "La tasa del BCV es la que rige ese día, no la publicada ese día. USDT y Promedio cambian durante el día: se muestra la última lectura.",
 		"allRates": "Todas las tasas de ese día",
-		"noData": "Sin datos"
+		"noData": "Sin datos",
+		"versus": "frente a la del {day}"
 	},
 	"history": {
 		"title": "Historial del dólar BCV y el euro en Venezuela, con gráfica",

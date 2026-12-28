@@ -4,7 +4,9 @@ import { addMonths, isDay, isRangeAllowed, monthOf } from '../shared/utils/days'
 import { publicationMonths, selectRange } from '../server/utils/history-range'
 import { parseSelection, selectionQuery } from '../app/utils/date-query'
 import { formatFullDay } from '../app/utils/dates'
-import { crossRates, datedRates, quickRange, rangesOf, resultOn, resultsBetween } from '../app/utils/rate-history'
+import { Decimal } from '../app/utils/decimal'
+import { changeOf, crossRates, datedRates, nextOn, quickRange, rangesOf, resultOn, resultsBetween } from '../app/utils/rate-history'
+import type { Quote, QuotePair } from '../app/utils/validity'
 
 const TODAY = '2026-12-28'
 const NOON = Date.parse('2026-12-28T12:00:00-04:00')
@@ -47,12 +49,12 @@ describe('server range', () => {
 	it('filters by the day a rate applies from, not by its publication', () => {
 		const { items, previous } = selectRange(published, { from: '2026-12-28', to: '2026-12-28' })
 		expect(items.map(({ rate }) => rate)).toEqual(['949.2226'])
-		expect(previous?.rate).toBe('948.9664')
+		expect(previous.map(({ rate }) => rate)).toEqual(['947.5', '948.9664'])
 	})
 
 	it('adds the rate already in force on the first day', () => {
 		const { items, previous } = selectRange(published, { from: '2026-12-26', to: '2026-12-28' })
-		expect(previous?.rate).toBe('948.9664')
+		expect(previous.map(({ rate }) => rate)).toEqual(['947.5', '948.9664'])
 		expect(items).toHaveLength(1)
 	})
 
@@ -76,6 +78,22 @@ describe('rate of a day', () => {
 		expect(at('08:00:00')?.rate.toString()).toBe('949.2226')
 	})
 
+	it('is compared with the rate before, also on a day without its own', () => {
+		const sunday = resultOn(ratesIn('2026-12-27', '2026-12-27'), '2026-12-27')!
+		expect(sunday.before?.day).toBe('2026-12-22')
+		expect(changeOf(sunday, new Decimal(1))?.amount.toString()).toBe('1.4664')
+		expect(changeOf(sunday, new Decimal(1000))?.amount.toString()).toBe('1466.4')
+		expect(resultOn(ratesIn('2026-12-22', '2026-12-22'), '2026-12-22')?.before).toBeNull()
+	})
+
+	it('the next rate is compared with the one in force', () => {
+		const quote = (startsAt: string, rate: string) => ({ startsAt: Date.parse(startsAt), rate: new Decimal(rate) }) as Quote
+		const pair = { current: quote('2026-12-23T12:00:00Z', '948.9664'), next: quote('2026-12-28T12:00:00Z', '949.2226') } as QuotePair
+		expect(changeOf(nextOn(pair, TODAY)!, new Decimal(1))?.amount.toString()).toBe('0.2562')
+		expect(nextOn(pair, TODAY)?.before?.day).toBe('2026-12-23')
+		expect(nextOn(pair, '2026-12-29')).toBeNull()
+	})
+
 	it('has nothing before the first publication', () => {
 		expect(resultOn(ratesIn('2026-12-01', '2026-12-01'), '2026-12-01')).toBeNull()
 	})
@@ -87,7 +105,7 @@ describe('rate of a day', () => {
 	})
 
 	it('a cross rate changes with either of its prices', () => {
-		const perDollar = datedRates([{ previous: null, items: [
+		const perDollar = datedRates([{ previous: [], items: [
 			{ published_at: '', valid_from: '2026-12-23T05:00:00Z', rate: '3472.7' },
 			{ published_at: '', valid_from: '2026-12-24T05:00:00Z', rate: '3386.6' },
 		], fetched_at: '' }], NOON)

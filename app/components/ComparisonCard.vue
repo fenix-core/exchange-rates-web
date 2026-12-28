@@ -9,14 +9,14 @@ const props = defineProps<{
 	basePair: QuotePair
 	quantity: Decimal
 	period: Period
+	official: boolean
 }>()
 
 const { t } = useI18n()
-const { formatDay } = useLocalDates()
+const { validityLine } = useValidity()
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-/** One of the two rates is not in force yet. */
-const usesNext = computed(() => props.period === 'next' && Boolean(props.pair.next ?? props.basePair.next))
+const showsNext = computed(() => props.period === 'next' && props.pair.next !== null)
 
 const view = computed(() => {
 	const quote = quoteFor(props.pair, props.period)
@@ -42,15 +42,15 @@ const view = computed(() => {
 
 <template>
 	<UCard as="article" class="relative" :ui="{ body: 'flex h-full flex-col gap-3 p-4 sm:p-4' }">
-		<span v-if="view && usesNext" class="absolute inset-y-0 left-0 w-1 bg-next" aria-hidden="true" />
+		<span v-if="view && showsNext" class="absolute inset-y-0 left-0 w-1 bg-next" aria-hidden="true" />
 		<div class="flex items-center gap-3">
 			<CoinIcon :symbol="rate.icon ?? rate.symbol" :color="rate.color" />
 			<div class="min-w-0 flex-1">
 				<h2 class="leading-snug font-semibold">
 					{{ view?.sentence ?? rate.name }}
 				</h2>
-				<p v-if="view && period === 'next'" class="text-xs" :class="pair.next ? 'font-semibold text-next-text' : 'text-muted'">
-					{{ pair.next ? $t('period.nextOn', { day: formatDay(pair.next.startsAt!) }) : $t('comparison.usesToday') }}
+				<p v-if="view" class="text-xs" :class="showsNext ? 'font-semibold text-next-text' : 'text-muted'">
+					{{ validityLine(pair, period, official) }}
 				</p>
 			</div>
 			<span v-if="!view" class="text-sm text-muted">{{ $t('common.unavailable') }}</span>

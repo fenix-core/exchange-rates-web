@@ -111,10 +111,8 @@
 		"more": "{rate} vale {amount} Bs más que {base}",
 		"less": "{rate} vale {amount} Bs menos que {base}",
 		"same": "{rate} vale lo mismo que {base}",
-		"atRate": "{quantity} a tasa {rate}",
+		"atRate": "{quantity} a {rate}",
 		"difference": "Diferencia",
-		"usesToday": "No tiene próxima: se usa la de hoy.",
-		"baseToday": "{base} no tiene próxima: se usa la de hoy.",
 		"baseMissing": "No hay tasa vigente para comparar contra {base}.",
 		"baseMissingNext": "No hay tasa vigente para comparar contra {base}. Puedes usar la Próxima.",
 		"seeAll": "Ver diferencias"

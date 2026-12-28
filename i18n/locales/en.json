@@ -111,10 +111,8 @@
 		"more": "{rate} is worth {amount} Bs more than {base}",
 		"less": "{rate} is worth {amount} Bs less than {base}",
 		"same": "{rate} is worth the same as {base}",
-		"atRate": "{quantity} at the {rate} rate",
+		"atRate": "{quantity} at {rate}",
 		"difference": "Difference",
-		"usesToday": "No next rate: today's is used.",
-		"baseToday": "{base} has no next rate: today's is used.",
 		"baseMissing": "There is no current rate to compare with {base}.",
 		"baseMissingNext": "There is no current rate to compare with {base}. You can use the Next one.",
 		"seeAll": "See differences"

@@ -19,6 +19,7 @@ export default defineNuxtConfig({
 		detectBrowserLanguage: false,
 		customRoutes: 'config',
 		pages: {
+			'[country]/diferencias': { en: '/[country]/differences' },
 			'[country]/calculadora': { en: '/[country]/calculator' },
 			'privacidad': { en: '/privacy' },
 		},
@@ -39,6 +40,8 @@ export default defineNuxtConfig({
 		'/en': { redirect: { to: '/en/ve', statusCode: 302 } },
 		'/ve': { swr: 120 },
 		'/en/ve': { swr: 120 },
+		'/ve/diferencias': { swr: 120 },
+		'/en/ve/differences': { swr: 120 },
 		'/ve/calculadora': { swr: 120 },
 		'/en/ve/calculator': { swr: 120 },
 		'/privacidad': { swr: 3600 },

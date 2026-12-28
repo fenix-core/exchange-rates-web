@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // Red means "down" and green "up", always with an arrow and the same sign on
 // the amount and the percentage.
-const props = defineProps<{ change: RateChange, format?: NumberFormat }>()
+const props = defineProps<{ change: RateChange, format?: NumberFormat, unit?: string }>()
 
 const { t } = useI18n()
 const view = computed(() => {
 	const { amount, percent } = props.change
 	const { separator, decimals } = props.format ?? DEFAULT_NUMBER_FORMAT
-	const signed = formatSigned(amount, decimals)
+	const signed = [formatSigned(amount, decimals), props.unit].filter(Boolean).join(' ')
 	const text = swapSeparators(percent ? `${signed} (${formatSigned(percent)} %)` : signed, separator)
 	if (!/[1-9]/.test(text)) {
 		return { text, tone: 'text-muted', icon: null, label: t('change.none') }

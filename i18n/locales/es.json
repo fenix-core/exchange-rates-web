@@ -20,6 +20,7 @@
 	"nav": {
 		"sections": "Secciones",
 		"rates": "Tasas",
+		"differences": "Diferencias",
 		"calculator": "Calculadora",
 		"privacy": "Privacidad",
 		"language": "Idioma",
@@ -99,6 +100,25 @@
 		"next": "El {day} será {article}, con {rate} Bs.",
 		"note": "Se calcula cada vez y puede cambiar de moneda. Este sitio no calcula tributos ni multas."
 	},
+	"comparison": {
+		"title": "Diferencia entre el dólar BCV y el USDT",
+		"titleToday": "Diferencia entre BCV y USDT hoy: {percent} %",
+		"description": "Cuánto más o menos vale cada tasa frente a otra en Venezuela, en bolívares y en porcentaje: dólar BCV, euro BCV, USDT de Binance P2P y promedio.",
+		"heading": "Diferencias",
+		"against": "Comparar contra",
+		"quantity": "Cantidad",
+		"quantityHint": "Cuánto cambia esa cantidad según la tasa que se use.",
+		"more": "{rate} vale {amount} Bs más que {base}",
+		"less": "{rate} vale {amount} Bs menos que {base}",
+		"same": "{rate} vale lo mismo que {base}",
+		"atRate": "{quantity} a tasa {rate}",
+		"difference": "Diferencia",
+		"usesToday": "No tiene próxima: se usa la de hoy.",
+		"baseToday": "{base} no tiene próxima: se usa la de hoy.",
+		"baseMissing": "No hay tasa vigente para comparar contra {base}.",
+		"baseMissingNext": "No hay tasa vigente para comparar contra {base}. Puedes usar la Próxima.",
+		"seeAll": "Ver diferencias"
+	},
 	"calculator": {
 		"title": "Calculadora de dólares, euros y bolívares",
 		"description": "Suma y resta montos en bolívares, dólares, euros y USDT en una sola operación, con la tasa del BCV o de Binance P2P. Ejemplo: 100$ + 3000Bs.",
@@ -177,7 +197,7 @@
 	"privacy": {
 		"title": "Política de privacidad",
 		"description": "Cómo {site} usa cookies, publicidad y verificación anti-bots.",
-		"intro": "{site} muestra tasas de cambio de referencia. No pedimos registro ni datos personales para usar el sitio. La calculadora funciona en tu navegador. Tu última operación, los cálculos recientes, las opciones y el sentido de la conversión se guardan solo en tu dispositivo.",
+		"intro": "{site} muestra tasas de cambio de referencia. No pedimos registro ni datos personales para usar el sitio. La calculadora funciona en tu navegador. Tu última operación, los cálculos recientes, las opciones, el sentido de la conversión y la tasa con la que comparas se guardan solo en tu dispositivo.",
 		"adsTitle": "Publicidad",
 		"adsText": "Usamos Google AdSense para mostrar anuncios. Google y sus socios pueden usar cookies para mostrar anuncios basados en tus visitas a este y otros sitios. Puedes desactivar la publicidad personalizada en {settings}. Más información en {policy}.",
 		"adsSettings": "la configuración de anuncios de Google",

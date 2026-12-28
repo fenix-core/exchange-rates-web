@@ -8,9 +8,10 @@
 |---|---|
 | `/` | Redirige a `/ve` mientras haya un solo país |
 | `/ve` | Vigente y próxima, conversión, tarjetas de Dólar BCV, Euro BCV, USDT y Promedio, buscador, mayor valor, cálculo del promedio, otras divisas del BCV colapsadas, brecha cambiaria |
+| `/ve/diferencias` | Cada tasa contra una base elegida: frase, monto, porcentaje y las dos cuentas para una cantidad |
 | `/ve/calculadora` | Calculadora mixta (`100$ + 3000Bs`), igual a la de la app: teclado propio, total en la moneda elegida, copiar, recientes, opciones y formato de los números. Desde 768 px, con la lista de tasas al lado |
 | `/privacidad` | Política de privacidad |
-| `/en/ve`, `/en/ve/calculator`, `/en/privacy` | Las mismas páginas en inglés ([idiomas](../specs/02-portal.md#idiomas-w15)) |
+| `/en/ve`, `/en/ve/differences`, `/en/ve/calculator`, `/en/privacy` | Las mismas páginas en inglés ([idiomas](../specs/02-portal.md#idiomas-w15)) |
 | `/sitemap.xml`, `/robots.txt`, `/ads.txt` | Generadas desde la configuración |
 
 ## Límite de los datos de hoy
@@ -34,7 +35,7 @@ Variables en [`.env.example`](../../.env.example).
 
 ## No existe todavía
 
-Página de diferencias, compartir, tasa personalizada, gráfico histórico, consulta por fecha, snippet del widget, analítica y banner de cookies. Las entregas y su orden están en el [spec 02](../specs/02-portal.md).
+Compartir, tasa personalizada, gráfico histórico, consulta por fecha, snippet del widget, analítica y banner de cookies. Las entregas y su orden están en el [spec 02](../specs/02-portal.md).
 
 ## Pendientes con responsable
 
@@ -43,5 +44,4 @@ Página de diferencias, compartir, tasa personalizada, gráfico histórico, cons
 | Aprobar los specs 02 a 04 y el ADR 0002 | Edwin | W1.2 |
 | Desplegar la API con PostgreSQL y la web, y elegir el subdominio | Edwin | Publicar W1.1 y empezar W2 |
 | Leer en Gaceta Oficial la reforma del COT de 2026 ([spec 02](../specs/02-portal.md#mayor-valor)) | Edwin | Publicar `/ve/acerca-de-las-tasas` |
-| Revisar en inglés la política de privacidad y el texto de mayor valor | Edwin | Fusionar el inglés |
 | Solicitar AdSense con el sitio publicado | Edwin | Mostrar anuncios |

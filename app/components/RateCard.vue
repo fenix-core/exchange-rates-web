@@ -20,7 +20,8 @@ const props = defineProps<{
 defineEmits<{ selectPeriod: [period: Period] }>()
 
 const { t } = useI18n()
-const { formatDay, formatDayTime } = useLocalDates()
+const { formatDay } = useLocalDates()
+const { validityOf } = useValidity()
 
 const quote = computed(() => quoteFor(props.pair, props.period))
 const showsNext = computed(() => props.period === 'next' && props.pair.next !== null)
@@ -32,19 +33,7 @@ function textOf(rate: Decimal): string {
 
 const value = computed(() => (quote.value ? `${textOf(quote.value.rate)} ${unit.value}` : ''))
 
-const validity = computed(() => {
-	if (!quote.value) {
-		return ''
-	}
-	const { startsAt } = quote.value
-	if (startsAt === null) {
-		return t('period.noDate')
-	}
-	if (showsNext.value) {
-		return t('period.nextOn', { day: formatDay(startsAt) })
-	}
-	return props.official ? t('period.since', { day: formatDay(startsAt) }) : formatDayTime(startsAt)
-})
+const validity = computed(() => validityOf(props.pair, props.period, props.official))
 
 /** The rate of the other period, to compare and to switch. */
 const other = computed(() => {

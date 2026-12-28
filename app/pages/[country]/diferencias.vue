@@ -6,10 +6,11 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { formatDay } = useLocalDates()
-const { country, pairOf, nextStartsAt, period, status, refresh } = useRateBoard(useActiveCountryCode())
+const { validityLine } = useValidity()
+const { country, official, pairOf, nextStartsAt, period, status, refresh } = useRateBoard(useActiveCountryCode())
 
 const keyOf = (rate: FeaturedRate) => `${rate.provider}:${rate.currency}`
+const isOfficial = (rate: FeaturedRate) => rate.provider === official?.slug
 const quoteOf = (rate: FeaturedRate) => quoteFor(pairOf(rate), period.value)
 
 // --- Base, remembered on the device ---------------------------------------------
@@ -123,10 +124,8 @@ usePageSeo({
 			<p id="quantity-hint" class="text-xs" :class="parsed === undefined ? 'text-error' : 'text-muted'" role="status">
 				{{ $t(parsed === undefined ? 'conversion.invalid' : 'comparison.quantityHint') }}
 			</p>
-			<p v-if="period === 'next' && baseQuote" class="text-xs" :class="pairOf(base).next ? 'font-semibold text-next-text' : 'text-muted'">
-				{{ pairOf(base).next
-					? `${base.name} · ${$t('period.nextOn', { day: formatDay(pairOf(base).next!.startsAt!) })}`
-					: $t('comparison.baseToday', { base: base.name }) }}
+			<p v-if="baseQuote" class="text-xs" :class="period === 'next' && pairOf(base).next ? 'font-semibold text-next-text' : 'text-muted'">
+				{{ base.name }} · {{ validityLine(pairOf(base), period, isOfficial(base)) }}
 			</p>
 		</div>
 
@@ -140,6 +139,7 @@ usePageSeo({
 				:base-pair="pairOf(base)"
 				:quantity="quantity"
 				:period="period"
+				:official="isOfficial(rate)"
 			/>
 		</div>
 		<UAlert

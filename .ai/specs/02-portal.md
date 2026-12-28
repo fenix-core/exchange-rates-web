@@ -90,7 +90,7 @@ Como el [spec 05 de la app](https://github.com/fenix-core/exchange-rates-app/blo
 
 - Se comparan Dólar BCV, Euro BCV, USDT y **Promedio**. Yuan, rublo y lira no: la frase sería cierta, pero inútil.
 - La base se elige en la lista de monedas con filtro de la calculadora y se recuerda (`comparison:base`). La cantidad no: vacía o en cero, vuelve a 100.
-- En Próxima, la base y cada tarjeta dicen en naranja su fecha, o que usan la de hoy. Lleva borde naranja toda comparación en la que entre una tasa próxima.
+- La base y cada tarjeta dicen siempre su vigencia, con las palabras y el naranja de Tasas (`useValidity`). En Próxima, solo lleva borde naranja la tarjeta cuya tasa tiene próxima; las demás dicen "Sin próxima: usa la de hoy".
 - En `/ve`, la tarjeta "Brecha cambiaria" es el resumen y enlaza aquí.
 
 ## Compartir y Mi tasa (W1.4)

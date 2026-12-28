@@ -91,6 +91,7 @@ jobs:
           push: true
           build-args: |
             BUILD_VERSION=${{ github.event.release.tag_name }}
+            BUILD_DATE=${{ github.event.release.published_at }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=image

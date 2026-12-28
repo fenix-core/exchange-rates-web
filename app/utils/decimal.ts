@@ -32,6 +32,11 @@ export function formatMoney(value: Decimal, decimals = 2): string {
 	return formatAmount(value, decimals).replace('-', '−')
 }
 
+/** As written, without filling decimals: `100`, `12,5`. */
+export function formatQuantity(value: Decimal): string {
+	return formatAmount(value, Math.min(value.decimalPlaces(), 8))
+}
+
 /** Rates below 1 (inverted ones) need more decimals to be meaningful. */
 export function formatRate(value: Decimal, decimals = 2): string {
 	return formatAmount(value, value.abs().lt(1) ? 6 : decimals)

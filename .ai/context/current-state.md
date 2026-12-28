@@ -31,11 +31,11 @@ Variables en [`.env.example`](../../.env.example).
 
 ## Pruebas
 
-`pnpm test` cubre la calculadora y su teclado, el formato y la lectura de los números, el buscador, la vigencia, la conversión, los textos en los dos idiomas y las caches. No hay pruebas de componentes ni de punta a punta.
+`pnpm test` cubre la calculadora y su teclado, el formato y la lectura de los números, el buscador, la vigencia, la conversión, el texto para compartir, los textos en los dos idiomas y las caches. No hay pruebas de componentes ni de punta a punta.
 
 ## No existe todavía
 
-Compartir, tasa personalizada, gráfico histórico, consulta por fecha, snippet del widget, analítica y banner de cookies. Las entregas y su orden están en el [spec 02](../specs/02-portal.md).
+Tasa personalizada, compartir como imagen, gráfico histórico, consulta por fecha, snippet del widget, analítica y banner de cookies. Las entregas y su orden están en el [spec 02](../specs/02-portal.md).
 
 ## Pendientes con responsable
 

@@ -17,6 +17,13 @@
 		"ad": "Publicidad",
 		"adPlaceholder": "Espacio publicitario ({name})"
 	},
+	"share": {
+		"button": "Compartir",
+		"rates": "Tasas de cambio en Venezuela",
+		"copied": "Texto copiado",
+		"copiedText": "Pégalo en el chat o correo que quieras.",
+		"failed": "No se pudo copiar el texto"
+	},
 	"nav": {
 		"sections": "Secciones",
 		"rates": "Tasas",

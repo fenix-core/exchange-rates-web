@@ -19,7 +19,7 @@ Una por PR, en este orden. El avance se marca en la [Fase 2 del hub](https://git
 | **W1.3** | Calculadora ([spec 03](03-calculator.md)) | W1.2 |
 | **W1.4** | Compartir y Mi tasa | W1.3 |
 | **W2.1** | Consultar fecha ([spec 04](04-history.md)) (hecho) | — |
-| **W2.2** | Historial ([spec 04](04-history.md)) | W2.1 |
+| **W2.2** | Historial ([spec 04](04-history.md)) (hecho) | W2.1 |
 | **W3** | Peso colombiano (hecho), instalar en el teléfono, barra personalizable | W1 |
 
 W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
@@ -31,7 +31,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 | `/ve` | Tasas, conversión, otras divisas | Sí, después de las tarjetas |
 | `/ve/diferencias` | Comparar dos tasas | Uno, al final |
 | `/ve/calculadora` | Calculadora mixta | **Ninguno** |
-| `/ve/historial` | Gráfica y tabla (W2) | Uno, al final |
+| `/ve/historial` | Gráfica y tabla | Uno, al final |
 | `/ve/consultar-fecha` | Un día, varios o un rango | **Ninguno** |
 | `/ve/acerca-de-las-tasas` | Vigente y próxima, mayor valor, fuentes, no afiliación | Ninguno |
 
@@ -41,7 +41,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 
 ## Navegación
 
-- **Teléfono:** barra inferior fija: Tasas · Diferencias · Calculadora · Historial. Hoy están las tres primeras y Fechas (Consultar fecha); cada sección se agrega en `app/utils/sections.ts` cuando existe. El menú lateral llega cuando haya más que no quepan.
+- **Teléfono:** barra inferior fija: Tasas · Diferencias · Calculadora · Historial · Fechas (Consultar fecha), definidas en `app/utils/sections.ts`. El menú lateral llega cuando haya más que no quepan.
 - **Desde 768 px:** los mismos enlaces en la cabecera, sin barra inferior. El nombre y el logo solo van en el teléfono: junto al menú, "Tasas de Cambio" se confunde con la sección Tasas, y las flechas, con un botón de intercambiar. Vuelven si el sitio adopta una marca propia.
 - La página actual va marcada con color, línea y `aria-current`.
 - **Tema:** interruptor con sol y luna, no un botón suelto.
@@ -122,6 +122,7 @@ Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público
 | `/ve` | `/en/ve` |
 | `/ve/diferencias` | `/en/ve/differences` |
 | `/ve/calculadora` | `/en/ve/calculator` |
+| `/ve/historial` | `/en/ve/history` |
 | `/ve/consultar-fecha` | `/en/ve/rates-by-date` |
 | `/privacidad` | `/en/privacy` |
 

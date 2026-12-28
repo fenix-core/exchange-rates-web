@@ -4,9 +4,11 @@ import type { DayRange } from '#shared/utils/days'
 
 /**
  * Rates of a currency that applied in some ranges of days. `rates` is `null`
- * until the answer for exactly those ranges arrives.
+ * until the answer for exactly those ranges arrives. `name` tells apart the uses
+ * of a page: sharing an entry, one would run the request of the other.
  */
 export function useRateHistory(
+	name: string,
 	country: CountryEntry,
 	rate: Ref<FeaturedRate>,
 	ranges: Ref<DayRange[]>,
@@ -27,7 +29,7 @@ export function useRateHistory(
 			? [`${official.slug}/${official.dollarCurrency}`, `${slug}/USD`]
 			: [`${slug}/${currency}`]
 	})
-	const key = computed(() => `history:${country.code}:${sources.value.join('+')}:${ranges.value.map(({ from, to }) => `${from}_${to}`).join()}`)
+	const key = computed(() => `history:${name}:${country.code}:${sources.value.join('+')}:${ranges.value.map(({ from, to }) => `${from}_${to}`).join()}`)
 
 	const { data, status, refresh } = useAsyncData(key, async () => {
 		try {

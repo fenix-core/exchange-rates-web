@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { findCountry, type FeaturedRate } from '#shared/utils/catalog'
+import { findCountry } from '#shared/utils/catalog'
 import { addDays, monthOf, type DayRange } from '#shared/utils/days'
 
 definePageMeta({
@@ -16,27 +16,12 @@ const today = computed(() => dayKey(clock.value))
 
 // --- Currency ---------------------------------------------------------------------
 
-const rates = [...country.featured, ...country.otherCurrencies]
-const kindOf = (rate: FeaturedRate) => country.providers.find(provider => provider.slug === rate.provider)?.kind
-/** `usd`, `eur`… The average is also in dollars: it goes by its own name. */
-const codeOf = (rate: FeaturedRate) => (kindOf(rate) === 'average' ? rate.provider : rate.currency.toLowerCase())
+const { rates, options, kindOf, codeOf } = useRateChoices(country, pairOf)
 
 const code = ref(rates.map(codeOf).find(known => known === route.query.moneda) ?? codeOf(rates[0]!))
 const rate = computed(() => rates.find(entry => codeOf(entry) === code.value)!)
 const per = computed(() => new Decimal(rate.value.per ?? 1))
 const unit = computed(() => unitText(rate.value))
-const options = computed(() => rates.map((entry) => {
-	const quote = pairOf(entry).current
-	return {
-		code: codeOf(entry),
-		symbol: entry.icon ?? entry.symbol,
-		color: entry.color,
-		name: entry.name,
-		source: entry.source,
-		value: quote ? `${formatRate(quote.rate.times(entry.per ?? 1))} Bs` : t('common.unavailable'),
-		keywords: entry.keywords ?? [],
-	}
-}))
 
 // --- Days, also in the address, so a query can be linked -----------------------------
 
@@ -70,18 +55,18 @@ const next = computed(() => {
 // --- Rates --------------------------------------------------------------------------
 
 const ranges = computed<DayRange[]>(() => (mode.value === 'range' ? [range.value] : rangesOf(days.value.filter(day => day <= today.value))))
-const { rates: history, status, refresh } = useRateHistory(country, rate, ranges, clock)
+const { rates: history, status, refresh } = useRateHistory('dates', country, rate, ranges, clock)
 
 // The last publication before today, for its shortcut.
 const yesterday = computed(() => addDays(today.value, -1))
-const { rates: recent } = useRateHistory(country, rate, computed(() => [{ from: yesterday.value, to: yesterday.value }]), clock)
+const { rates: recent } = useRateHistory('recent', country, rate, computed(() => [{ from: yesterday.value, to: yesterday.value }]), clock)
 const lastPublished = computed(() => (recent.value && rateOn(recent.value, yesterday.value)?.day) ?? null)
 
 const visibleMonth = computed<DayRange[]>(() => {
 	const { from, to } = monthOf(month.value)
 	return from > today.value ? [] : [{ from, to: to < today.value ? to : today.value }]
 })
-const { rates: monthRates } = useRateHistory(country, rate, visibleMonth, clock, { server: false })
+const { rates: monthRates } = useRateHistory('month', country, rate, visibleMonth, clock, { server: false })
 const publishedDays = computed(() => monthRates.value && new Set(monthRates.value.map(({ day }) => day)))
 
 /** Oldest first. On the day of a change, both the one in force and the next. */

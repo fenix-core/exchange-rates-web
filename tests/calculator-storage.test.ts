@@ -14,11 +14,11 @@ describe('parseCalculatorState', () => {
 	})
 
 	it('restores its own format', () => {
-		const state = { ...defaults, expression: '3 × 25$', currency: 'EUR', format: { separator: 'point', decimals: 4 } as const, recents: ['1$', '2€'] }
+		const state = { ...defaults, expression: '3 × 25$', currency: 'EUR', format: { separator: 'point', decimals: 4 } as const, recents: ['1$', '2€'], showsOthers: true }
 		expect(parseCalculatorState(serializeCalculatorState(state), country)).toEqual(state)
 	})
 
-	it.each([null, '', 'null', '{', '[]', '7', '{"format":{"separator":1,"decimals":3}}', '{"currency":"XXX","recents":[1,null],"dollarProvider":{},"format":null,"expression":5}'])('falls back to defaults on %s', (raw) => {
+	it.each([null, '', 'null', '{', '[]', '7', '{"format":{"separator":1,"decimals":3}}', '{"currency":"XXX","recents":[1,null],"dollarProvider":{},"format":null,"expression":5,"showsOthers":"yes"}'])('falls back to defaults on %s', (raw) => {
 		expect(parseCalculatorState(raw, country)).toEqual(defaults)
 	})
 })

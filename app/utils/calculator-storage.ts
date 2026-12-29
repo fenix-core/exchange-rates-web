@@ -19,6 +19,8 @@ export interface CalculatorState {
 	/** How amounts are shown and typed. Expressions are always saved with a decimal comma. */
 	format: NumberFormat
 	recents: string[]
+	/** On phones, whether the total in the other currencies is unfolded. */
+	showsOthers: boolean
 }
 
 export function defaultCalculatorState(country: CountryEntry): CalculatorState {
@@ -29,6 +31,7 @@ export function defaultCalculatorState(country: CountryEntry): CalculatorState {
 		defaultCurrency: 'USD',
 		format: { ...DEFAULT_NUMBER_FORMAT },
 		recents: [],
+		showsOthers: false,
 	}
 }
 
@@ -52,6 +55,7 @@ export function parseCalculatorState(raw: string | null, country: CountryEntry):
 		defaultCurrency: currencyOr(saved.defaultCurrency, defaults.defaultCurrency),
 		format: { separator: format?.separator === 'point' ? 'point' : 'comma', decimals: format?.decimals === 4 ? 4 : 2 },
 		recents: Array.isArray(saved.recents) ? saved.recents.filter(isExpression).slice(0, MAX_RECENTS) : defaults.recents,
+		showsOthers: saved.showsOthers === true,
 	}
 }
 

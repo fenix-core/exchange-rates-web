@@ -209,6 +209,7 @@
 		"total": "Total",
 		"totalIs": "Total: {total}",
 		"totalIn": "Total en",
+		"others": "Otras monedas",
 		"useAsTotal": "{name}: {value}. Usar como total",
 		"noCurrency": "Sin moneda:",
 		"noCurrencyList": "Moneda de los montos sin moneda",

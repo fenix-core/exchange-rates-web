@@ -52,6 +52,10 @@ Queda vacía si solo repetiría lo escrito (Edwin, 2026-12-27). Aparece cuando a
 - **Un número dudoso:** `Se lee 1,5 $`, si se escribió `1,500` o `1.5`.
 - Los errores y avisos, como antes.
 
+## Otras monedas en el teléfono
+
+Con las barras del navegador, un teléfono deja unos 640 px de alto y las filas de las otras monedas empujaban el teclado bajo la barra inferior (Edwin, 2026-12-29). Por debajo de 768 px, esas filas empiezan plegadas; el botón **"Otras monedas"**, a la derecha de "Total en", las despliega y la elección se recuerda. Desde 768 px se ven siempre. Con 648 px de alto o menos (variante `short`) se reducen los espacios, no las teclas, que siguen en 44 px: así cabe en un Galaxy S10 con Chrome (unos 360 × 612). La app debe decidir si lo lleva también.
+
 ## Formato de los números
 
 Al pie del teclado, con un ⓘ que lo explica, se elige `1.234,56` o `1,234.56`, y 2 o 4 decimales (Edwin, 2026-12-27). Por defecto, `1.234,56` con 2. La app ya define 2 o 4 decimales en sus Ajustes; **le falta el selector de separadores**.
@@ -65,7 +69,7 @@ Al pie del teclado, con un ⓘ que lo explica, se elige `1.234,56` o `1,234.56`,
 
 ## Datos guardados
 
-En `localStorage`, clave `calculator:last` como hoy, con número de versión: expresión, moneda del total, opciones, formato de los números y hasta 20 recientes. Lo guardado por la versión actual se lee sin error. La [política de privacidad](../../app/pages/privacidad.vue) debe mencionar los recientes y Mi tasa.
+En `localStorage`, clave `calculator:last` como hoy, con número de versión: expresión, moneda del total, opciones, formato de los números, si las otras monedas están desplegadas y hasta 20 recientes. Lo guardado por la versión actual se lee sin error. La [política de privacidad](../../app/pages/privacidad.vue) debe mencionar los recientes y Mi tasa.
 
 ## Criterios de aceptación
 
@@ -74,5 +78,5 @@ En `localStorage`, clave `calculator:last` como hoy, con número de versión: ex
 - [ ] 20.000 secuencias de teclas al azar no producen dos monedas en un monto.
 - [ ] `$1` y luego `€` queda `€1`; `1$ + 2$` y luego `€` queda `1$ + 2€`.
 - [ ] Cambiar la moneda del total no altera la expresión.
-- [ ] Con las cuatro monedas básicas cabe sin desplazarse a 360 × 780, con la barra inferior del sitio y sin contar las del navegador.
+- [ ] Con las otras monedas plegadas, el teclado se ve entero sin desplazarse a 360 × 612 (alto útil, ya descontadas las barras del navegador), con la barra inferior del sitio. Desplegadas, a 360 × 780.
 - [ ] La página no carga ningún anuncio ni su script.

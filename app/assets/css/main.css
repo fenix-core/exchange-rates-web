@@ -5,6 +5,9 @@
 	--font-sans: 'Inter', system-ui, sans-serif;
 }
 
+/* Phones whose browser bars leave little height, such as a Galaxy S10. */
+@custom-variant short (@media (width < 48rem) and (height <= 40.5rem));
+
 /* Next rate, not in force yet. Always next to the word "Próxima". */
 @theme inline {
 	--color-next: var(--rate-next);

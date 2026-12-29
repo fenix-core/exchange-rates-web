@@ -414,8 +414,8 @@ function recentTotal(recent: string): string {
 </script>
 
 <template>
-	<div class="flex flex-1 flex-col gap-2">
-		<section class="rounded-2xl border border-default py-1 pr-3 pl-1" :aria-label="$t('calculator.expression')">
+	<div class="flex flex-1 flex-col gap-2 short:gap-1">
+		<section class="rounded-2xl border border-default py-1 pr-3 pl-1 short:py-0.5" :aria-label="$t('calculator.expression')">
 			<div class="flex items-center">
 				<UModal v-model:open="recentsOpen" :title="$t('calculator.recents')" :description="$t('calculator.recentsText')" :ui="{ content: 'max-w-sm' }">
 					<UButton icon="i-lucide-history" variant="ghost" class="size-11 justify-center" :aria-label="$t('calculator.recents')" />
@@ -498,8 +498,21 @@ function recentTotal(recent: string): string {
 			</div>
 		</section>
 
-		<section class="rounded-2xl border border-default px-3 py-1.5" :aria-label="$t('calculator.total')">
-			<CurrencyPicker v-model="state.currency" :label="$t('calculator.totalIn')" :options="options" />
+		<section class="rounded-2xl border border-default px-3 py-1.5 short:py-1" :aria-label="$t('calculator.total')">
+			<div class="flex items-center justify-between gap-2">
+				<CurrencyPicker v-model="state.currency" :label="$t('calculator.totalIn')" :options="options" />
+				<!-- On phones the other totals start folded: with them, the keypad ends under the bottom bar. -->
+				<button
+					type="button"
+					class="-mr-1 flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-lg px-1 text-[13px] font-medium text-teal-700 focus-visible:outline-2 focus-visible:outline-primary md:hidden dark:text-primary"
+					:aria-expanded="state.showsOthers"
+					aria-controls="calculator-others"
+					@click="state.showsOthers = !state.showsOthers"
+				>
+					{{ $t('calculator.others') }}
+					<UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 transition-transform" :class="{ 'rotate-180': state.showsOthers }" />
+				</button>
+			</div>
 			<p
 				class="tabular flex min-h-9 items-center justify-end leading-none font-bold md:min-h-11 whitespace-nowrap"
 				:class="[totalSize, isNegative ? 'text-red-700 dark:text-red-400' : '', { 'opacity-45': !outcome.result && shown }]"
@@ -523,7 +536,7 @@ function recentTotal(recent: string): string {
 					@click="copy(total)"
 				/>
 			</div>
-			<ul class="mt-1">
+			<ul id="calculator-others" class="mt-1" :class="{ 'max-md:hidden': !state.showsOthers }">
 				<li v-for="entry in mainCurrencies.filter(({ code }) => code !== currency)" :key="entry.code" class="flex items-center border-t border-default">
 					<button
 						type="button"
@@ -551,13 +564,14 @@ function recentTotal(recent: string): string {
 			</ul>
 		</section>
 
-		<!-- `pointerdown.prevent` keeps the focus, and so the cursor, in the expression. -->
-		<div class="grid gap-1.5" :style="{ gridTemplateColumns: `repeat(${mainCurrencies.length + 1}, minmax(0, 1fr))` }" role="group" :aria-label="$t('calculator.currencyKeys')" @pointerdown.prevent>
+		<!-- `pointerdown.prevent` keeps the focus, and so the cursor, in the expression.
+		`touch-manipulation`: on iPhone, two quick taps on a key would zoom the page. -->
+		<div class="grid touch-manipulation gap-1.5" :style="{ gridTemplateColumns: `repeat(${mainCurrencies.length + 1}, minmax(0, 1fr))` }" role="group" :aria-label="$t('calculator.currencyKeys')" @pointerdown.prevent>
 			<button
 				v-for="entry in mainCurrencies"
 				:key="entry.code"
 				type="button"
-				class="min-h-12 cursor-pointer rounded-xl border border-default bg-primary/10 leading-none font-bold hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-40"
+				class="min-h-12 short:min-h-11 cursor-pointer rounded-xl border border-default bg-primary/10 leading-none font-bold hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-40"
 				:disabled="!hasRate(entry.code)"
 				:aria-label="$t('calculator.currencyKey', { name: entry.plural })"
 				@click="press({ kind: 'currency', symbol: entry.symbol }); focusAfterPointer($event)"
@@ -568,7 +582,7 @@ function recentTotal(recent: string): string {
 			<CurrencyPopover :label="$t('calculator.moreList')" :options="extras" align="end" :focus-after="focusInput" @choose="pressExtra">
 				<button
 					type="button"
-					class="flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-xl border border-default bg-primary/10 leading-none font-bold hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-40"
+					class="flex min-h-12 short:min-h-11 cursor-pointer flex-col items-center justify-center rounded-xl border border-default bg-primary/10 leading-none font-bold hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-40"
 					:disabled="!extras.length"
 					:aria-label="$t('calculator.moreLabel')"
 				>
@@ -577,7 +591,7 @@ function recentTotal(recent: string): string {
 				</button>
 			</CurrencyPopover>
 		</div>
-		<div class="grid min-h-48 flex-1 grid-cols-5 grid-rows-4 gap-1.5" role="group" :aria-label="$t('calculator.keypad')" @pointerdown.prevent>
+		<div class="grid min-h-48 touch-manipulation flex-1 grid-cols-5 grid-rows-4 gap-1.5 short:min-h-47 short:gap-1" role="group" :aria-label="$t('calculator.keypad')" @pointerdown.prevent>
 			<button
 				v-for="key in pad"
 				:key="key.label"

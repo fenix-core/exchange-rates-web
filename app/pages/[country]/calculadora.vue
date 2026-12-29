@@ -18,7 +18,7 @@ usePageSeo({ title: () => t('calculator.title'), description: () => t('calculato
 
 <template>
 	<!-- On phones, the screen of the app: it fills the height between the header and the bottom bar. -->
-	<div class="flex flex-col gap-2 pt-2 max-md:min-h-[min(calc(100dvh-7.5rem),44rem)] md:gap-3 md:pt-4">
+	<div class="flex flex-col gap-2 pt-2 short:gap-1 short:pt-1 max-md:min-h-[min(calc(100dvh-7.5rem),44rem)] md:gap-3 md:pt-4">
 		<div class="flex min-h-11 items-center gap-2">
 			<!-- No room for it on the narrowest phones; the bottom bar names the page. -->
 			<h1 class="min-w-0 flex-1 text-base font-bold max-[345px]:sr-only min-[400px]:text-lg sm:text-2xl">

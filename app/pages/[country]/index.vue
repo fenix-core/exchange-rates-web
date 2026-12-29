@@ -205,7 +205,7 @@ useHead({
 			<p class="sr-only" role="status">
 				{{ isSearching ? $t('common.results', shownRates.length) : '' }}
 			</p>
-			<div v-if="shownRates.length" class="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2">
+			<div v-if="shownRates.length" class="grid auto-rows-fr grid-cols-1 gap-2 md:grid-cols-2 md:gap-3">
 				<RateCard v-for="rate in shownRates" :key="`${rate.provider}:${rate.currency}`" v-bind="cardProps(rate)" @select-period="period = $event">
 					<template v-if="kindOf(rate) === 'average'" #info="{ quote }">
 						<AverageTag :quote="quote" :featured="country.featured" />

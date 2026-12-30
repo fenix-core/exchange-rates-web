@@ -1,5 +1,7 @@
 # Spec 03 — Calculadora (W1.3)
 
+**Estado:** aprobado (Edwin, 2026-12-29).
+
 La pantalla, las reglas del teclado, la tecla `=` y los casos de prueba son los del [spec 06 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/06-calculator.md). Aquí está cómo se llega desde lo que existe y lo propio de la web.
 
 **Las dos calculadoras deben ser la misma** para quien pasa de una a otra (Edwin, 2026-12-27): mismo orden, teclas, nombres y comportamiento. Un cambio en una se lleva a la otra. Desde 768 px, la web pone al lado la lista de tasas (`RateList`); la lista tiene un ancho fijo y la calculadora ocupa el resto (Edwin, 2026-12-27).

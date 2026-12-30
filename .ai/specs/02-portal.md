@@ -1,5 +1,7 @@
 # Spec 02 — Páginas, tasas y diferencias
 
+**Estado:** aprobado (Edwin, 2026-12-29).
+
 El portal es la **primera versión del producto**; la app móvil traslada después lo que aquí funcione ([ADR 0002](../decisions/0002-portal-first-product.md)).
 
 - **Referencia visual:** [mockup](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/design/mockup.html) (localmente `../exchange-rates-app/.ai/design/mockup.html`).
@@ -12,12 +14,12 @@ Una por PR, en este orden. El avance se marca en la [Fase 2 del hub](https://git
 
 | Entrega | Contenido | Depende de |
 |---|---|---|
-| **W0** | Publicar la versión actual en el VPS | Edwin: despliegue y subdominio |
-| **W1.1** | Vigencia correcta, próxima tasa, mayor valor, íconos, colores | — |
+| **W0** | Publicar la versión actual en el VPS (hecho) | Edwin: despliegue y subdominio |
+| **W1.1** | Vigencia correcta, próxima tasa, mayor valor, íconos, colores (hecho) | — |
 | **W1.2** | Menú, barra inferior y Diferencias (hechos) | W1.1 |
 | **W1.5** | Español e inglés (hecho) | W1.2 |
-| **W1.3** | Calculadora ([spec 03](03-calculator.md)) | W1.2 |
-| **W1.4** | Compartir y Mi tasa | W1.3 |
+| **W1.3** | Calculadora ([spec 03](03-calculator.md)) (hecho) | W1.2 |
+| **W1.4** | Compartir (hecho) y Mi tasa | W1.3 |
 | **W2.1** | Consultar fecha ([spec 04](04-history.md)) (hecho) | — |
 | **W2.2** | Historial ([spec 04](04-history.md)) (hecho) | W2.1 |
 | **W3** | Peso colombiano (hecho), instalar en el teléfono, barra personalizable | W1 |
@@ -46,7 +48,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 - La página actual va marcada con color, línea y `aria-current`.
 - **Tema:** interruptor con sol y luna, no un botón suelto.
 - Son enlaces reales (`NuxtLink`): el botón de volver del navegador funciona sin código propio.
-- Personalizar la barra llega en W3, cuando hay cinco secciones.
+- Personalizar la barra llega en W3.
 
 ## Tasas (`/ve`)
 
@@ -89,12 +91,14 @@ El texto, las normas y las fuentes están en el [spec 01 de la app](https://gith
 
 - La MMV es referencia para pagos al Estado: tributos de alcaldías y gobernaciones, y multas tributarias (Edwin, 2026-12-27). No se afirma que todos los impuestos la usen: no consta para el IVA ni el ISLR.
 - MMV y Unidad Tributaria no son lo mismo. No se escribe que equivalen hasta leer la reforma de 2026 en Gaceta Oficial.
+- La reforma salió en la Gaceta Oficial Extraordinaria 7.120 (28/12/2026), según la prensa. Falta leer el texto oficial.
 - El sitio no calcula tributos ni multas, y lo dice.
 
 ### Números
 
 - `1.234,56`, a la derecha, con dígitos tabulares. Positivos en verde con `+`; **negativos en rojo con `−`**; siempre con flecha y con el mismo signo en monto y porcentaje.
 - Tocar un valor lo copia y avisa.
+- Cada divisa tiene su color (`--coin-*`), el mismo en todas las páginas.
 
 ## Diferencias
 
@@ -153,7 +157,7 @@ Una fuente que falla afecta solo a su tarjeta. Sin ninguna, un mensaje con botó
 ## Criterios de aceptación
 
 - [ ] Los de los specs 04 y 05 de la app que no dependan del teléfono, con las mismas cifras.
-- [ ] Con la respuesta que da hoy producción (fecha del lunes, sin `valid_from`), un domingo no aparece "Vigente" junto a 949,22.
+- [ ] Con una respuesta con fecha del lunes y sin `valid_from`, un domingo no aparece "Vigente" junto a 949,22.
 - [ ] Lunes 07:59 y 08:00 de Caracas: la vigente cambia sin recargar la página.
 - [ ] Una página servida desde una caché vieja se corrige sola al abrirse.
 - [ ] El HTML inicial trae la tasa vigente, y el título, la misma cifra.

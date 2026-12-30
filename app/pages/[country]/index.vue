@@ -94,7 +94,7 @@ const message = computed<SharedMessage | null>(() => {
 		const [from, to] = direction.value === 'toBase' ? [rate.symbol, 'Bs'] : ['Bs', rate.symbol]
 		return [{
 			name: rate.per ? `${rate.name} (${unitText(rate)})` : rate.name,
-			value: `${formatRate(quote.rate.times(rate.per ?? 1))} Bs`,
+			value: `${formatRate(quote.rate.times(rate.per ?? 1), amount.value ? CONVERTING_DECIMALS : undefined)} Bs`,
 			validity: validityOf(pairOf(rate), period.value, hasValueDate(kindOf(rate))),
 			conversion: amount.value
 				? `${formatQuantity(amount.value)} ${from} = ${formatRate(convert(amount.value, quote.rate, direction.value))} ${to}`

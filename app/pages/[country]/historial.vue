@@ -113,6 +113,8 @@ const SHOWN = 10
 const showsAll = ref(false)
 watch(query, () => (showsAll.value = false))
 const single = computed(() => (view.value.series.length === 1 ? view.value.series[0]! : null))
+/** On a phone, four columns only fit with smaller text and less space. */
+const isCrowded = computed(() => view.value.series.length > 3)
 const rows = computed(() => {
 	const byDay = view.value.series.map(({ points }) => new Map(points.map(point => [point.day, point])))
 	const days = [...new Set(byDay.flatMap(points => [...points.keys()]))].sort().reverse()
@@ -122,14 +124,22 @@ const shown = computed(() => (showsAll.value ? rows.value : rows.value.slice(0, 
 
 const message = computed<SharedMessage | null>(() => {
 	const lines = view.value.series.flatMap(({ name, unit, summary }) => (summary
-		? [`${name} (${unit}): ${formatSigned(summary.change.amount)} Bs${summary.change.percent ? ` (${formatSigned(summary.change.percent)} %)` : ''}. ${extremesOf(summary)}`]
+		? [`${name} (${unit}): ${formatSigned(summary.change.amount)} Bs${summary.change.percent ? ` (${formatSigned(summary.change.percent)} %)` : ''}. ${lowestOf(summary)} · ${highestOf(summary)}`]
 		: []))
 	return lines.length
 		? { lines: [t('history.shared', { from: formatFullDay(view.value.range.from), to: formatFullDay(view.value.range.to) }), ...lines], rates: [], search: `?${new URLSearchParams(query.value)}` }
 		: null
 })
-function extremesOf({ lowest, highest }: HistorySummary): string {
-	return t('history.extremes', { low: formatRate(lowest.rate), lowDay: formatShortDay(lowest.day), high: formatRate(highest.rate), highDay: formatShortDay(highest.day) })
+// Collapsed on phones, or the chart would start below the first screen. Until the
+// page is ready the width decides, in CSS: the server does not know it.
+const summaryOpen = ref<boolean | null>(null)
+onMounted(() => (summaryOpen.value = window.matchMedia('(min-width: 40rem)').matches))
+
+function lowestOf({ lowest }: HistorySummary): string {
+	return t('history.lowest', { rate: formatRate(lowest.rate), day: formatShortDay(lowest.day) })
+}
+function highestOf({ highest }: HistorySummary): string {
+	return t('history.highest', { rate: formatRate(highest.rate), day: formatShortDay(highest.day) })
 }
 
 usePageSeo({ title: () => t('history.title'), description: () => t('history.description') })
@@ -144,7 +154,10 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 			<ShareButton :message="message" />
 		</div>
 
-		<div class="flex flex-wrap gap-2" role="group" :aria-label="$t('history.series', { max: MAX_SERIES })">
+		<div class="flex flex-wrap gap-2" role="group" aria-labelledby="series-label">
+			<p id="series-label" class="w-full text-xs text-muted">
+				{{ $t('history.series', { max: MAX_SERIES }) }}
+			</p>
 			<button
 				v-for="rate in country.featured"
 				:key="codeOf(rate)"
@@ -154,7 +167,14 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 				:aria-pressed="codes.includes(codeOf(rate))"
 				@click="toggle(codeOf(rate))"
 			>
-				<span class="w-4 border-t-3" :class="{ 'border-dashed': kindOf(rate) === 'average' }" :style="{ borderColor: `var(${rate.color})` }" aria-hidden="true" />
+				<!-- A checkbox in the colour of its line: a plain pill did not look like a choice. -->
+				<span
+					class="flex size-4.5 shrink-0 items-center justify-center rounded border-2"
+					:style="{ borderColor: `var(${rate.color})`, backgroundColor: codes.includes(codeOf(rate)) ? `var(${rate.color})` : undefined }"
+					aria-hidden="true"
+				>
+					<UIcon v-if="codes.includes(codeOf(rate))" name="i-lucide-check" class="size-3.5 text-(--ui-bg)" />
+				</span>
 				{{ rate.name }}
 			</button>
 			<CurrencyPopover :label="$t('rates.others')" :options="others" :selected="otherShown?.code" @choose="codes = [$event]">
@@ -231,26 +251,58 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 		/>
 
 		<UCard as="section" :aria-label="$t('history.heading')" :aria-busy="isPending" class="transition-opacity" :class="{ 'opacity-60': isPending }" :ui="{ body: 'flex flex-col gap-4 p-3 sm:p-4' }">
-			<dl v-if="view.series.length" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-				<div v-for="entry in view.series" :key="entry.code" class="flex items-start gap-3">
-					<CoinIcon :symbol="entry.symbol" :color="entry.color" />
-					<div class="min-w-0">
-						<dt class="text-sm">
-							<span class="font-semibold">{{ entry.name }}</span> <span class="text-xs text-muted">{{ entry.unit }}</span>
-						</dt>
-						<dd v-if="entry.summary">
-							<RateChange :change="entry.summary.change" unit="Bs" class="font-bold" />
-							<span class="tabular block text-xs text-muted">{{ extremesOf(entry.summary) }}</span>
-						</dd>
-						<dd v-else class="text-xs text-muted">
-							{{ $t(entry.points.length ? 'history.onePoint' : 'dates.emptyRange') }}
-						</dd>
+			<div v-if="view.series.length" class="flex flex-col">
+				<h2 class="-mt-2">
+					<button
+						type="button"
+						class="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary"
+						:aria-expanded="summaryOpen ?? true"
+						aria-controls="history-summary"
+						@click="summaryOpen = !summaryOpen"
+					>
+						<UIcon name="i-lucide-chevron-down" class="size-5 shrink-0 text-primary transition-transform" :class="summaryOpen === null ? 'sm:rotate-180' : { 'rotate-180': summaryOpen }" />
+						{{ $t('history.summary') }}
+					</button>
+				</h2>
+				<!-- What must be seen even when collapsed. -->
+				<p class="flex-wrap gap-x-4 gap-y-1 text-xs" :class="summaryOpen === null ? 'flex sm:hidden' : summaryOpen ? 'hidden' : 'flex'">
+					<span v-for="entry in view.series" :key="entry.code" class="flex items-center gap-1.5 whitespace-nowrap">
+						<span class="series-text font-semibold" :style="{ '--series': `var(${entry.color})` }">{{ entry.name }}</span>
+						<RateChange v-if="entry.summary" :change="entry.summary.change" percent-only class="font-semibold" />
+						<span v-else>—</span>
+					</span>
+				</p>
+				<dl id="history-summary" class="grid-cols-1 gap-3 pt-1" :class="[summaryOpen === null ? 'hidden sm:grid' : summaryOpen ? 'grid' : 'hidden', isCrowded ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3']">
+					<div v-for="entry in view.series" :key="entry.code" class="flex items-start gap-3">
+						<CoinIcon :symbol="entry.symbol" :color="entry.color" />
+						<div class="min-w-0">
+							<dt class="text-sm">
+								<span class="font-semibold">{{ entry.name }}</span> <span class="text-xs text-muted">{{ entry.unit }}</span>
+							</dt>
+							<dd v-if="entry.summary">
+								<RateChange :change="entry.summary.change" unit="Bs" class="font-bold" />
+								<span class="tabular flex flex-wrap gap-x-3 text-xs text-muted">
+									<span class="whitespace-nowrap">{{ lowestOf(entry.summary) }}</span>
+									<span class="whitespace-nowrap">{{ highestOf(entry.summary) }}</span>
+								</span>
+							</dd>
+							<dd v-else class="text-xs text-muted">
+								{{ $t(entry.points.length ? 'history.onePoint' : 'dates.emptyRange') }}
+							</dd>
+						</div>
 					</div>
-				</div>
-			</dl>
+				</dl>
+			</div>
 
 			<HistoryChart v-if="hasPoints" :series="view.series" :range="view.range" :label="$t('history.chartLabel', { rates: view.series.map(({ name }) => name).join(', ') })" />
 			<USkeleton v-else-if="isPending" class="h-65 w-full" />
+
+			<ul v-if="hasPoints" class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs" :aria-label="$t('history.legend')">
+				<li v-for="entry in view.series" :key="entry.code" class="flex items-center gap-2">
+					<span class="w-5 border-t-3" :class="{ 'border-dashed': entry.isDerived }" :style="{ borderColor: `var(${entry.color})` }" aria-hidden="true" />
+					{{ entry.name }}
+				</li>
+			</ul>
 
 			<div v-if="hasPoints" class="flex flex-col gap-1 text-xs text-muted">
 				<p v-if="starts.length" class="font-semibold">
@@ -263,45 +315,54 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 		</UCard>
 
 		<UCard v-if="rows.length" as="section" :aria-label="$t('history.tableOf')" class="transition-opacity" :class="{ 'opacity-60': isPending }" :ui="{ body: 'flex flex-col gap-3 p-3 sm:p-4' }">
-			<table class="tabular w-full text-sm">
-				<caption class="sr-only">
-					{{ $t('history.tableOf') }}
-				</caption>
-				<thead>
-					<tr class="border-b border-default text-xs text-muted">
-						<th scope="col" class="py-1.5 text-left font-medium">
-							{{ $t('dates.date') }}
-						</th>
-						<th v-for="entry in view.series" :key="entry.code" scope="col" class="py-1.5 pl-2 text-right font-medium">
-							{{ entry.name }}
-						</th>
-						<th v-if="single" scope="col" class="py-1.5 pl-2 text-right font-medium">
-							{{ $t('history.change') }}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="row in shown" :key="row.day" class="border-b border-default last:border-0">
-						<th scope="row" class="py-2 text-left font-normal">
-							<!-- With several rates, the full date does not fit on a phone. -->
-							<template v-if="single">{{ formatDayTitle(row.day) }}</template>
-							<template v-else>
-								<span class="sm:hidden">{{ formatShortDay(row.day) }}</span>
-								<span class="max-sm:hidden">{{ formatDayTitle(row.day) }}</span>
-							</template>
-						</th>
-						<td v-for="(point, index) in row.points" :key="view.series[index]!.code" class="py-2 pl-2 text-right font-semibold whitespace-nowrap">
-							{{ point ? formatRate(point.rate) : '—' }}
-							<!-- On a phone it does not fit: it is in the guide of the chart. -->
-							<span v-if="!single && point?.change" class="block text-xs font-normal max-sm:hidden"><RateChange :change="point.change" /></span>
-						</td>
-						<td v-if="single" class="py-2 pl-2 text-right">
-							<RateChange v-if="row.points[0]?.change" :change="row.points[0].change" class="max-sm:text-xs" />
-							<span v-else>—</span>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+			<!-- Four columns are wider than the narrowest phones. -->
+			<div class="overflow-x-auto focus-visible:outline-2 focus-visible:outline-primary" :tabindex="isCrowded ? 0 : undefined" :role="isCrowded ? 'region' : undefined" :aria-label="isCrowded ? $t('history.tableOf') : undefined">
+				<table class="tabular w-full" :class="isCrowded ? 'text-xs sm:text-sm' : 'text-sm'">
+					<caption class="sr-only">
+						{{ $t('history.tableOf') }}
+					</caption>
+					<thead>
+						<tr class="border-b border-default text-xs text-muted">
+							<th scope="col" class="py-1.5 text-left align-bottom font-medium">
+								{{ $t('dates.date') }}
+							</th>
+							<th v-for="entry in view.series" :key="entry.code" scope="col" class="py-1.5 text-right align-bottom font-semibold" :class="isCrowded ? 'pl-1 sm:pl-2' : 'pl-2'" :style="{ '--series': `var(${entry.color})` }">
+								<span class="series-text inline-flex justify-end" :class="isCrowded ? 'flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-1.5' : 'items-center gap-1.5'">
+									<span class="w-3 shrink-0 border-t-3 border-(--series)" :class="{ 'border-dashed': entry.isDerived }" aria-hidden="true" />
+									{{ entry.name }}
+								</span>
+							</th>
+							<th v-if="single" scope="col" class="py-1.5 pl-2 text-right font-medium">
+								{{ $t('history.change') }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="row in shown" :key="row.day" class="border-b border-default last:border-0">
+							<th scope="row" class="py-2 text-left font-normal">
+								<!-- With several rates, the full date does not fit on a phone. -->
+								<template v-if="single">{{ formatDayTitle(row.day) }}</template>
+								<template v-else>
+									<span class="sm:hidden">{{ formatShortDay(row.day) }}</span>
+									<span class="max-sm:hidden">{{ formatDayTitle(row.day) }}</span>
+								</template>
+							</th>
+							<td v-for="(point, index) in row.points" :key="view.series[index]!.code" class="py-2 text-right font-semibold whitespace-nowrap" :class="isCrowded ? 'pl-1 sm:pl-2' : 'pl-2'">
+								{{ point ? formatRate(point.rate) : '—' }}
+								<!-- On a phone the amount does not fit: it is in the guide of the chart. -->
+								<span v-if="!single && point?.change" class="block text-xs font-normal">
+									<RateChange :change="point.change" percent-only class="sm:hidden" :class="{ 'gap-0.5 text-[11px] [&>.iconify]:size-3': isCrowded }" />
+									<RateChange :change="point.change" class="max-sm:hidden" />
+								</span>
+							</td>
+							<td v-if="single" class="py-2 pl-2 text-right">
+								<RateChange v-if="row.points[0]?.change" :change="row.points[0].change" class="max-sm:text-xs" />
+								<span v-else>—</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 			<UButton
 				v-if="rows.length > shown.length"
 				:label="$t('dates.showAll', { count: rows.length })"

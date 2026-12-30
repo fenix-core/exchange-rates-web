@@ -5,7 +5,7 @@
 // The API's default answer is not trusted blindly: some deployments return the
 // next BCV rate as if it were today's.
 
-import type { ApiRate, RatesReading } from '#shared/types/api'
+import type { ApiRate, HistoryReading, RatesReading } from '#shared/types/api'
 import type { ProviderKind } from '#shared/utils/catalog'
 import { dayKey, parseInstant } from './dates'
 import { toDecimal, type Decimal } from './decimal'
@@ -22,7 +22,7 @@ export interface Quote {
 	rate: Decimal
 	/** Instant from which the rate applies; `null` when the API gives no date. */
 	startsAt: number | null
-	/** Versus the previous rate, as computed by the API. */
+	/** Versus the previous rate, as computed by the API; versus the day before for readings of the moment. */
 	change: RateChange | null
 	/** Rates an average or a cross rate was made with. */
 	sources?: Array<{ currency: string, rate: Decimal }>
@@ -37,6 +37,8 @@ export interface QuotePair {
 export interface ProviderReadings {
 	current: RatesReading | null
 	next: RatesReading | null
+	/** Last readings before today, of the rates that change during the day. */
+	before?: HistoryReading | null
 }
 
 function startOf(kind: ProviderKind, rate: ApiRate, list: RatesReading): number | null {

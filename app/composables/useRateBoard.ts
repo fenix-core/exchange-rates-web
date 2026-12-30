@@ -33,10 +33,12 @@ export function useRateBoard(countryCode: string) {
 	const published = computed<CountryQuotes>(() => Object.fromEntries(country.providers.map((provider) => {
 		const readings = data.value?.[provider.slug]
 		const currencies = new Set([...Object.keys(readings?.current?.rates ?? {}), ...Object.keys(readings?.next?.rates ?? {})])
-		return [provider.slug, Object.fromEntries([...currencies].map(currency => [
-			currency,
-			resolveQuotes(provider.kind, currency, readings, clock.value),
-		]))]
+		const before = hasValueDate(provider.kind) ? null : datedRates(readings?.before ? [readings.before] : [], clock.value)
+		return [provider.slug, Object.fromEntries([...currencies].map((currency) => {
+			const { current, next } = resolveQuotes(provider.kind, currency, readings, clock.value)
+			const withChange = (quote: Quote | null) => quote && (before ? { ...quote, change: changeSinceDayBefore(quote, before) } : quote)
+			return [currency, { current: withChange(current), next: withChange(next) }]
+		}))]
 	})))
 
 	const quotes = computed<CountryQuotes>(() => {

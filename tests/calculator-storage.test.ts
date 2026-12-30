@@ -18,6 +18,14 @@ describe('parseCalculatorState', () => {
 		expect(parseCalculatorState(serializeCalculatorState(state), country)).toEqual(state)
 	})
 
+	it('keeps the other totals folded only when that was chosen', () => {
+		const read = (raw: string) => parseCalculatorState(raw, country).showsOthers
+		expect(read(serializeCalculatorState({ ...defaults, showsOthers: false }))).toBe(false)
+		expect(read(serializeCalculatorState(defaults))).toBeNull()
+		expect(read('{"version":2,"showsOthers":false}')).toBeNull()
+		expect(read('{"version":2,"showsOthers":true}')).toBe(true)
+	})
+
 	it.each([null, '', 'null', '{', '[]', '7', '{"format":{"separator":1,"decimals":3}}', '{"currency":"XXX","recents":[1,null],"dollarProvider":{},"format":null,"expression":5,"showsOthers":"yes"}'])('falls back to defaults on %s', (raw) => {
 		expect(parseCalculatorState(raw, country)).toEqual(defaults)
 	})

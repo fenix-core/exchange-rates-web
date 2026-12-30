@@ -19,8 +19,8 @@ export interface CalculatorState {
 	/** How amounts are shown and typed. Expressions are always saved with a decimal comma. */
 	format: NumberFormat
 	recents: string[]
-	/** On phones, whether the total in the other currencies is unfolded. */
-	showsOthers: boolean
+	/** Whether the total in the other currencies is unfolded. `null` until chosen: the screen width decides. */
+	showsOthers: boolean | null
 }
 
 export function defaultCalculatorState(country: CountryEntry): CalculatorState {
@@ -31,14 +31,14 @@ export function defaultCalculatorState(country: CountryEntry): CalculatorState {
 		defaultCurrency: 'USD',
 		format: { ...DEFAULT_NUMBER_FORMAT },
 		recents: [],
-		showsOthers: false,
+		showsOthers: null,
 	}
 }
 
 /** Reads a saved state, version 1 (without `version`) included. Invalid fields get their default. */
 export function parseCalculatorState(raw: string | null, country: CountryEntry): CalculatorState {
 	const defaults = defaultCalculatorState(country)
-	let saved: Partial<Record<keyof CalculatorState, unknown>>
+	let saved: Partial<Record<keyof CalculatorState | 'version', unknown>>
 	try {
 		saved = JSON.parse(raw ?? '{}') ?? {}
 	}
@@ -55,10 +55,11 @@ export function parseCalculatorState(raw: string | null, country: CountryEntry):
 		defaultCurrency: currencyOr(saved.defaultCurrency, defaults.defaultCurrency),
 		format: { separator: format?.separator === 'point' ? 'point' : 'comma', decimals: format?.decimals === 4 ? 4 : 2 },
 		recents: Array.isArray(saved.recents) ? saved.recents.filter(isExpression).slice(0, MAX_RECENTS) : defaults.recents,
-		showsOthers: saved.showsOthers === true,
+		// Version 2 saved `false` without anyone choosing it, also on wide screens.
+		showsOthers: saved.showsOthers === true || (saved.showsOthers === false && saved.version === 3 ? false : null),
 	}
 }
 
 export function serializeCalculatorState(state: CalculatorState): string {
-	return JSON.stringify({ version: 2, ...state })
+	return JSON.stringify({ version: 3, ...state })
 }

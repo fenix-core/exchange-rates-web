@@ -345,6 +345,18 @@ function onWindowKeydown(event: KeyboardEvent) {
 	// Letters are left to the browser, which writes them in the field now focused.
 	onKeydown(event)
 }
+// Whether the other totals are unfolded: what was chosen or, before that, by width.
+const isWide = ref<boolean | null>(null)
+const showsOthers = computed(() => state.showsOthers ?? isWide.value)
+let wideScreen: MediaQueryList | undefined
+const updateWidth = () => (isWide.value = wideScreen?.matches ?? null)
+onMounted(() => {
+	wideScreen = window.matchMedia('(min-width: 48rem)')
+	wideScreen.addEventListener('change', updateWidth)
+	updateWidth()
+})
+onBeforeUnmount(() => wideScreen?.removeEventListener('change', updateWidth))
+
 onMounted(() => window.addEventListener('keydown', onWindowKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onWindowKeydown))
 
@@ -501,16 +513,17 @@ function recentTotal(recent: string): string {
 		<section class="rounded-2xl border border-default px-3 py-1.5 short:py-1" :aria-label="$t('calculator.total')">
 			<div class="flex items-center justify-between gap-2">
 				<CurrencyPicker v-model="state.currency" :label="$t('calculator.totalIn')" :options="options" />
-				<!-- On phones the other totals start folded: with them, the keypad ends under the bottom bar. -->
+				<!-- On phones the other totals start folded: with them, the keypad ends under the bottom bar.
+				Until the page is ready the width decides, in CSS: the server does not know it. -->
 				<button
 					type="button"
-					class="-mr-1 flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-lg px-1 text-[13px] font-medium text-teal-700 focus-visible:outline-2 focus-visible:outline-primary md:hidden dark:text-primary"
-					:aria-expanded="state.showsOthers"
+					class="-mr-1 flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-lg px-1 text-[13px] font-medium text-teal-700 focus-visible:outline-2 focus-visible:outline-primary dark:text-primary"
+					:aria-expanded="showsOthers ?? true"
 					aria-controls="calculator-others"
-					@click="state.showsOthers = !state.showsOthers"
+					@click="state.showsOthers = !showsOthers"
 				>
 					{{ $t('calculator.others') }}
-					<UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 transition-transform" :class="{ 'rotate-180': state.showsOthers }" />
+					<UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 transition-transform" :class="showsOthers === null ? 'md:rotate-180' : { 'rotate-180': showsOthers }" />
 				</button>
 			</div>
 			<p
@@ -536,7 +549,7 @@ function recentTotal(recent: string): string {
 					@click="copy(total)"
 				/>
 			</div>
-			<ul id="calculator-others" class="mt-1" :class="{ 'max-md:hidden': !state.showsOthers }">
+			<ul id="calculator-others" class="mt-1" :class="showsOthers === null ? 'max-md:hidden' : { hidden: !showsOthers }">
 				<li v-for="entry in mainCurrencies.filter(({ code }) => code !== currency)" :key="entry.code" class="flex items-center border-t border-default">
 					<button
 						type="button"

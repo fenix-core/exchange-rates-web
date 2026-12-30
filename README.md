@@ -1,3 +1,5 @@
+English | [Español](./README.es.md)
+
 # exchange-rates-web
 
 Web frontend for [exchange-rates-api](https://github.com/fenix-core/exchange-rates-api): today's rates per country (Venezuela first: BCV, Binance P2P, dollar average), the official/parallel gap, and a mixed-currency calculator (`100$ + 1000Bs` → `101 $ = 101.000,00 Bs`). Monetized with AdSense and protected by a captcha gate.

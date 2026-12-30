@@ -86,7 +86,7 @@ describe('chart', () => {
 describe('what is shown', () => {
 	const comparable = ['usd', 'eur', 'usdt', 'promedio']
 	const known = [...comparable, 'cny', 'cop']
-	const parse = (query: Record<string, unknown>) => parseHistoryView(query, TODAY, known, comparable, ['usd', 'eur'])
+	const parse = (query: Record<string, unknown>) => parseHistoryView(query, TODAY, known, ['usd', 'eur'])
 
 	it('adds up to four rates, in a fixed order, and always keeps one', () => {
 		expect(toggleCode(['eur'], 'usd', comparable)).toEqual(['usd', 'eur'])
@@ -95,9 +95,10 @@ describe('what is shown', () => {
 		expect(toggleCode(['usd'], 'usd', comparable)).toEqual(['usd'])
 	})
 
-	it('shows alone the rates of another size', () => {
-		expect(toggleCode(['usd', 'eur'], 'cop', comparable)).toEqual(['cop'])
-		expect(toggleCode(['cop'], 'usdt', comparable)).toEqual(['usdt'])
+	it('adds the other currencies to the chosen ones', () => {
+		expect(toggleCode(['usd', 'eur'], 'cop', known)).toEqual(['usd', 'eur', 'cop'])
+		expect(toggleCode(['cop'], 'usdt', known)).toEqual(['usdt', 'cop'])
+		expect(parse({ monedas: 'cny,usd' }).codes).toEqual(['usd', 'cny'])
 	})
 
 	it('survives a trip through the address', () => {

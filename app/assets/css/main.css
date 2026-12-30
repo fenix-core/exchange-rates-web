@@ -45,6 +45,9 @@
 	--coin-usdt: #00b894;
 	--coin-average: #334155;
 	--coin-cop: #f2a600;
+	--coin-cny: #8b5cf6;
+	--coin-rub: #db2777;
+	--coin-try: #0891b2;
 	--coin-other: #64748b;
 }
 
@@ -54,6 +57,9 @@
 	--coin-usdt: #00a888;
 	--coin-average: #cbd5e1;
 	--coin-cop: #d28e05;
+	--coin-cny: #a78bfa;
+	--coin-rub: #f472b6;
+	--coin-try: #22d3ee;
 	--coin-other: #94a3b8;
 }
 

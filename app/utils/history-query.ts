@@ -23,25 +23,18 @@ function keyFor<T extends string>(names: Record<T, string>, value: unknown): T |
 	return (Object.keys(names) as T[]).find(key => names[key] === value)
 }
 
-/**
- * Codes after adding or removing one. Only rates of a similar size share the
- * axis: the others are shown alone, or their line and the rest would be flat.
- */
-export function toggleCode(codes: string[], code: string, comparable: string[]): string[] {
+/** Codes after adding or removing one, in the order of `known`. The same ones if it cannot be done. */
+export function toggleCode(codes: string[], code: string, known: string[]): string[] {
 	if (codes.includes(code)) {
 		return codes.length > 1 ? codes.filter(entry => entry !== code) : codes
 	}
-	if (!comparable.includes(code)) {
-		return [code]
-	}
-	const kept = codes.filter(entry => comparable.includes(entry))
-	return kept.length < MAX_SERIES ? comparable.filter(entry => entry === code || kept.includes(entry)) : codes
+	return codes.length < MAX_SERIES ? known.filter(entry => entry === code || codes.includes(entry)) : codes
 }
 
 /** The parts that make no sense are replaced by the default ones. */
-export function parseHistoryView(query: Record<string, unknown>, today: string, known: string[], comparable: string[], defaults: string[]): HistoryView {
+export function parseHistoryView(query: Record<string, unknown>, today: string, known: string[], defaults: string[]): HistoryView {
 	const asked = typeof query.monedas === 'string' ? query.monedas.split(',').filter(code => known.includes(code)) : []
-	const codes = [...new Set(asked)].reduce<string[]>((chosen, code) => toggleCode(chosen, code, comparable), [])
+	const codes = [...new Set(asked)].reduce<string[]>((chosen, code) => toggleCode(chosen, code, known), [])
 	const range = { from: String(query.desde), to: String(query.hasta) }
 	const isRange = isDay(range.from) && isDay(range.to) && isRangeAllowed(range, today)
 	return {

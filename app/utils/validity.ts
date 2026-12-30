@@ -22,7 +22,7 @@ export interface Quote {
 	rate: Decimal
 	/** Instant from which the rate applies; `null` when the API gives no date. */
 	startsAt: number | null
-	/** Versus the previous rate, as computed by the API; versus the day before for readings of the moment. */
+	/** Versus the previous rate, as computed by the API; versus the day before for readings of the moment and cross rates. */
 	change: RateChange | null
 	/** Rates an average or a cross rate was made with. */
 	sources?: Array<{ currency: string, rate: Decimal }>
@@ -37,7 +37,7 @@ export interface QuotePair {
 export interface ProviderReadings {
 	current: RatesReading | null
 	next: RatesReading | null
-	/** Last readings before today, of the rates that change during the day. */
+	/** Last rates of its dollar, to compute the changes the API does not give. */
 	before?: HistoryReading | null
 }
 
@@ -110,7 +110,7 @@ export function hasValueDate(kind: ProviderKind | undefined): boolean {
 /**
  * Rate of a currency known only by its price in dollars: the official dollar
  * divided by that price. The next one uses the price in force, the only one
- * known for sure. Without a change: the API does not compute it.
+ * known for sure. Without a change: it takes the history of both.
  */
 export function crossQuotes(currency: string, dollar: QuotePair | undefined, perDollar: Quote | null): QuotePair {
 	const cross = (quote: Quote | null | undefined): Quote | null => {

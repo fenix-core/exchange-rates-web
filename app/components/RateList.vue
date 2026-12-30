@@ -42,7 +42,7 @@ const shown = computed(() => {
 						<p class="whitespace-nowrap" :class="period === 'next' && pair.next ? 'font-semibold text-next-text' : 'text-muted'">
 							{{ period === 'next' && pair.next ? $t('period.nextOn', { day: formatDay(pair.next.startsAt!) }) : swapSeparators(rate.source, format.separator) }}
 						</p>
-						<RateChange v-if="quoteFor(pair, period)?.change" :change="quoteFor(pair, period)!.change!" :format="format" class="ml-auto" />
+						<RateChange v-if="quoteFor(pair, period)?.change" :change="quoteFor(pair, period)!.change!" :per="rate.per" :format="format" class="ml-auto" />
 					</div>
 				</div>
 			</li>

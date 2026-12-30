@@ -102,7 +102,7 @@ const { copied, copy } = useCopy()
 			<span :class="{ 'font-semibold text-next-text': showsNext }">{{ validity }}</span>
 			<span role="status">
 				<template v-if="copied">{{ $t('common.copied') }}</template>
-				<RateChange v-else-if="quote?.change" :change="quote.change" />
+				<RateChange v-else-if="quote?.change" :change="quote.change" :per="rate.per" />
 			</span>
 		</div>
 

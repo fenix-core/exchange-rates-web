@@ -174,3 +174,25 @@ describe('readings of the moment', () => {
 		expect(changeSinceDayBefore(quoteAt('2026-12-30T00:30:00Z'), [])).toBeNull()
 	})
 })
+
+describe('cross rates', () => {
+	// As served by production on 2026-12-29.
+	const NOW = Date.parse('2026-12-30T01:00:00Z')
+	const reading = (...items: Array<[string, string]>) => [{ previous: [], items: items.map(([start, rate]) => ({ published_at: start, valid_from: start, rate })), fetched_at: '' }]
+	const dollar = datedRates(reading(['2026-12-23T12:00:00Z', '948.9664'], ['2026-12-28T12:00:00Z', '949.2226'], ['2026-12-29T12:00:00Z', '950.0484']), NOW)
+	const trm = datedRates(reading(['2026-12-25T05:00:00Z', '3386.6'], ['2026-12-29T05:00:00Z', '3406.91']), NOW)
+	const known = crossRates(dollar, trm)
+	const quote = (start: string, dollarRate: string): Quote => ({ currency: 'COP', rate: new Decimal(dollarRate).dividedBy('3406.91'), startsAt: Date.parse(start), change: null })
+
+	it('change as much as in the date lookup', () => {
+		const change = changeSinceDayBefore(quote('2026-12-29T12:00:00Z', '950.0484'), known)
+		expect(change).toEqual(changeOf(resultOn(known, '2026-12-29')!, new Decimal(1)))
+		expect(change?.amount.times(1000).toFixed(2)).toBe('-1.43')
+		expect(change?.percent?.toFixed(2)).toBe('-0.51')
+	})
+
+	it('compare the next one with the one in force', () => {
+		const change = changeSinceDayBefore(quote('2026-12-30T12:00:00Z', '951.9485'), known)
+		expect(change?.percent?.toFixed(2)).toBe('0.20')
+	})
+})

@@ -30,14 +30,21 @@ export function useRateBoard(countryCode: string) {
 	const clock = computed(() => Math.max(now.value, ...readTimes.value))
 
 	const official = country.providers.find(provider => provider.kind === 'official')
+	function knownRates(slug: string): DatedRate[] {
+		const before = data.value?.[slug]?.before
+		return before ? datedRates([before], clock.value) : []
+	}
+	function withChange(pair: QuotePair, known: DatedRate[]): QuotePair {
+		const compare = (quote: Quote | null) => quote && { ...quote, change: changeSinceDayBefore(quote, known) }
+		return { current: compare(pair.current), next: compare(pair.next) }
+	}
+
 	const published = computed<CountryQuotes>(() => Object.fromEntries(country.providers.map((provider) => {
 		const readings = data.value?.[provider.slug]
 		const currencies = new Set([...Object.keys(readings?.current?.rates ?? {}), ...Object.keys(readings?.next?.rates ?? {})])
-		const before = hasValueDate(provider.kind) ? null : datedRates(readings?.before ? [readings.before] : [], clock.value)
 		return [provider.slug, Object.fromEntries([...currencies].map((currency) => {
-			const { current, next } = resolveQuotes(provider.kind, currency, readings, clock.value)
-			const withChange = (quote: Quote | null) => quote && (before ? { ...quote, change: changeSinceDayBefore(quote, before) } : quote)
-			return [currency, { current: withChange(current), next: withChange(next) }]
+			const pair = resolveQuotes(provider.kind, currency, readings, clock.value)
+			return [currency, hasValueDate(provider.kind) ? pair : withChange(pair, knownRates(provider.slug))]
 		}))]
 	})))
 
@@ -47,7 +54,12 @@ export function useRateBoard(countryCode: string) {
 			...published.value,
 			...Object.fromEntries(country.providers.filter(provider => provider.kind === 'cross').map(({ slug, dollarCurrency }) => [
 				slug,
-				{ [dollarCurrency]: crossQuotes(dollarCurrency, dollar, published.value[slug]?.USD?.current ?? null) },
+				{
+					[dollarCurrency]: withChange(
+						crossQuotes(dollarCurrency, dollar, published.value[slug]?.USD?.current ?? null),
+						official ? crossRates(knownRates(official.slug), knownRates(slug)) : [],
+					),
+				},
 			])),
 		}
 	})

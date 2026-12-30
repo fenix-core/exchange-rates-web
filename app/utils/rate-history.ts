@@ -73,9 +73,9 @@ export function changeOf({ rate, before }: DayResult, per: Decimal): RateChange 
 }
 
 /**
- * A reading of the moment versus the last one of an earlier day. The API
- * compares it with the one of minutes ago, which says little and does not match
- * the history.
+ * Versus the last rate of an earlier day. For readings of the moment, which the
+ * API compares with the one of minutes ago, and for cross rates, which it does
+ * not know.
  */
 export function changeSinceDayBefore({ rate, startsAt }: Quote, known: DatedRate[]): RateChange | null {
 	const before = startsAt === null ? null : rateOn(known, addDays(dayKey(startsAt), -1))

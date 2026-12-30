@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // Red means "down" and green "up", always with an arrow and the same sign on
 // the amount and the percentage.
-const props = defineProps<{ change: RateChange, format?: NumberFormat, unit?: string, percentOnly?: boolean }>()
+const props = defineProps<{ change: RateChange, format?: NumberFormat, unit?: string, percentOnly?: boolean, per?: number }>()
 
 const { t } = useI18n()
 const view = computed(() => {
-	const { amount, percent } = props.change
+	const { percent } = props.change
+	const amount = props.change.amount.times(props.per ?? 1)
 	const { separator, decimals } = props.format ?? DEFAULT_NUMBER_FORMAT
 	const signed = [formatSigned(amount, decimals), props.unit].filter(Boolean).join(' ')
 	const share = percent && `${formatSigned(percent)} %`

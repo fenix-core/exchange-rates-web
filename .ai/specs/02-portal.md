@@ -80,7 +80,8 @@ Construido el 2026-12-28, adelantado a pedido de Edwin.
 - **TRM:** la sirve la API en `/v1/co/banrep`. En el catálogo es el proveedor `trm`, de tipo `cross`, y `upstream` dice de dónde leerlo; el BFF sigue aceptando solo pares del catálogo. La división está en `crossQuotes` (`app/utils/validity.ts`).
 - **Fecha:** rige desde la más reciente entre la del dólar y la de la TRM. En Próxima usa el próximo dólar BCV con la TRM vigente.
 - **Se muestra por 1.000** (`per` en el catálogo); por dentro se calcula con la tasa de un peso.
-- No muestra variación, porque la API no la calcula; no cuenta para el Mayor valor.
+- **Variación:** frente a la del día anterior, con el historial del dólar y de la TRM; la misma cifra que en Fechas (Edwin, 2026-12-29). La API no la calcula.
+- No cuenta para el Mayor valor.
 - Si falta el dólar o la TRM, no hay tasa: nunca cero.
 
 ### Mayor valor
@@ -148,7 +149,6 @@ Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público
 | Promedio | Oculto hasta F5 | Visible: ya existe |
 | Otras divisas | No se muestran | Tarjetas colapsadas, y también en Diferencias |
 | Aviso de Próxima | Aviso fijo arriba | Toast y naranja en cada tarjeta |
-| Variación de USDT y Promedio | Frente a la lectura anterior, la de la API | Frente al día anterior |
 | Origen de datos | API directa | BFF con captcha y caché |
 | Gesto de actualizar | Deslizar hacia abajo | Botón y refresco automático; se respeta el gesto del navegador |
 | Anuncios | Uno, desde F6 | AdSense, según la tabla de páginas |

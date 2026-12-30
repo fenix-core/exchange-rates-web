@@ -45,10 +45,12 @@ export function useCountryRates(countryCode: string) {
 				return previous.value?.[slug]?.[period] ?? null
 			}
 		}
-		async function readBefore({ slug, dollarCurrency }: ProviderEntry): Promise<HistoryReading | null> {
-			const yesterday = addDays(dayKey(Date.now()), -1)
+		async function readBefore({ slug, kind, dollarCurrency }: ProviderEntry): Promise<HistoryReading | null> {
+			const today = dayKey(Date.now())
+			// A cross rate is known only by the dollar it is divided by.
+			const currency = kind === 'cross' ? 'usd' : dollarCurrency.toLowerCase()
 			try {
-				return await requestFetch<HistoryReading>(`/api/history/${country.code}/${slug}/${dollarCurrency.toLowerCase()}`, { headers, query: { from: yesterday, to: yesterday } })
+				return await requestFetch<HistoryReading>(`/api/history/${country.code}/${slug}/${currency}`, { headers, query: { from: addDays(today, -1), to: today } })
 			}
 			catch {
 				// Only the change is lost.
@@ -61,7 +63,7 @@ export function useCountryRates(countryCode: string) {
 				read(slug, 'current'),
 				// Only the official source publishes ahead of time.
 				kind === 'official' ? read(slug, 'next') : null,
-				hasValueDate(kind) ? null : readBefore(provider),
+				readBefore(provider),
 			])
 			return [slug, { current, next, ...(before && { before }) }] as const
 		}))

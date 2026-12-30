@@ -81,7 +81,7 @@ const { copied, copy } = useCopy()
 		<div class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 max-md:-mt-0.5 max-md:-mb-2">
 			<!-- The rate stays in sight while an amount is converted. -->
 			<span class="tabular text-sm text-toned">
-				<template v-if="quote">{{ unitText(rate) }} = <b v-if="amount" class="font-semibold">{{ formatRate(quote.rate.times(rate.per ?? 1)) }} Bs</b></template>
+				<template v-if="quote">{{ unitText(rate) }} = <b v-if="amount" class="font-semibold">{{ formatRate(quote.rate.times(rate.per ?? 1), CONVERTING_DECIMALS) }} Bs</b></template>
 			</span>
 			<USkeleton v-if="loading && !quote" class="h-8 w-32" />
 			<button

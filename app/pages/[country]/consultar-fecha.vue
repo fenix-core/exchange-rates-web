@@ -89,7 +89,7 @@ watch([code, mode, range], () => (showsAll.value = false))
 const newest = computed(() => [...results.value].reverse())
 const shown = computed(() => (showsAll.value ? newest.value : newest.value.slice(0, SHOWN)))
 
-const rateText = (result: DayResult) => `${formatRate(result.rate.times(per.value))} Bs`
+const rateText = (result: DayResult) => `${formatRate(result.rate.times(per.value), amount.value ? CONVERTING_DECIMALS : undefined)} Bs`
 const totalText = (result: DayResult) => (amount.value ? `${formatMoney(result.rate.times(amount.value))} Bs` : null)
 const amountLabel = computed(() => (amount.value ? `${formatQuantity(amount.value)} ${rate.value.symbol}` : ''))
 const { noteOf: noteFor } = useDayNote(country)

@@ -56,3 +56,9 @@
 	--coin-cop: #d28e05;
 	--coin-other: #94a3b8;
 }
+
+/* Text in the colour of a line of the chart (`--series`): the pure one is too
+   light to read, so it is mixed with the text colour. */
+.series-text {
+	color: color-mix(in srgb, var(--series) 55%, var(--ui-text-highlighted));
+}

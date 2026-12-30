@@ -42,6 +42,9 @@ export function formatRate(value: Decimal, decimals = 2): string {
 	return formatAmount(value, value.abs().lt(1) ? 6 : decimals)
 }
 
+/** Beside a converted amount: with two decimals, the sum would not seem to add up. */
+export const CONVERTING_DECIMALS = 4
+
 /** What a rate is given for, when it is not one unit: `1.000 COP`. */
 export function unitText({ symbol, per = 1 }: { symbol: string, per?: number }): string {
 	return `${formatAmount(new Decimal(per), 0)} ${symbol}`

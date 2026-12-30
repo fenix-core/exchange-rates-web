@@ -41,9 +41,10 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 
 - **Rango:** accesos directos (7, 30 y 90 días, esta semana, semana anterior, este mes, mes anterior; los mismos que en el rango de Consultar fecha) o fechas libres en el calendario, hasta 3 meses.
 - Las semanas van de lunes a domingo, y la actual llega hasta hoy (Edwin, 2026-12-29). En el teléfono, los accesos van en una sola fila que se desliza.
-- **Series:** hasta tres entre Dólar BCV, Euro BCV, USDT y Promedio. De inicio, Dólar y Euro BCV: las lecturas de USDT y Promedio empiezan el 2026-12-28. Las otras divisas se ven solas, porque su escala es otra. No hay "Editar monedas": se eligen ahí mismo y van en la dirección.
+- **Series:** hasta cuatro (Edwin, 2026-12-29): Dólar BCV, Euro BCV, USDT y Promedio. De inicio, Dólar y Euro BCV: las lecturas de USDT y Promedio empiezan el 2026-12-28. Las otras divisas se ven solas, porque su escala es otra. No hay "Editar monedas": se eligen ahí mismo y van en la dirección.
 - **Agrupación:** Día por defecto; Semana (de lunes a domingo) y Mes se representan por su última tasa, según el día en que empieza a regir.
-- **Resumen:** del primer al último punto del período, con mínimo y máximo. En la tabla y en la guía de la gráfica, cada variación es frente a la tasa anterior, también la primera del período; con varias tasas, en el teléfono solo está en la guía.
+- **Resumen:** del primer al último punto del período, con mínimo y máximo. Se pliega; en el teléfono empieza plegado, con el nombre y el porcentaje de cada divisa a la vista (Edwin, 2026-12-29). En la tabla y en la guía de la gráfica, cada variación es frente a la tasa anterior, también la primera del período; con varias tasas, en el teléfono la tabla lleva solo el porcentaje con su flecha, y el monto está en la guía.
+- **Color de cada divisa:** casillas para elegirlas, leyenda bajo la gráfica y títulos de la tabla. En un texto, el color va mezclado con el del texto (`series-text`), para que se lea.
 - Si los datos empiezan después que el período, se dice desde cuándo.
 - **Se aparta de la app:** su límite gratuito son los últimos 90 días ([spec 07](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/07-history-charts.md)). Hay que revisarlo antes de F5: la web ya da gratis los períodos antiguos.
 - **Gráfica: SVG propio** (`HistoryChart.vue`), sin librería: son líneas y una guía. Se dibuja en el navegador, con el espacio reservado; el servidor entrega la tabla y el resumen. Se recorre con el puntero, el dedo o las flechas.

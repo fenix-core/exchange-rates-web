@@ -54,7 +54,7 @@ const { copied, copy } = useCopy()
 		as="article"
 		class="relative"
 		:data-period="showsNext ? 'next' : 'current'"
-		:ui="{ body: 'flex h-full flex-col gap-1 p-4 sm:p-4' }"
+		:ui="{ body: 'flex h-full flex-col gap-1 px-4 py-3 sm:px-4 sm:py-3 md:py-4' }"
 	>
 		<span v-if="showsNext" class="absolute inset-y-0 left-0 w-1 bg-next" aria-hidden="true" />
 
@@ -77,7 +77,8 @@ const { copied, copy } = useCopy()
 			<slot v-if="quote" name="info" :quote="quote" />
 		</div>
 
-		<div class="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+		<!-- On phones the 44px copy target overlaps the text below, to save height. -->
+		<div class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 max-md:-mt-0.5 max-md:-mb-2">
 			<!-- The rate stays in sight while an amount is converted. -->
 			<span class="tabular text-sm text-toned">
 				<template v-if="quote">{{ unitText(rate) }} = <b v-if="amount" class="font-semibold">{{ formatRate(quote.rate.times(rate.per ?? 1)) }} Bs</b></template>

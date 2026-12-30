@@ -26,7 +26,7 @@ const open = ref(false)
 			<!-- What must be seen even when collapsed. -->
 			<slot v-if="!open" name="collapsed" />
 		</div>
-		<div v-show="open" id="other-rates" class="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+		<div v-show="open" id="other-rates" class="grid auto-rows-fr grid-cols-1 gap-2 md:grid-cols-2 md:gap-3 lg:grid-cols-3">
 			<slot />
 		</div>
 	</section>

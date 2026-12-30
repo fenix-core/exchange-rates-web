@@ -19,7 +19,7 @@ defineProps<{ invalid: boolean }>()
 				:color="invalid ? 'error' : 'primary'"
 				:highlight="invalid"
 				class="min-w-48 flex-1"
-				:ui="{ base: 'tabular min-h-11 pe-11 text-right text-base', trailing: 'pe-1' }"
+				:ui="{ base: ['tabular min-h-11 text-right text-base', text ? 'pe-11' : 'pe-3'], trailing: 'pe-1' }"
 			>
 				<template v-if="text" #trailing>
 					<UButton icon="i-lucide-x" color="neutral" variant="link" size="sm" :aria-label="$t('conversion.clear')" @click="text = ''" />

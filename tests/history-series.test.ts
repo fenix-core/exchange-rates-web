@@ -88,9 +88,10 @@ describe('what is shown', () => {
 	const known = [...comparable, 'cny', 'cop']
 	const parse = (query: Record<string, unknown>) => parseHistoryView(query, TODAY, known, comparable, ['usd', 'eur'])
 
-	it('adds up to three rates, in a fixed order, and always keeps one', () => {
+	it('adds up to four rates, in a fixed order, and always keeps one', () => {
 		expect(toggleCode(['eur'], 'usd', comparable)).toEqual(['usd', 'eur'])
-		expect(toggleCode(['usd', 'eur', 'usdt'], 'promedio', comparable)).toEqual(['usd', 'eur', 'usdt'])
+		expect(toggleCode(['usd', 'eur', 'usdt'], 'promedio', comparable)).toEqual(comparable)
+		expect(toggleCode(comparable, 'other', [...comparable, 'other'])).toEqual(comparable)
 		expect(toggleCode(['usd'], 'usd', comparable)).toEqual(['usd'])
 	})
 

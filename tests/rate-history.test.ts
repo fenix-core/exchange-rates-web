@@ -5,7 +5,7 @@ import { publicationMonths, selectRange } from '../server/utils/history-range'
 import { parseSelection, selectionQuery } from '../app/utils/date-query'
 import { capitalize, formatFullDay } from '../app/utils/dates'
 import { Decimal } from '../app/utils/decimal'
-import { changeOf, crossRates, datedRates, nextOn, quickRange, rangesOf, resultOn, resultsBetween } from '../app/utils/rate-history'
+import { changeOf, changeSinceDayBefore, crossRates, datedRates, nextOn, quickRange, rangesOf, resultOn, resultsBetween } from '../app/utils/rate-history'
 import type { Quote, QuotePair } from '../app/utils/validity'
 
 const TODAY = '2026-12-28'
@@ -153,5 +153,24 @@ describe('what is asked for', () => {
 		expect(formatFullDay(TODAY, 'es')).toBe('lunes 28/12/2026')
 		expect(capitalize(formatFullDay(TODAY, 'es'))).toBe('Lunes 28/12/2026')
 		expect(formatFullDay(TODAY, 'en')).toBe('Monday, Dec 28, 2026')
+	})
+})
+
+describe('readings of the moment', () => {
+	const known = datedRates([{
+		previous: [{ published_at: '2026-12-27T20:00:00Z', valid_from: '2026-12-27T20:00:00Z', rate: '1100' }],
+		items: [{ published_at: '2026-12-29T03:30:00Z', valid_from: '2026-12-29T03:30:00Z', rate: '1102.75' }],
+		fetched_at: '',
+	}], Date.parse('2026-12-30T01:00:00Z'))
+	const quoteAt = (time: string) => ({ currency: 'USDT', rate: new Decimal('1108.45'), startsAt: Date.parse(time), change: null })
+
+	it('are compared with the last one of an earlier day, not with the one before', () => {
+		expect(changeSinceDayBefore(quoteAt('2026-12-30T00:30:00Z'), known)?.amount.toString()).toBe('5.7')
+		// 23:30 of the 28th in Caracas: still that day.
+		expect(changeSinceDayBefore(quoteAt('2026-12-29T03:30:00Z'), known)?.amount.toString()).toBe('8.45')
+	})
+
+	it('have no change without an earlier day', () => {
+		expect(changeSinceDayBefore(quoteAt('2026-12-30T00:30:00Z'), [])).toBeNull()
 	})
 })

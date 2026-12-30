@@ -17,8 +17,9 @@ export function useRateHistory(
 ) {
 	const requestFetch = useRequestFetch()
 	const captchaRequired = useCaptchaRequired()
-	const { internalToken } = useRuntimeConfig()
-	const headers: Record<string, string> = import.meta.server && internalToken ? { 'x-internal-token': internalToken } : {}
+	// Private config: reading it in the browser only gives a warning.
+	const internalToken = import.meta.server ? useRuntimeConfig().internalToken : ''
+	const headers: Record<string, string> = internalToken ? { 'x-internal-token': internalToken } : {}
 
 	/** Two for a cross rate: the official dollar and what it is divided by. */
 	const sources = computed(() => {

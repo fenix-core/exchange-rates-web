@@ -5,7 +5,7 @@ import { isDay, isRangeAllowed, type DayRange } from '../../shared/utils/days'
 import type { Grouping } from './history-series'
 import type { QuickRange } from './rate-history'
 
-export const MAX_SERIES = 3
+export const MAX_SERIES = 4
 export const DEFAULT_QUICK_RANGE = 'last30' satisfies QuickRange
 
 const RANGE_NAMES: Record<QuickRange, string> = { last7: '7d', last30: '30d', last90: '90d', thisWeek: 'semana', previousWeek: 'semana-anterior', thisMonth: 'mes', previousMonth: 'mes-anterior' }

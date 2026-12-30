@@ -55,8 +55,8 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 3. **Buscador:** por nombre, código, símbolo, fuente o palabra afín (`keywords`), sin tildes ni mayúsculas. Encuentra también las colapsadas. En el teléfono se abre con una lupa.
 4. **Tarjetas:** Dólar BCV, Euro BCV, USDT y Promedio. Todas con las mismas filas y la misma altura, en Vigente y en Próxima:
    - ícono, nombre, fuente y etiqueta con información, si tiene;
-   - `1 $ = 948,97 Bs` y el valor con su ícono de copiar: con un monto escrito, la tasa sigue a la vista;
-   - vigencia y variación;
+   - `1 $ = 948,97 Bs` y el valor con su ícono de copiar: con un monto escrito, la tasa sigue a la vista, con 4 decimales para que la cuenta cuadre (Edwin, 2026-12-29);
+   - vigencia y variación. La de USDT y Promedio es frente al último valor del día anterior, igual que en Fechas e Historial; la de la API es frente a la lectura de minutos antes (Edwin, 2026-12-29). Sin día anterior, no se muestra;
    - franja con la **otra** tasa, ya convertida: la próxima si se ve la vigente, y al revés. Tocarla cambia.
    - La que muestra la próxima lleva borde y texto naranjas. El naranja solo significa eso y va siempre con la palabra "Próxima".
 5. **Promedio:** su etiqueta explica la media simple con las tasas que usó la API (`contributing_sources`), no con las de las otras tarjetas.
@@ -141,6 +141,7 @@ Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público
 | Promedio | Oculto hasta F5 | Visible: ya existe |
 | Otras divisas | No se muestran | Tarjetas colapsadas |
 | Aviso de Próxima | Aviso fijo arriba | Toast y naranja en cada tarjeta |
+| Variación de USDT y Promedio | Frente a la lectura anterior, la de la API | Frente al día anterior |
 | Origen de datos | API directa | BFF con captcha y caché |
 | Gesto de actualizar | Deslizar hacia abajo | Botón y refresco automático; se respeta el gesto del navegador |
 | Anuncios | Uno, desde F6 | AdSense, según la tabla de páginas |

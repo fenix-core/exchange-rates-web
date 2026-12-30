@@ -6,7 +6,7 @@ import { addDays, addMonths, monthOf, weekOf, type DayRange } from '../../shared
 import { dayKey, parseInstant } from './dates'
 import { toDecimal, type Decimal } from './decimal'
 import { compareRates } from './comparison'
-import type { QuotePair, RateChange } from './validity'
+import type { Quote, QuotePair, RateChange } from './validity'
 
 export interface DatedRate {
 	/** Caracas day from which it applies. */
@@ -70,6 +70,16 @@ export function nextOn({ current, next }: QuotePair, day: string): DayResult | n
 /** Versus the rate before, for `per` units. */
 export function changeOf({ rate, before }: DayResult, per: Decimal): RateChange | null {
 	return before && compareRates(before.rate.times(per), rate.times(per))
+}
+
+/**
+ * A reading of the moment versus the last one of an earlier day. The API
+ * compares it with the one of minutes ago, which says little and does not match
+ * the history.
+ */
+export function changeSinceDayBefore({ rate, startsAt }: Quote, known: DatedRate[]): RateChange | null {
+	const before = startsAt === null ? null : rateOn(known, addDays(dayKey(startsAt), -1))
+	return before && compareRates(before.rate, rate)
 }
 
 /** Every publication of the range, plus the rate in force on its first day. */

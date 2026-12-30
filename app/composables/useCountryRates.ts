@@ -1,5 +1,6 @@
-import type { RatesReading } from '#shared/types/api'
-import { findCountry, type CountryEntry } from '#shared/utils/catalog'
+import type { HistoryReading, RatesReading } from '#shared/types/api'
+import { findCountry, type CountryEntry, type ProviderEntry } from '#shared/utils/catalog'
+import { addDays } from '#shared/utils/days'
 
 export type CountryReadings = Record<string, ProviderReadings>
 
@@ -44,13 +45,25 @@ export function useCountryRates(countryCode: string) {
 				return previous.value?.[slug]?.[period] ?? null
 			}
 		}
-		const readings = await Promise.all(country.providers.map(async ({ slug, kind }) => {
-			const [current, next] = await Promise.all([
+		async function readBefore({ slug, dollarCurrency }: ProviderEntry): Promise<HistoryReading | null> {
+			const yesterday = addDays(dayKey(Date.now()), -1)
+			try {
+				return await requestFetch<HistoryReading>(`/api/history/${country.code}/${slug}/${dollarCurrency.toLowerCase()}`, { headers, query: { from: yesterday, to: yesterday } })
+			}
+			catch {
+				// Only the change is lost.
+				return previous.value?.[slug]?.before ?? null
+			}
+		}
+		const readings = await Promise.all(country.providers.map(async (provider) => {
+			const { slug, kind } = provider
+			const [current, next, before] = await Promise.all([
 				read(slug, 'current'),
 				// Only the official source publishes ahead of time.
 				kind === 'official' ? read(slug, 'next') : null,
+				hasValueDate(kind) ? null : readBefore(provider),
 			])
-			return [slug, { current, next }] as const
+			return [slug, { current, next, ...(before && { before }) }] as const
 		}))
 		return Object.fromEntries(readings) as CountryReadings
 	}, { dedupe: 'defer' })

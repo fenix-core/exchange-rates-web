@@ -54,9 +54,9 @@ Queda vacía si solo repetiría lo escrito (Edwin, 2026-12-27). Aparece cuando a
 - **Un número dudoso:** `Se lee 1,5 $`, si se escribió `1,500` o `1.5`.
 - Los errores y avisos, como antes.
 
-## Otras monedas en el teléfono
+## Plegar las otras monedas
 
-Con las barras del navegador, un teléfono deja unos 640 px de alto y las filas de las otras monedas empujaban el teclado bajo la barra inferior (Edwin, 2026-12-29). Por debajo de 768 px, esas filas empiezan plegadas; el botón **"Otras monedas"**, a la derecha de "Total en", las despliega y la elección se recuerda. Desde 768 px se ven siempre. Con 648 px de alto o menos (variante `short`) se reducen los espacios, no las teclas, que siguen en 44 px: así cabe en un Galaxy S10 con Chrome (unos 360 × 612). La app debe decidir si lo lleva también.
+Con las barras del navegador, un teléfono deja unos 640 px de alto y las filas de las otras monedas empujaban el teclado bajo la barra inferior (Edwin, 2026-12-29). Por debajo de 768 px, esas filas empiezan plegadas; el botón **"Otras monedas"**, a la derecha de "Total en", las despliega. Desde 768 px empiezan desplegadas y el mismo botón las pliega (Edwin, 2026-12-29). La elección se recuerda; mientras no se elija, decide el ancho. Con 648 px de alto o menos (variante `short`) se reducen los espacios, no las teclas, que siguen en 44 px: así cabe en un Galaxy S10 con Chrome (unos 360 × 612). La app debe decidir si lo lleva también.
 
 ## Formato de los números
 

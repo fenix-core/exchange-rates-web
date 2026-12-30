@@ -47,7 +47,7 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 - **Color de cada divisa:** casillas para elegirlas, leyenda bajo la gráfica y títulos de la tabla. En un texto, el color va mezclado con el del texto (`series-text`), para que se lea.
 - Si los datos empiezan después que el período, se dice desde cuándo.
 - **Se aparta de la app:** su límite gratuito son los últimos 90 días ([spec 07](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/07-history-charts.md)). Hay que revisarlo antes de F5: la web ya da gratis los períodos antiguos.
-- **Gráfica: SVG propio** (`HistoryChart.vue`), sin librería: son líneas y una guía. Se dibuja en el navegador, con el espacio reservado; el servidor entrega la tabla y el resumen. Se recorre con el puntero, el dedo o las flechas.
+- **Gráfica: SVG propio** (`HistoryChart.vue`), sin librería: son líneas y una guía. Se dibuja en el navegador, con el espacio reservado; el servidor entrega la tabla y el resumen. Se recorre con el puntero, el dedo o las flechas. Un clic, un toque o Enter fija la información de esa fecha para seleccionarla o copiarla; se cierra con la ✕, con Escape, tocando fuera o repitiendo el clic (Edwin, 2026-12-29).
 - **Dirección:** `?monedas=usd,eur&rango=30d&grupo=semana`, o `desde` y `hasta`. El canonical es la página sin parámetros.
 - Cada serie se pide aparte: si una falla, las demás se ven igual.
 

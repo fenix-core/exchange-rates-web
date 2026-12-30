@@ -7,7 +7,7 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { formatFullDay } = useLocalDates()
+const { formatDayTitle, formatFullDay } = useLocalDates()
 const { copied, copy } = useCopy()
 const route = useRoute()
 const router = useRouter()
@@ -93,7 +93,7 @@ const rateText = (result: DayResult) => `${formatRate(result.rate.times(per.valu
 const totalText = (result: DayResult) => (amount.value ? `${formatMoney(result.rate.times(amount.value))} Bs` : null)
 const amountLabel = computed(() => (amount.value ? `${formatQuantity(amount.value)} ${rate.value.symbol}` : ''))
 const { noteOf: noteFor } = useDayNote(country)
-const noteOf = (result: DayResult) => noteFor(rate.value, result)
+const noteOf = (result: DayResult, isShort = false) => noteFor(rate.value, result, isShort)
 
 const singleDay = computed(() => (mode.value === 'day' ? days.value[0] ?? null : null))
 const dayRates = useDayRates(country, singleDay, clock, pairOf)
@@ -108,11 +108,11 @@ function describe(result: DayResult): string {
 const lines = computed(() => (singleDay.value
 	// One day: every rate, the chosen one first.
 	? [
-			formatFullDay(singleDay.value),
+			formatDayTitle(singleDay.value),
 			...results.value.map(result => `${rate.value.name}: ${unit.value} = ${describe(result)}`),
 			...dayRates.value.filter(row => row.value && row.code !== code.value).map(row => `${row.rate.name}: ${unitText(row.rate)} = ${row.value}${row.note ? ` (${row.note})` : ''}`),
 		]
-	: [`${rate.value.name} · ${unit.value}`, ...newest.value.map(result => `${formatFullDay(result.day)}: ${describe(result)}`)]))
+	: [`${rate.value.name} · ${unit.value}`, ...newest.value.map(result => `${formatDayTitle(result.day)}: ${describe(result)}`)]))
 const copyText = computed(() => lines.value.join('\n'))
 const message = computed<SharedMessage | null>(() => (results.value.length
 	? { lines: lines.value, rates: [], search: `?${new URLSearchParams(query.value)}` }
@@ -120,9 +120,35 @@ const message = computed<SharedMessage | null>(() => (results.value.length
 
 // --- Shortcuts ---------------------------------------------------------------------------
 
-const shortcuts = computed(() => {
+interface Shortcut { label: string, title?: string, active: boolean, disabled?: boolean, choose: () => void }
+
+/** Paydays of the month on screen. Always the three, so the row does not move. */
+const paydays = computed<Shortcut[]>(() => {
+	const { from, to } = monthOf(month.value)
+	const isSeveral = mode.value === 'days'
+	return [
+		{ label: t('dates.firstDay'), day: from },
+		{ label: t('dates.midMonth'), day: addDays(from, 14) },
+		{ label: t('dates.lastDay'), day: to },
+	].map(({ label, day }) => {
+		const active = days.value.includes(day)
+		return {
+			label,
+			title: formatDayTitle(day),
+			active,
+			disabled: (day > today.value && day !== next.value?.day) || (isSeveral && !active && days.value.length >= MAX_DAYS),
+			choose: () => {
+				// Among several, it adds the day or takes it out, as in the calendar.
+				const others = isSeveral ? days.value.filter(other => other !== day) : []
+				days.value = isSeveral && active ? others : [...others, day].sort()
+			},
+		}
+	})
+})
+
+const shortcuts = computed<Shortcut[]>(() => {
 	if (mode.value === 'range') {
-		const names = { last7: t('dates.sevenDays'), last30: t('dates.thirtyDays'), last90: t('dates.ninetyDays'), thisMonth: t('dates.thisMonth'), previousMonth: t('dates.previousMonth') }
+		const names = { last7: t('dates.sevenDays'), last30: t('dates.thirtyDays'), last90: t('dates.ninetyDays'), thisWeek: t('dates.thisWeek'), previousWeek: t('dates.previousWeek'), thisMonth: t('dates.thisMonth'), previousMonth: t('dates.previousMonth') }
 		return (Object.keys(names) as QuickRange[]).map((name) => {
 			const { from, to } = quickRange(name, today.value)
 			return { label: names[name], active: from === range.value.from && to === range.value.to, choose: () => {
@@ -132,7 +158,7 @@ const shortcuts = computed(() => {
 		})
 	}
 	if (mode.value === 'days') {
-		return days.value.length ? [{ label: t('dates.clear'), active: false, choose: () => (days.value = []) }] : []
+		return [...paydays.value, ...(days.value.length ? [{ label: t('dates.clear'), active: false, choose: () => (days.value = []) }] : [])]
 	}
 	const candidates = [
 		{ label: t('dates.today'), day: today.value },
@@ -140,12 +166,13 @@ const shortcuts = computed(() => {
 		{ label: t('dates.lastPublished'), day: lastPublished.value },
 		{ label: t('dates.nextRate'), day: next.value?.day ?? null },
 	]
-	return candidates.flatMap(({ label, day }, index) => (day && candidates.findIndex(candidate => candidate.day === day) === index
+	const single = candidates.flatMap(({ label, day }, index) => (day && candidates.findIndex(candidate => candidate.day === day) === index
 		? [{ label, active: days.value[0] === day, choose: () => {
 				days.value = [day]
 				month.value = day
 			} }]
 		: []))
+	return [...single, ...paydays.value]
 })
 
 usePageSeo({ title: () => t('dates.title'), description: () => t('dates.description') })
@@ -204,6 +231,8 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 						:color="shortcut.active ? 'primary' : 'neutral'"
 						:variant="shortcut.active ? 'soft' : 'outline'"
 						:aria-pressed="shortcut.active"
+						:title="shortcut.title"
+						:disabled="shortcut.disabled"
 						size="sm"
 						class="min-h-8 rounded-full px-3 pointer-coarse:min-h-11"
 						@click="shortcut.choose()"
@@ -262,8 +291,17 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 					</p>
 					<ul v-else-if="mode === 'day'" class="flex flex-col gap-3">
 						<li v-for="result in results" :key="`${result.day}:${result.isNext}`" :class="{ 'border-l-4 border-next pl-3': result.isNext }">
-							<p class="text-sm">
-								{{ formatFullDay(result.day) }}
+							<!-- Beside the date, so the card keeps its height from one day to another. -->
+							<p class="flex flex-wrap items-center gap-x-1 @[17rem]:gap-x-2 text-sm">
+								{{ formatDayTitle(result.day) }}
+								<span
+									v-if="noteOf(result)"
+									class="rounded-full px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap @max-[17rem]:text-[11px] @sm:px-2"
+									:class="result.isNext ? 'bg-next/10 text-next-text' : 'bg-primary/10 text-teal-800 dark:text-primary'"
+								>
+									<span class="@sm:hidden">{{ noteOf(result, true) }}</span>
+									<span class="@max-sm:hidden">{{ noteOf(result) }}</span>
+								</span>
 							</p>
 							<p class="tabular text-2xl font-bold">
 								{{ totalText(result) ?? rateText(result) }}
@@ -274,9 +312,6 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 							<p v-if="result.before" class="flex flex-wrap items-center gap-x-2 text-sm">
 								<RateChange :change="changeOf(result, per)!" unit="Bs" class="font-semibold" />
 								<span class="text-muted">{{ $t('dates.versus', { day: formatFullDay(result.before.day) }) }}</span>
-							</p>
-							<p v-if="noteOf(result)" class="text-sm font-semibold" :class="{ 'text-next-text': result.isNext }">
-								{{ noteOf(result) }}
 							</p>
 						</li>
 					</ul>
@@ -302,7 +337,7 @@ usePageSeo({ title: () => t('dates.title'), description: () => t('dates.descript
 							<tbody>
 								<tr v-for="result in shown" :key="`${result.day}:${result.isNext}`" class="border-b border-default last:border-0">
 									<th scope="row" class="py-2 text-left font-normal">
-										{{ formatFullDay(result.day) }}
+										{{ formatDayTitle(result.day) }}
 										<span v-if="noteOf(result)" class="block text-xs" :class="result.isNext ? 'font-semibold text-next-text' : 'text-muted'">{{ noteOf(result) }}</span>
 									</th>
 									<td class="py-2 pl-3 text-right font-semibold whitespace-nowrap">

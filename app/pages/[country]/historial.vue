@@ -7,7 +7,7 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { formatFullDay, formatShortDay } = useLocalDates()
+const { formatDayTitle, formatFullDay, formatShortDay } = useLocalDates()
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
@@ -44,6 +44,8 @@ const RANGES = computed(() => [
 	{ name: 'last7', label: t('dates.sevenDays') },
 	{ name: 'last30', label: t('dates.thirtyDays') },
 	{ name: 'last90', label: t('dates.ninetyDays') },
+	{ name: 'thisWeek', label: t('dates.thisWeek') },
+	{ name: 'previousWeek', label: t('dates.previousWeek') },
 	{ name: 'thisMonth', label: t('dates.thisMonth') },
 	{ name: 'previousMonth', label: t('dates.previousMonth') },
 ] as const)
@@ -168,17 +170,20 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2">
-			<UButton
-				v-for="{ name, label } in RANGES"
-				:key="name"
-				:label="label"
-				:color="chosenRange === name ? 'primary' : 'neutral'"
-				:variant="chosenRange === name ? 'soft' : 'outline'"
-				:aria-pressed="chosenRange === name"
-				size="sm"
-				class="min-h-8 rounded-full px-3 pointer-coarse:min-h-11"
-				@click="chosenRange = name"
-			/>
+			<!-- One row that slides on phones, so the chart is not pushed down. -->
+			<div class="flex gap-2 max-sm:-mx-4 max-sm:-my-1 max-sm:w-screen max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 max-sm:[scrollbar-width:none] sm:contents">
+				<UButton
+					v-for="{ name, label } in RANGES"
+					:key="name"
+					:label="label"
+					:color="chosenRange === name ? 'primary' : 'neutral'"
+					:variant="chosenRange === name ? 'soft' : 'outline'"
+					:aria-pressed="chosenRange === name"
+					size="sm"
+					class="min-h-8 shrink-0 rounded-full px-3 pointer-coarse:min-h-11"
+					@click="chosenRange = name"
+				/>
+			</div>
 			<UPopover v-model:open="isCalendarOpen" :content="{ align: 'end', collisionPadding: 8 }">
 				<UButton
 					icon="i-lucide-calendar"
@@ -206,7 +211,7 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 			<SegmentedControl
 				v-model="grouping"
 				:label="$t('history.grouping')"
-				class="max-sm:w-full sm:ml-auto"
+				class="max-sm:flex-1 sm:ml-auto"
 				:options="[
 					{ value: 'day', label: $t('history.day') },
 					{ value: 'week', label: $t('history.week') },
@@ -279,10 +284,10 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 					<tr v-for="row in shown" :key="row.day" class="border-b border-default last:border-0">
 						<th scope="row" class="py-2 text-left font-normal">
 							<!-- With several rates, the full date does not fit on a phone. -->
-							<template v-if="single">{{ formatFullDay(row.day) }}</template>
+							<template v-if="single">{{ formatDayTitle(row.day) }}</template>
 							<template v-else>
 								<span class="sm:hidden">{{ formatShortDay(row.day) }}</span>
-								<span class="max-sm:hidden">{{ formatFullDay(row.day) }}</span>
+								<span class="max-sm:hidden">{{ formatDayTitle(row.day) }}</span>
 							</template>
 						</th>
 						<td v-for="(point, index) in row.points" :key="view.series[index]!.code" class="py-2 pl-2 text-right font-semibold whitespace-nowrap">

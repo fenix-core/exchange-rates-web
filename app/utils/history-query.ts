@@ -8,7 +8,7 @@ import type { QuickRange } from './rate-history'
 export const MAX_SERIES = 3
 export const DEFAULT_QUICK_RANGE = 'last30' satisfies QuickRange
 
-const RANGE_NAMES: Record<QuickRange, string> = { last7: '7d', last30: '30d', last90: '90d', thisMonth: 'mes', previousMonth: 'mes-anterior' }
+const RANGE_NAMES: Record<QuickRange, string> = { last7: '7d', last30: '30d', last90: '90d', thisWeek: 'semana', previousWeek: 'semana-anterior', thisMonth: 'mes', previousMonth: 'mes-anterior' }
 const GROUPING_NAMES: Record<Grouping, string> = { day: 'dia', week: 'semana', month: 'mes' }
 
 export interface HistoryView {

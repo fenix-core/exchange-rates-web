@@ -1,7 +1,7 @@
 // Points and figures of the history page. Pure and free of Vue: the mobile app
 // ports this file with its tests.
 
-import { addDays, type DayRange } from '../../shared/utils/days'
+import { weekOf, type DayRange } from '../../shared/utils/days'
 import { compareRates } from './comparison'
 import type { DatedRate } from './rate-history'
 import type { RateChange } from './validity'
@@ -24,7 +24,7 @@ function groupOf(day: string, grouping: Grouping): string {
 	if (grouping === 'day') {
 		return day
 	}
-	return grouping === 'month' ? day.slice(0, 7) : addDays(day, -((new Date(day).getUTCDay() + 6) % 7))
+	return grouping === 'month' ? day.slice(0, 7) : weekOf(day).from
 }
 
 /** Rates that start within the range. A week or a month is its last one. */

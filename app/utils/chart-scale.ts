@@ -52,7 +52,11 @@ export function spreadLabels(positions: number[], gap: number, top: number, bott
 export function dayTicks(from: string, to: string, count: number): string[] {
 	const start = Date.parse(from)
 	const days = Math.round((Date.parse(to) - start) / 86_400_000)
-	const parts = Math.max(1, Math.min(count - 1, days))
+	let parts = Math.max(1, Math.min(count - 1, days))
+	// Within a week, rounding to whole days would show as a skipped date.
+	while (days < 7 && days % parts) {
+		parts--
+	}
 	const ticks = Array.from({ length: parts + 1 }, (_, index) => new Date(start + Math.round((days * index) / parts) * 86_400_000).toISOString().slice(0, 10))
 	return [...new Set(ticks)]
 }

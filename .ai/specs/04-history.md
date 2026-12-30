@@ -1,5 +1,7 @@
 # Spec 04 — Historial y Consultar fecha (W2)
 
+**Estado:** aprobado (Edwin, 2026-12-29).
+
 Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/07-history-charts.md). `/history` responde en producción desde el 2026-12-28.
 
 | Entrega | Contenido | Estado |
@@ -27,6 +29,7 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 - Se elige una de las ocho tasas del catálogo. En "Un día", debajo va la lista de todas las de esa fecha: tocar una la hace la principal. Copiar y Compartir envían entonces todas, la elegida primero.
 - Cada resultado lleva su variación frente a la tasa anterior, no frente al día anterior: un domingo muestra la de la tasa que rige.
 - **Dirección:** `?moneda=eur&fecha=…`, `?fechas=a,b` o `?desde=…&hasta=…`, y `monto`. Los nombres son los mismos en inglés, para que el cambio de idioma conserve la consulta. Lo que no tenga sentido se ignora. La página no se guarda en caché.
+- Con un monto escrito, la tasa se ve con 4 decimales, como en Tasas.
 - **El día en que cambia la tasa**, antes de las 08:00, "Hoy" muestra dos: la que rige y la Próxima.
 - Sin tasa propia ese día: "Rige la del…" para el BCV y el peso colombiano, y "Sin lectura ese día: última del…" para USDT y Promedio.
 - En el calendario van en gris los días sin tasa propia; se pueden elegir. La próxima, en naranja y subrayada.

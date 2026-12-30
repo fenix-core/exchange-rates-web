@@ -34,6 +34,10 @@ El plugin `page-cache` quita las cabeceras condicionales de la petición y fija 
 
 `/api/rates/{country}/{provider}?next=true` consulta `?next=true` en la API, con su propia clave de caché. Solo se acepta ese valor; otro se ignora. El `404` de la API se guarda 60 s como "sin próxima" y sale como `204`; la página lo recibe como `null`. La página solo la pide a la fuente oficial.
 
+## Tasa del día anterior
+
+Para la variación de USDT y Promedio, la página pide también su historial de ayer (`/api/history/…`, [spec 04](04-history.md#bff)). Si falla, solo se pierde la variación.
+
 ## Captcha
 
 Evita que el BFF sea un espejo gratuito de la API y que tráfico de bots ponga en riesgo la cuenta de AdSense.

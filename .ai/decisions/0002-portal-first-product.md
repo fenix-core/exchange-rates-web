@@ -1,6 +1,6 @@
 # ADR 0002 — El portal es la primera versión del producto
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (Edwin, 2026-12-29)
 - **Fecha:** 2026-12-27
 
 ## Contexto

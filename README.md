@@ -14,6 +14,8 @@ cp .env.example .env                  # everything optional for local dev
 pnpm dev                              # http://localhost:3000
 ```
 
+Or `./start.sh`: right Node version (nvm), dependencies and `pnpm dev` in one step.
+
 | Command | What |
 |---|---|
 | `pnpm dev` | Dev server with HMR |

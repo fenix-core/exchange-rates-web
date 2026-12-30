@@ -44,5 +44,4 @@ Tasa personalizada (Mi tasa), compartir como imagen, snippet del widget, analít
 
 | Pendiente | Responsable | Antes de |
 |---|---|---|
-| Leer la reforma del COT en la Gaceta Oficial Extraordinaria 7.120, del 28/12/2026 ([spec 02](../specs/02-portal.md#mayor-valor)) | Edwin | Publicar `/ve/acerca-de-las-tasas` |
 | Solicitar AdSense con el sitio publicado | Edwin | Mostrar anuncios |

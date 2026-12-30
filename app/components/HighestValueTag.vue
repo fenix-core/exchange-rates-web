@@ -14,6 +14,7 @@ const { formatDay } = useLocalDates()
 			</template>
 		</i18n-t>
 		<p>{{ $t('highest.use') }}</p>
+		<p>{{ $t('highest.taxUnit') }}</p>
 		<p class="text-muted">
 			{{ nextStartsAt === null
 				? $t('highest.today', { article, rate: formatRate(rate) })

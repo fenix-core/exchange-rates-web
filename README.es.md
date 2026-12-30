@@ -31,7 +31,7 @@ O `./start.sh`: versión correcta de Node (nvm), dependencias y `pnpm dev` en un
 ```
 app/
   pages/[country]/index.vue   panel de tasas (SSR, swr 120s)
-  pages/[country]/diferencias.vue  una tasa frente a las demás
+  pages/[country]/diferencias.vue  dos tasas frente a frente, y todas contra una
   pages/[country]/calculadora.vue  calculadora de monedas mixtas, igual a la de la app móvil
   pages/privacidad.vue        política de privacidad (la exige AdSense)
   components/                 RateCard, RateList, OtherRates, GapCard, ComparisonCard, CalculatorPanel, AppHeader, AppBottomBar, AdSlot, CaptchaGate

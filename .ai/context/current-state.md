@@ -8,7 +8,7 @@
 |---|---|
 | `/` | Redirige a `/ve` mientras haya un solo país |
 | `/ve` | Vigente y próxima, conversión, tarjetas de Dólar BCV, Euro BCV, USDT y Promedio, buscador, mayor valor, cálculo del promedio, otras divisas colapsadas (yuan, rublo, lira turca y peso colombiano), brecha cambiaria |
-| `/ve/diferencias` | Cada tasa contra una base elegida: frase, monto, porcentaje y las dos cuentas para una cantidad |
+| `/ve/diferencias` | Dos tasas cualesquiera frente a frente: frase, monto, porcentaje, equivalencia y las dos cuentas para una cantidad. En otra vista, todas contra una |
 | `/ve/calculadora` | Calculadora mixta (`100$ + 3000Bs`), igual a la de la app: teclado propio, total en la moneda elegida, copiar, recientes, opciones y formato de los números. Desde 768 px, con la lista de tasas al lado |
 | `/ve/historial` | Gráfica, resumen y tabla de hasta cuatro tasas, por día, semana o mes, en un período de hasta tres meses |
 | `/ve/consultar-fecha` | La tasa que regía un día, hasta diez o un rango de hasta tres meses, con monto opcional; para un día, también la lista de todas, copiar y compartir |

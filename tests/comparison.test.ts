@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareRates, directionOf } from '../app/utils/comparison'
+import { choosePair, compareRates, crossRate, directionOf, parsePair } from '../app/utils/comparison'
 import { Decimal, formatMoney, formatSigned } from '../app/utils/decimal'
 
 const USD = new Decimal('948.97')
@@ -25,6 +25,42 @@ describe('compareRates', () => {
 
 	it('has no percentage over a base of zero', () => {
 		expect(compareRates(new Decimal(0), USD).percent).toBeNull()
+	})
+})
+
+describe('crossRate', () => {
+	it.each([
+		['euro in dollars', EUR, USD, '1,0704'],
+		['dollar in euros', USD, EUR, '0,9342'],
+		['USDT in dollars', USDT, USD, '1,1662'],
+	])('%s', (_, rate, other, expected) => {
+		expect(formatMoney(crossRate(rate, other)!, 4)).toBe(expected)
+	})
+
+	it('has none against a rate of zero', () => {
+		expect(crossRate(USD, new Decimal(0))).toBeNull()
+	})
+})
+
+describe('the two rates chosen', () => {
+	const pair = { rate: 'usdt', base: 'usd' }
+
+	it('changes one side', () => {
+		expect(choosePair(pair, 'rate', 'cny')).toEqual({ rate: 'cny', base: 'usd' })
+		expect(choosePair(pair, 'base', 'eur')).toEqual({ rate: 'usdt', base: 'eur' })
+	})
+
+	it('swaps when the other side is chosen', () => {
+		expect(choosePair(pair, 'rate', 'usd')).toEqual({ rate: 'usd', base: 'usdt' })
+		expect(choosePair(pair, 'base', 'usdt')).toEqual({ rate: 'usd', base: 'usdt' })
+	})
+
+	it('reads only a stored pair of two known rates', () => {
+		const known = ['usd', 'eur', 'usdt']
+		expect(parsePair('eur:usd', known)).toEqual({ rate: 'eur', base: 'usd' })
+		for (const text of [null, '', 'eur', 'eur:eur', 'eur:xyz', 'eur:usd:usdt']) {
+			expect(parsePair(text, known)).toBeNull()
+		}
 	})
 })
 

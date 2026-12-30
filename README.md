@@ -31,7 +31,7 @@ Or `./start.sh`: right Node version (nvm), dependencies and `pnpm dev` in one st
 ```
 app/
   pages/[country]/index.vue   rates dashboard (SSR, swr 120s)
-  pages/[country]/diferencias.vue  one rate against the others
+  pages/[country]/diferencias.vue  two rates face to face, and all against one
   pages/[country]/calculadora.vue  mixed-currency calculator, same as the mobile app
   pages/privacidad.vue        privacy policy (required by AdSense)
   components/                 RateCard, RateList, OtherRates, GapCard, ComparisonCard, CalculatorPanel, AppHeader, AppBottomBar, AdSlot, CaptchaGate

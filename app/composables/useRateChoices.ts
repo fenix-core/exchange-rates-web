@@ -1,7 +1,7 @@
 import type { CountryEntry, FeaturedRate } from '#shared/utils/catalog'
 
 /** Every rate of a country to choose from, with the code it has in an address. */
-export function useRateChoices(country: CountryEntry, pairOf: (rate: FeaturedRate) => QuotePair) {
+export function useRateChoices(country: CountryEntry, pairOf: (rate: FeaturedRate) => QuotePair, period: MaybeRefOrGetter<Period> = 'current') {
 	const { t } = useI18n()
 	const rates = [...country.featured, ...country.otherCurrencies]
 	const kindOf = (rate: FeaturedRate) => country.providers.find(provider => provider.slug === rate.provider)?.kind
@@ -9,7 +9,7 @@ export function useRateChoices(country: CountryEntry, pairOf: (rate: FeaturedRat
 	const codeOf = (rate: FeaturedRate) => (kindOf(rate) === 'average' ? rate.provider : rate.currency.toLowerCase())
 
 	const options = computed(() => rates.map((entry) => {
-		const quote = pairOf(entry).current
+		const quote = quoteFor(pairOf(entry), toValue(period))
 		return {
 			code: codeOf(entry),
 			symbol: entry.icon ?? entry.symbol,

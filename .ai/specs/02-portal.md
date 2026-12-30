@@ -31,7 +31,7 @@ W0 no espera a W1. Cámara, Pago Móvil, avisos y Premium quedan para la app.
 | Ruta | Contenido | Anuncios |
 |---|---|---|
 | `/ve` | Tasas, conversión, otras divisas | Sí, después de las tarjetas |
-| `/ve/diferencias` | Comparar dos tasas | Uno, al final |
+| `/ve/diferencias` | Comparar dos tasas, y todas contra una | Uno, al final |
 | `/ve/calculadora` | Calculadora mixta | **Ninguno** |
 | `/ve/historial` | Gráfica y tabla | Uno, al final |
 | `/ve/consultar-fecha` | Un día, varios o un rango | **Ninguno** |
@@ -80,7 +80,7 @@ Construido el 2026-12-28, adelantado a pedido de Edwin.
 - **TRM:** la sirve la API en `/v1/co/banrep`. En el catálogo es el proveedor `trm`, de tipo `cross`, y `upstream` dice de dónde leerlo; el BFF sigue aceptando solo pares del catálogo. La división está en `crossQuotes` (`app/utils/validity.ts`).
 - **Fecha:** rige desde la más reciente entre la del dólar y la de la TRM. En Próxima usa el próximo dólar BCV con la TRM vigente.
 - **Se muestra por 1.000** (`per` en el catálogo); por dentro se calcula con la tasa de un peso.
-- No muestra variación, porque la API no la calcula; no cuenta para el Mayor valor ni aparece en Diferencias.
+- No muestra variación, porque la API no la calcula; no cuenta para el Mayor valor.
 - Si falta el dólar o la TRM, no hay tasa: nunca cero.
 
 ### Mayor valor
@@ -101,17 +101,21 @@ El texto, las normas y las fuentes están en el [spec 01 de la app](https://gith
 
 ## Diferencias
 
-Como el [spec 05 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/05-comparison.md): una frase por tasa, la diferencia con signo y las dos cuentas. En la web, además:
+Como el [spec 05 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/05-comparison.md): una frase, la diferencia con signo y las dos cuentas. En la web cambia lo siguiente (Edwin, 2026-12-29):
 
-- Se comparan Dólar BCV, Euro BCV, USDT y **Promedio**. Yuan, rublo y lira no: la frase sería cierta, pero inútil.
-- La base se elige en la lista de monedas con filtro de la calculadora y se recuerda (`comparison:base`). La cantidad no: vacía o en cero, vuelve a 100.
-- La base y cada tarjeta dicen siempre su vigencia, con las palabras y el naranja de Tasas (`useValidity`). En Próxima, solo lleva borde naranja la tarjeta cuya tasa tiene próxima; las demás dicen "Sin próxima: usa la de hoy".
+- **Dos vistas que no se mezclan**, con un selector: "Dos monedas" (al entrar) y "Todas". Juntas en la misma pantalla no se entendía qué se comparaba.
+- **Dos monedas:** "Desde" y "Hacia", a elección, cada una en la lista de monedas con filtro, con un botón para intercambiarlas. Entran todas: también yuan, rublo, lira turca y peso colombiano. Elegir la del otro lado las intercambia. Al entrar, USDT contra Dólar BCV.
+- La tarjeta empieza por lo que vale una en la otra (`1 € = 1,0704 $`) y su inversa. Sigue en dos pasos: primero **una** unidad de cada una, con su vigencia y la diferencia; después **con una cantidad**, cuyo campo está ahí mismo. Cada total en bolívares lleva debajo su **equivalencia** en la otra moneda (`100 €` equivale a `107,04 $`), que pasa por bolívares. Entre Dólar BCV y Promedio no se escribe `1 $ = 0,92 $`: solo la equivalencia que lleva el nombre de la tasa.
+- **Todas:** se elige una sola y una cantidad, la misma de la otra vista. Sale una fila por cada otra, con lo que vale esa cantidad en ella, su tasa y la diferencia por unidad. Tocar una abre "Dos monedas" con ella.
+- Todo se calcula por **una** unidad, también el peso colombiano: así la resta cuadra con los valores de la fila.
+- Las dos tasas se recuerdan (`comparison:pair`). La cantidad no: vacía o en cero, vuelve a 100.
+- Las dos tasas y cada fila dicen siempre su vigencia, con las palabras y el naranja de Tasas (`useValidity`). En Próxima, la tarjeta lleva borde naranja si alguna de las dos tiene próxima; las que no tienen dicen "Sin próxima: usa la de hoy".
 - En `/ve`, la tarjeta "Brecha cambiaria" es el resumen y enlaza aquí.
 
 ## Compartir y Mi tasa (W1.4)
 
 - **Compartir** (hecho, solo texto; la imagen queda para después): botón en Tasas, en Diferencias y junto al total de la calculadora. Abre el menú del sistema (`navigator.share`); si no existe, copia el texto y lo avisa.
-  - Envía lo que se ve: las tasas encontradas con el buscador y el monto escrito, las frases de Diferencias o el cálculo. Después de `=`, la operación que llevó al resultado.
+  - Envía lo que se ve: las tasas encontradas con el buscador y el monto escrito, la vista abierta de Diferencias o el cálculo. Después de `=`, la operación que llevó al resultado.
   - Cada tasa va debajo de su vigencia, o de "Próxima" con su fecha. Una tasa sin próxima lleva la fecha de su lectura, no "la de hoy": el texto se lee otro día.
   - La dirección va dentro del texto: algunas aplicaciones descartan uno de los dos.
 - **Mi tasa:** bolívares por dólar, guardada en el navegador. Aparece como tarjeta y en la calculadora, con su nombre. No entra en Diferencias ni en el historial. Se lee después de hidratar: el servidor no la conoce.
@@ -142,7 +146,7 @@ Español e inglés, a elección de quien visita (Edwin, 2026-12-27). El público
 | Tema | App | Web |
 |---|---|---|
 | Promedio | Oculto hasta F5 | Visible: ya existe |
-| Otras divisas | No se muestran | Tarjetas colapsadas |
+| Otras divisas | No se muestran | Tarjetas colapsadas, y también en Diferencias |
 | Aviso de Próxima | Aviso fijo arriba | Toast y naranja en cada tarjeta |
 | Variación de USDT y Promedio | Frente a la lectura anterior, la de la API | Frente al día anterior |
 | Origen de datos | API directa | BFF con captcha y caché |

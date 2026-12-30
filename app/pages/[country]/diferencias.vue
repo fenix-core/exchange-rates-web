@@ -6,35 +6,43 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { validityOf, validityLine } = useValidity()
-const { sentenceOf } = useComparison()
-const { country, official, pairOf, nextStartsAt, period, status, refresh } = useRateBoard(useActiveCountryCode())
+const { validityOf } = useValidity()
+const { sentenceOf, convertedText, equivalenceOf } = useComparison()
+const { country, pairOf, nextStartsAt, period, status, refresh } = useRateBoard(useActiveCountryCode())
+const { rates, options, kindOf, codeOf } = useRateChoices(country, pairOf, period)
 
-const keyOf = (rate: FeaturedRate) => `${rate.provider}:${rate.currency}`
-const isOfficial = (rate: FeaturedRate) => rate.provider === official?.slug
+const known = rates.map(codeOf)
+const rateOf = (code: string) => rates.find(rate => codeOf(rate) === code)!
 const quoteOf = (rate: FeaturedRate) => quoteFor(pairOf(rate), period.value)
+const isOfficial = (rate: FeaturedRate) => hasValueDate(kindOf(rate))
 
-// --- Base, remembered on the device ---------------------------------------------
+// --- The two rates, remembered on the device ---------------------------------------
 
-const BASE_KEY = 'comparison:base'
-const baseKey = ref(keyOf(country.featured[0]!))
-const base = computed(() => country.featured.find(rate => keyOf(rate) === baseKey.value)!)
+const PAIR_KEY = 'comparison:pair'
+const parallelRate = country.featured.find(rate => kindOf(rate) === 'parallel') ?? country.featured[1]!
+const pair = ref<Pair>({ rate: codeOf(parallelRate), base: codeOf(country.featured[0]!) })
+const choose = (side: keyof Pair, code: string) => (pair.value = choosePair(pair.value, side, code))
+
+const rate = computed(() => rateOf(pair.value.rate))
+const base = computed(() => rateOf(pair.value.base))
 const baseQuote = computed(() => quoteOf(base.value))
-const others = computed(() => country.featured.filter(rate => rate !== base.value))
+const others = computed(() => rates.filter(entry => entry !== base.value).map(entry => ({
+	code: codeOf(entry),
+	rate: entry,
+	pair: pairOf(entry),
+	official: isOfficial(entry),
+})))
 
 onMounted(() => {
 	try {
-		const stored = localStorage.getItem(BASE_KEY)
-		if (stored && country.featured.some(rate => keyOf(rate) === stored)) {
-			baseKey.value = stored
-		}
+		pair.value = parsePair(localStorage.getItem(PAIR_KEY), known) ?? pair.value
 	}
 	catch {
 		// Blocked storage: keep the default.
 	}
-	watch(baseKey, (value) => {
+	watch(pair, (value) => {
 		try {
-			localStorage.setItem(BASE_KEY, value)
+			localStorage.setItem(PAIR_KEY, `${value.rate}:${value.base}`)
 		}
 		catch {
 			// Not critical.
@@ -42,64 +50,60 @@ onMounted(() => {
 	})
 })
 
-const options = computed(() => country.featured.map((rate) => {
-	const quote = quoteOf(rate)
-	return {
-		code: keyOf(rate),
-		symbol: rate.icon ?? rate.symbol,
-		color: rate.color,
-		name: rate.name,
-		source: rate.source,
-		value: quote ? `${formatRate(quote.rate)} Bs` : t('common.unavailable'),
-		keywords: rate.keywords ?? [],
-	}
-}))
+// --- Two rates, or all of them against one: never both on screen ----------------------
+
+const mode = ref<'pair' | 'all'>('pair')
+const pairView = useTemplateRef('pairView')
+function openPair(code: string) {
+	choose('rate', code)
+	mode.value = 'pair'
+	// The row pressed is gone: the focus goes to what it opened.
+	nextTick(() => {
+		pairView.value?.focus({ preventScroll: true })
+		window.scrollTo({ top: 0 })
+	})
+}
 
 // --- Quantity -------------------------------------------------------------------
 
-const DEFAULT_QUANTITY = '100'
-const quantityText = ref(DEFAULT_QUANTITY)
-const parsed = computed(() => parseAmount(quantityText.value))
-/** While something that is not a number is written, the last one stays. */
-const quantity = shallowRef(new Decimal(DEFAULT_QUANTITY))
-watch(parsed, (value) => {
-	if (value !== undefined) {
-		quantity.value = value ?? new Decimal(DEFAULT_QUANTITY)
-	}
-})
-function restoreQuantity() {
-	if (parsed.value === null) {
-		quantityText.value = DEFAULT_QUANTITY
-	}
-}
+/** The same in both views. */
+const quantity = shallowRef(new Decimal(100))
 
 // --- Share --------------------------------------------------------------------------
 
+const sentenceWithPercent = (entry: FeaturedRate, change: RateChange) =>
+	`${sentenceOf(entry, base.value, change)}${change.percent ? ` (${formatSigned(change.percent)} %)` : ''}`
+
 const message = computed<SharedMessage | null>(() => {
 	const against = baseQuote.value
-	if (!against) {
+	const compared = (mode.value === 'pair' ? [rate.value] : others.value.map(other => other.rate)).flatMap((entry) => {
+		const quote = quoteOf(entry)
+		return quote ? { entry, quote } : []
+	})
+	if (!against || !compared.length) {
 		return null
 	}
-	const lines = others.value.flatMap((rate) => {
-		const quote = quoteOf(rate)
-		if (!quote) {
-			return []
-		}
-		const change = compareRates(against.rate, quote.rate)
-		return `${sentenceOf(rate, base.value, change)}${change.percent ? ` (${formatSigned(change.percent)} %)` : ''}`
-	})
-	const rates = [base.value, ...others.value].flatMap((rate) => {
-		const quote = quoteOf(rate)
-		return quote
-			? {
-					name: rate.name,
-					value: `${formatRate(quote.rate)} Bs`,
-					validity: validityOf(pairOf(rate), period.value, isOfficial(rate)),
-					conversion: `${formatQuantity(quantity.value)} = ${formatMoney(quote.rate.times(quantity.value))} Bs`,
-				}
-			: []
-	})
-	return lines.length ? { lines, rates } : null
+	const lines = compared.map(({ entry, quote }) => sentenceWithPercent(entry, compareRates(against.rate, quote.rate)))
+	if (mode.value === 'pair') {
+		const { entry, quote } = compared[0]!
+		lines.push(...[
+			equivalenceOf(quantity.value, entry, quote, base.value, against),
+			equivalenceOf(quantity.value, base.value, against, entry, quote),
+		].filter(line => line !== null))
+	}
+	if (mode.value === 'all') {
+		const worth = compared.map(({ entry, quote }) => `${entry.name}: ${convertedText(quantity.value, base.value, against, entry, quote)}`)
+		lines.push('', `${formatQuantity(quantity.value)} ${base.value.symbol} (${base.value.name}) = ${formatMoney(against.rate.times(quantity.value))} Bs`, ...worth)
+	}
+	return {
+		lines,
+		rates: [{ entry: base.value, quote: against }, ...compared].map(({ entry, quote }) => ({
+			name: entry.name,
+			value: `${formatRate(quote.rate)} Bs`,
+			validity: validityOf(pairOf(entry), period.value, isOfficial(entry)),
+			conversion: mode.value === 'pair' ? `${formatQuantity(quantity.value)} ${entry.symbol} = ${formatMoney(quote.rate.times(quantity.value))} Bs` : undefined,
+		})),
+	}
 })
 
 // --- Title, always with the rates in force ----------------------------------------
@@ -130,40 +134,32 @@ usePageSeo({
 			<RefreshButton :loading="status === 'pending'" @refresh="refresh()" />
 		</div>
 
-		<div class="flex flex-col gap-1">
-			<div class="flex flex-wrap items-stretch gap-2">
-				<CurrencyPicker v-model="baseKey" :label="$t('comparison.against')" :options="options" />
-				<UInput
-					v-model="quantityText"
-					size="lg"
-					inputmode="decimal"
-					autocomplete="off"
-					:aria-label="$t('comparison.quantity')"
-					:aria-invalid="parsed === undefined"
-					aria-describedby="quantity-hint"
-					:color="parsed === undefined ? 'error' : 'primary'"
-					:highlight="parsed === undefined"
-					class="min-w-32 flex-1 sm:max-w-56"
-					:ui="{ base: 'tabular min-h-11 ps-22 text-right text-base' }"
-					@blur="restoreQuantity"
-				>
-					<template #leading>
-						<span class="text-xs text-muted">{{ $t('comparison.quantity') }}</span>
-					</template>
-				</UInput>
-			</div>
-			<p id="quantity-hint" class="text-xs" :class="parsed === undefined ? 'text-error' : 'text-muted'" role="status">
-				{{ $t(parsed === undefined ? 'conversion.invalid' : 'comparison.quantityHint') }}
-			</p>
-			<p v-if="baseQuote" class="text-xs" :class="period === 'next' && pairOf(base).next ? 'font-semibold text-next-text' : 'text-muted'">
-				{{ base.name }} · {{ validityLine(pairOf(base), period, isOfficial(base)) }}
-			</p>
-		</div>
+		<SegmentedControl
+			v-model="mode"
+			class="sm:self-start"
+			:label="$t('comparison.mode')"
+			:options="[
+				{ value: 'pair', label: $t('comparison.two') },
+				{ value: 'all', label: $t('comparison.allOfThem') },
+			]"
+		/>
 
-		<div v-if="baseQuote" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+		<div v-if="mode === 'pair'" ref="pairView" tabindex="-1" class="flex flex-col gap-3 outline-none">
+			<!-- On phones, one above the other: side by side, the names would be cut. -->
+			<div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+				<CurrencyPicker :model-value="pair.rate" :label="$t('comparison.compare')" :options="options" wide @update:model-value="choose('rate', $event)" />
+				<UButton
+					icon="i-lucide-arrow-up-down"
+					color="neutral"
+					variant="outline"
+					class="row-span-2 size-11 justify-center sm:row-span-1 sm:rotate-90"
+					:aria-label="$t('comparison.swap')"
+					@click="choose('rate', pair.base)"
+				/>
+				<CurrencyPicker :model-value="pair.base" :label="$t('comparison.against')" :options="options" wide @update:model-value="choose('base', $event)" />
+			</div>
 			<ComparisonCard
-				v-for="rate in others"
-				:key="keyOf(rate)"
+				v-if="baseQuote"
 				:rate="rate"
 				:pair="pairOf(rate)"
 				:base="base"
@@ -171,10 +167,21 @@ usePageSeo({
 				:quantity="quantity"
 				:period="period"
 				:official="isOfficial(rate)"
-			/>
+				:base-official="isOfficial(base)"
+			>
+				<QuantityInput v-model="quantity" class="sm:max-w-56" />
+			</ComparisonCard>
 		</div>
+
+		<template v-else>
+			<div class="grid gap-2 sm:grid-cols-2">
+				<CurrencyPicker :model-value="pair.base" :label="$t('comparison.allAgainst')" :options="options" wide @update:model-value="choose('base', $event)" />
+				<QuantityInput v-model="quantity" />
+			</div>
+			<ComparisonList v-if="baseQuote" :quantity="quantity" :rates="others" :base="base" :base-quote="baseQuote" :period="period" @choose="openPair" />
+		</template>
 		<UAlert
-			v-else-if="status !== 'pending'"
+			v-if="!baseQuote && status !== 'pending'"
 			color="warning"
 			variant="subtle"
 			icon="i-lucide-cloud-off"

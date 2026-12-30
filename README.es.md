@@ -67,7 +67,7 @@ Publicar un **Release** de GitHub corre la CI y luego sube la imagen al registry
 | `DOCKER_HUB_USERNAME` | variable | — | Usuario del registry |
 | `DOCKER_HUB_TOKEN` | secret | — | Token de acceso al registry |
 
-Los tags siguen el esquema de la API: siempre `<tag del release>-alpine` (p. ej. `0.0.001-alpine`), más `alpine` en los releases que no son prerelease. El workflow falla si el registry no está configurado. Los PR que tocan el `Dockerfile` o las dependencias construyen la imagen sin subirla (`docker.yaml`).
+Los tags siguen el esquema de la API: siempre `<tag del release>-alpine` (p. ej. `0.0.001-alpine`), más `alpine` y `latest` en los releases que no son prerelease. El workflow falla si el registry no está configurado. Los PR que tocan el `Dockerfile` o las dependencias construyen la imagen sin subirla (`docker.yaml`).
 
 ```bash
 gh release create 0.0.001 --generate-notes        # dispara publish.yaml

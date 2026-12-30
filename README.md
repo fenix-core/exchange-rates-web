@@ -67,7 +67,7 @@ Publishing a GitHub **Release** runs CI and then pushes the image to the configu
 | `DOCKER_HUB_USERNAME` | variable | — | Registry user |
 | `DOCKER_HUB_TOKEN` | secret | — | Registry access token |
 
-Tags follow the API scheme: `<release tag>-alpine` (e.g. `0.0.001-alpine`) always, plus `alpine` for non-prerelease releases. The workflow fails if the registry is not configured. PRs touching the `Dockerfile` or dependencies build the image without pushing (`docker.yaml`).
+Tags follow the API scheme: `<release tag>-alpine` (e.g. `0.0.001-alpine`) always, plus `alpine` and `latest` for non-prerelease releases. The workflow fails if the registry is not configured. PRs touching the `Dockerfile` or dependencies build the image without pushing (`docker.yaml`).
 
 ```bash
 gh release create 0.0.001 --generate-notes        # triggers publish.yaml

@@ -1,19 +1,9 @@
 name: Docker Build Check
 
 # Builds the image without pushing when the Dockerfile or the dependency set
-# changes, so a broken image is caught before a release. On main it also warms
-# the layer cache that publish.yaml reuses.
+# changes, so a broken image is caught before a release. Pull requests only:
+# main would repeat the same build.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - Dockerfile
-      - .dockerignore
-      - package.json
-      - pnpm-lock.yaml
-      - .nvmrc
-      - .github/workflows/docker.yaml
   pull_request:
     branches:
       - main

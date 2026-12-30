@@ -9,7 +9,7 @@ name: Docker Build & Publish on Release
 #   DOCKER_HUB_TOKEN       registry access token    (secret)
 #
 # Tags (Alpine image, same scheme as the API): `<release tag>-alpine` always,
-# `alpine` only for non-prerelease releases.
+# `alpine` and `latest` only for non-prerelease releases.
 
 on:
   release:
@@ -79,6 +79,7 @@ jobs:
           tags: |
             type=ref,event=tag,suffix=-alpine
             type=raw,value=alpine,enable=${{ !github.event.release.prerelease }}
+            type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
 
       # linux/amd64 covers the Contabo VPS and Docker Desktop. Add
       # `linux/arm64` here (same job, multi-arch manifest) if ARM hosts appear.

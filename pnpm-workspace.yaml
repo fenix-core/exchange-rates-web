@@ -3,3 +3,10 @@ allowBuilds:
   '@parcel/watcher': true
   esbuild: true
   vue-demi: true
+
+# Patched versions of build-only packages whose parents still pin a vulnerable range.
+# Remove each one when its parent (named on the left) accepts the patched version.
+overrides:
+  '@mapbox/node-pre-gyp>tar': ^8.1.6
+  'readdir-glob@3>minimatch': ^11.0.8
+  'listhen>node-forge': ^1.5.0

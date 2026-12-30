@@ -11,6 +11,8 @@ RUN pnpm build
 
 # Nitro output is self-contained: no node_modules in the runtime image.
 FROM node:26.15.1-alpine3.25
+# The server only needs node; npm brings its own dependencies, with their advisories.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ARG BUILD_VERSION=0.0.1-dev
 ARG BUILD_DATE=
 LABEL org.opencontainers.image.title="exchange-rates-web" \

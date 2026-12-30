@@ -3,7 +3,7 @@ import type { ApiHistoryItem } from '../shared/types/api'
 import { addMonths, isDay, isRangeAllowed, monthOf } from '../shared/utils/days'
 import { publicationMonths, selectRange } from '../server/utils/history-range'
 import { parseSelection, selectionQuery } from '../app/utils/date-query'
-import { formatFullDay } from '../app/utils/dates'
+import { capitalize, formatFullDay } from '../app/utils/dates'
 import { Decimal } from '../app/utils/decimal'
 import { changeOf, crossRates, datedRates, nextOn, quickRange, rangesOf, resultOn, resultsBetween } from '../app/utils/rate-history'
 import type { Quote, QuotePair } from '../app/utils/validity'
@@ -124,6 +124,10 @@ describe('what is asked for', () => {
 
 	it('shortcuts have the right ends', () => {
 		expect(quickRange('last7', TODAY)).toEqual({ from: '2026-12-22', to: TODAY })
+		expect(quickRange('thisWeek', TODAY)).toEqual({ from: TODAY, to: TODAY })
+		expect(quickRange('thisWeek', '2027-01-03')).toEqual({ from: TODAY, to: '2027-01-03' })
+		expect(quickRange('previousWeek', '2027-01-03')).toEqual({ from: '2026-12-21', to: '2026-12-27' })
+		expect(quickRange('previousWeek', TODAY)).toEqual({ from: '2026-12-21', to: '2026-12-27' })
 		expect(quickRange('previousMonth', '2027-01-01')).toEqual({ from: '2026-12-01', to: '2026-12-31' })
 		expect(quickRange('previousMonth', '2026-03-31')).toEqual({ from: '2026-02-01', to: '2026-02-28' })
 		for (const today of ['2026-05-01', '2026-04-30', '2027-01-01', '2028-02-29']) {
@@ -147,6 +151,7 @@ describe('what is asked for', () => {
 
 	it('writes the day with its year', () => {
 		expect(formatFullDay(TODAY, 'es')).toBe('lunes 28/12/2026')
+		expect(capitalize(formatFullDay(TODAY, 'es'))).toBe('Lunes 28/12/2026')
 		expect(formatFullDay(TODAY, 'en')).toBe('Monday, Dec 28, 2026')
 	})
 })

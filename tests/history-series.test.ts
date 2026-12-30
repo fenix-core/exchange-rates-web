@@ -76,6 +76,9 @@ describe('chart', () => {
 	it('labels both ends of the time axis', () => {
 		expect(dayTicks('2026-12-01', TODAY, 4)).toEqual(['2026-12-01', '2026-12-10', '2026-12-19', TODAY])
 		expect(dayTicks(TODAY, TODAY, 4)).toEqual([TODAY])
+		// A week: every day, or evenly spaced ones.
+		expect(dayTicks('2026-12-21', '2026-12-27', 7)).toHaveLength(7)
+		expect(dayTicks('2026-12-21', '2026-12-27', 6)).toEqual(['2026-12-21', '2026-12-23', '2026-12-25', '2026-12-27'])
 		expect([formatShortDay(TODAY, 'es'), formatShortDay('2026-12-05', 'en')]).toEqual(['28/12', 'Dec 5'])
 	})
 })

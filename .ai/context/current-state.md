@@ -1,6 +1,6 @@
 # Estado actual
 
-Última actualización: **2026-12-28** (Historial, posterior al release `0.0.008`). El despliegue se sigue en el [hub](https://github.com/fenix-core/exchange-rates-stack/blob/main/.ai/context/current-state.md).
+Última actualización: **2026-12-29** (accesos de Fechas e Historial, posterior al release `0.0.009`). El despliegue se sigue en el [hub](https://github.com/fenix-core/exchange-rates-stack/blob/main/.ai/context/current-state.md).
 
 ## Páginas
 

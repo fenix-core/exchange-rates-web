@@ -31,12 +31,16 @@ Pantallas y reglas: [spec 07 de la app](https://github.com/fenix-core/exchange-r
 - Sin tasa propia ese día: "Rige la del…" para el BCV y el peso colombiano, y "Sin lectura ese día: última del…" para USDT y Promedio.
 - En el calendario van en gris los días sin tasa propia; se pueden elegir. La próxima, en naranja y subrayada.
 - "Próxima tasa" solo aparece si empieza otro día.
+- **Accesos de pago:** en "Un día" y "Varios días", 1ero, Quincena (día 15) y Último, del mes que muestra el calendario. En "Varios días" agregan o quitan ese día. Los que aún no llegan salen desactivados (Edwin, 2026-12-29).
+- El aviso "Rige la del…" va junto a la fecha y con otro tono, para que la tarjeta no cambie de altura. En el teléfono, con la fecha corta.
+- Una fecha que empieza una línea lleva mayúscula inicial (`Viernes 11/12/2026`, `Diciembre de 2026`); dentro de una frase, no.
 
 ## Página Historial (W2.2)
 
 `/ve/historial`, en inglés `/en/ve/history`.
 
-- **Rango:** accesos directos (7, 30 y 90 días, este mes, mes anterior) o fechas libres en el calendario, hasta 3 meses.
+- **Rango:** accesos directos (7, 30 y 90 días, esta semana, semana anterior, este mes, mes anterior; los mismos que en el rango de Consultar fecha) o fechas libres en el calendario, hasta 3 meses.
+- Las semanas van de lunes a domingo, y la actual llega hasta hoy (Edwin, 2026-12-29). En el teléfono, los accesos van en una sola fila que se desliza.
 - **Series:** hasta tres entre Dólar BCV, Euro BCV, USDT y Promedio. De inicio, Dólar y Euro BCV: las lecturas de USDT y Promedio empiezan el 2026-12-28. Las otras divisas se ven solas, porque su escala es otra. No hay "Editar monedas": se eligen ahí mismo y van en la dirección.
 - **Agrupación:** Día por defecto; Semana (de lunes a domingo) y Mes se representan por su última tasa, según el día en que empieza a regir.
 - **Resumen:** del primer al último punto del período, con mínimo y máximo. En la tabla y en la guía de la gráfica, cada variación es frente a la tasa anterior, también la primera del período; con varias tasas, en el teléfono solo está en la guía.

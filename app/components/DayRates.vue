@@ -3,14 +3,14 @@
 defineProps<{ day: string, rows: DayRate[] }>()
 const code = defineModel<string>({ required: true })
 
-const { formatFullDay } = useLocalDates()
+const { formatDayTitle } = useLocalDates()
 </script>
 
 <template>
 	<UCard as="section" :aria-label="$t('dates.allRates')" :ui="{ body: 'p-2 sm:p-2' }">
 		<h2 class="px-2 pt-2 pb-1 font-semibold">
 			{{ $t('dates.allRates') }}
-			<span class="block text-xs font-normal text-muted">{{ formatFullDay(day) }}</span>
+			<span class="block text-xs font-normal text-muted">{{ formatDayTitle(day) }}</span>
 		</h2>
 		<ul>
 			<li v-for="row in rows" :key="row.code">

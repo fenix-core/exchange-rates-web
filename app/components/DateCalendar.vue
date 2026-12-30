@@ -16,9 +16,24 @@ const range = defineModel<DayRange>('range', { required: true })
 /** Any day of the month on screen. */
 const month = defineModel<string>('month', { required: true })
 
+// With several days, the calendar jumps to the last one whenever they change.
+// Bring it back to the month being looked at: more of its days may follow. It
+// keeps its own month, so the jump has to be followed before it is undone.
+const jump = shallowRef<DateValue | null>(null)
+let isUpdatingDays = false
+watch(days, () => (isUpdatingDays = true), { flush: 'sync' })
+watch(days, () => (isUpdatingDays = false), { flush: 'post' })
+
 const placeholder = computed({
-	get: () => parseDate(month.value),
-	set: (value: DateValue) => (month.value = dayOf(value)),
+	get: () => jump.value ?? parseDate(month.value),
+	set: (value: DateValue) => {
+		if (props.mode === 'days' && isUpdatingDays) {
+			jump.value = value
+			nextTick(() => (jump.value = null))
+		} else {
+			month.value = dayOf(value)
+		}
+	},
 })
 const lastDay = computed(() => (props.mode !== 'range' && props.nextDay && props.nextDay > props.today ? props.nextDay : props.today))
 
@@ -81,7 +96,7 @@ const common = computed(() => ({
 	yearControls: false,
 	maxValue: parseDate(lastDay.value),
 	isDateDisabled: isDisabled,
-	ui: { root: 'w-full max-w-sm', cellTrigger: 'size-11 text-sm', heading: 'text-base font-semibold first-letter:uppercase' },
+	ui: { root: 'w-full max-w-sm', cellTrigger: 'size-11 text-sm', heading: 'text-base font-semibold [&_[data-slot=label]]:first-letter:uppercase' },
 }))
 </script>
 

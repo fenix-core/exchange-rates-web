@@ -37,6 +37,12 @@ export function monthOf(day: string): DayRange {
 	return { from, to: addDays(addMonths(from, 1), -1) }
 }
 
+/** Monday and Sunday of the week of `day`. */
+export function weekOf(day: string): DayRange {
+	const from = addDays(day, -((new Date(day).getUTCDay() + 6) % 7))
+	return { from, to: addDays(from, 6) }
+}
+
 export function isRangeAllowed({ from, to }: DayRange, today: string): boolean {
 	return from <= to && to <= today && to <= addMonths(from, MAX_RANGE_MONTHS)
 }

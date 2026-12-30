@@ -15,7 +15,7 @@ export interface ChartSeries {
 /** Lines in bolivars. The same data is in the table of the page. */
 const props = defineProps<{ series: ChartSeries[], range: DayRange, label: string }>()
 
-const { formatFullDay, formatShortDay } = useLocalDates()
+const { formatDayTitle, formatShortDay } = useLocalDates()
 
 // Drawn in the browser, at its real width; the space is kept from the start.
 const HEIGHT = 260
@@ -56,7 +56,7 @@ const drawn = computed(() => {
 		x,
 		y,
 		ticks: ticks.map(tick => ({ ...tick, y: y(tick.value) })),
-		days: dayTicks(props.range.from, props.range.to, Math.max(2, Math.min(6, Math.floor((right - left) / 90) + 1))),
+		days: dayTicks(props.range.from, props.range.to, Math.max(2, Math.min(7, Math.floor((right - left) / 90) + 1))),
 		lines: lines.map((line, index) => ({ ...line, labelY: labels[index]! })),
 	}
 })
@@ -159,7 +159,7 @@ function step(event: KeyboardEvent) {
 		>
 			<template v-if="guide">
 				<p class="text-muted">
-					{{ formatFullDay(guide.day) }}
+					{{ formatDayTitle(guide.day) }}
 				</p>
 				<div v-for="value in guide.values" :key="value.code" class="sm:flex sm:items-center sm:justify-between sm:gap-3">
 					<p class="flex items-center gap-2">

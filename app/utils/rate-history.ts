@@ -2,7 +2,7 @@
 // file with its tests. The current time is always a parameter.
 
 import type { HistoryReading } from '#shared/types/api'
-import { addDays, addMonths, monthOf, type DayRange } from '../../shared/utils/days'
+import { addDays, addMonths, monthOf, weekOf, type DayRange } from '../../shared/utils/days'
 import { dayKey, parseInstant } from './dates'
 import { toDecimal, type Decimal } from './decimal'
 import { compareRates } from './comparison'
@@ -91,13 +91,15 @@ export function rangesOf(days: string[]): DayRange[] {
 	return [...byMonth.values()]
 }
 
-export type QuickRange = 'last7' | 'last30' | 'last90' | 'thisMonth' | 'previousMonth'
+export type QuickRange = 'last7' | 'last30' | 'last90' | 'thisWeek' | 'previousWeek' | 'thisMonth' | 'previousMonth'
 
 export function quickRange(name: QuickRange, today: string): DayRange {
 	switch (name) {
 		case 'last7': return { from: addDays(today, -6), to: today }
 		case 'last30': return { from: addDays(today, -29), to: today }
 		case 'last90': return { from: addDays(today, -89), to: today }
+		case 'thisWeek': return { from: weekOf(today).from, to: today }
+		case 'previousWeek': return weekOf(addDays(today, -7))
 		case 'thisMonth': return { from: monthOf(today).from, to: today }
 		case 'previousMonth': return monthOf(addMonths(today, -1))
 	}

@@ -63,6 +63,11 @@ export function formatFullDay(day: string, locale: AppLocale): string {
 	return `${formatDay(Date.parse(`${day}T12:00:00-04:00`), locale)}${locale === 'en' ? ', ' : '/'}${day.slice(0, 4)}`
 }
 
+/** For a date that starts a line: Spanish writes days and months in lowercase. */
+export function capitalize(text: string): string {
+	return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 /** `27/12 · 15:20`, `Dec 27 · 15:20` */
 export function formatDayTime(instant: number, locale: AppLocale): string {
 	const parts = partsOf(instant)

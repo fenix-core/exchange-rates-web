@@ -12,8 +12,11 @@ export interface ChartSeries {
 	points: HistoryPoint[]
 }
 
-/** Lines in bolivars. The same data is in the table of the page. */
-const props = defineProps<{ series: ChartSeries[], range: DayRange, label: string }>()
+/**
+ * Lines in bolivars or, for rates of very different sizes, in how much each one
+ * has changed since its first point. The same data is in the table of the page.
+ */
+const props = defineProps<{ series: ChartSeries[], range: DayRange, label: string, isRelative?: boolean }>()
 
 const { formatDayTitle, formatShortDay } = useLocalDates()
 
@@ -31,28 +34,39 @@ onMounted(() => {
 	onBeforeUnmount(() => observer.disconnect())
 })
 
+/** Where a rate goes on the axis. */
+function valueOf(rate: Decimal, [first]: HistoryPoint[]): number {
+	return Number(props.isRelative ? compareRates(first!.rate, rate).percent ?? 0 : rate)
+}
+
 const drawn = computed(() => {
 	const visible = props.series.filter(({ points }) => points.length)
 	if (!width.value || !visible.length) {
 		return null
 	}
-	const scale = valueScale(visible.flatMap(({ points }) => points.map(({ rate }) => Number(rate))))
-	const ticks = scale.ticks.map(value => ({ value, text: formatAmount(new Decimal(value.toFixed(scale.decimals)), scale.decimals) }))
+	const scale = valueScale(visible.flatMap(({ points }) => points.map(({ rate }) => valueOf(rate, points))))
+	const ticks = scale.ticks.map(value => ({ value, text: props.isRelative
+		? `${formatSigned(new Decimal(value.toFixed(scale.decimals)), scale.decimals)} %`
+		: formatAmount(new Decimal(value.toFixed(scale.decimals)), scale.decimals) }))
 	const left = Math.max(...ticks.map(({ text }) => text.length)) * 6.5 + 10
-	const right = width.value - Math.max(...visible.map(({ name }) => name.length)) * 6.6 - 16
+	const besideNames = width.value - Math.max(...visible.map(({ name }) => name.length)) * 6.6 - 16
+	// Long names would leave no room for the lines on a phone: the legend has them.
+	const hasNames = besideNames - left > width.value * 0.45
+	const right = hasNames ? besideNames : width.value - 18
 	const start = Date.parse(props.range.from)
 	const span = Date.parse(props.range.to) - start || 1
 	const x = (day: string) => left + ((Date.parse(day) - start) / span) * (right - left)
 	const y = (value: number) => BOTTOM - ((value - scale.low) / (scale.high - scale.low)) * (BOTTOM - TOP)
 
 	const lines = visible.map(({ points, ...entry }) => {
-		const spots = points.map(({ day, rate }) => ({ day, x: x(day), y: y(Number(rate)) }))
+		const spots = points.map(({ day, rate }) => ({ day, x: x(day), y: y(valueOf(rate, points)) }))
 		return { ...entry, path: spots.map((spot, index) => `${index ? 'L' : 'M'}${spot.x.toFixed(1)} ${spot.y.toFixed(1)}`).join(''), end: spots.at(-1)! }
 	})
 	const labels = spreadLabels(lines.map(({ end }) => end.y), LABEL_GAP, TOP, BOTTOM)
 	return {
 		left,
 		right,
+		hasNames,
 		x,
 		y,
 		ticks: ticks.map(tick => ({ ...tick, y: y(tick.value) })),
@@ -79,7 +93,7 @@ const guide = computed(() => {
 		onLeft: x > width.value / 2,
 		values: props.series.map(({ code, name, color, isDerived, points }) => {
 			const found = rateOn(points, day)
-			return { code, name, color, isDerived, text: found ? `${formatRate(found.rate)} Bs` : '—', change: points.find(point => point.day === day)?.change ?? null, y: found ? drawn.value!.y(Number(found.rate)) : null }
+			return { code, name, color, isDerived, text: found ? `${formatRate(found.rate)} Bs` : '—', change: points.find(point => point.day === day)?.change ?? null, y: found ? drawn.value!.y(valueOf(found.rate, points)) : null }
 		}),
 	}
 })
@@ -141,9 +155,9 @@ function step(event: KeyboardEvent) {
 					:stroke-dasharray="line.isDerived ? '5 5' : undefined"
 				/>
 				<!-- Ties the name to its line when they are apart. -->
-				<line v-if="Math.abs(line.labelY - line.end.y) > 3 || drawn.right - line.end.x > 12" :x1="line.end.x + 5" :y1="line.end.y" :x2="drawn.right + 9" :y2="line.labelY" stroke="var(--ui-border-accented)" />
+				<line v-if="drawn.hasNames && (Math.abs(line.labelY - line.end.y) > 3 || drawn.right - line.end.x > 12)" :x1="line.end.x + 5" :y1="line.end.y" :x2="drawn.right + 9" :y2="line.labelY" stroke="var(--ui-border-accented)" />
 				<circle :cx="line.end.x" :cy="line.end.y" r="4" :fill="`var(${line.color})`" stroke="var(--ui-bg)" stroke-width="2" />
-				<text class="fill-(--ui-text) font-semibold" :x="drawn.right + 11" :y="line.labelY + 4">{{ line.name }}</text>
+				<text v-if="drawn.hasNames" class="fill-(--ui-text) font-semibold" :x="drawn.right + 11" :y="line.labelY + 4">{{ line.name }}</text>
 			</g>
 			<template v-if="guide">
 				<template v-for="value in guide.values" :key="value.code">

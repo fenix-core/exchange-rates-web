@@ -19,9 +19,9 @@ const today = computed(() => dayKey(clock.value))
 
 // --- What is shown, also in the address --------------------------------------------
 
-const comparable = country.featured.map(codeOf)
-const others = computed(() => options.value.filter(({ code }) => !comparable.includes(code)))
-const initial = parseHistoryView(route.query, today.value, rates.map(codeOf), comparable, comparable.slice(0, 2))
+const known = rates.map(codeOf)
+const featured = country.featured.map(codeOf)
+const initial = parseHistoryView(route.query, today.value, known, featured.slice(0, 2))
 const codes = ref(initial.codes)
 const chosenRange = ref(initial.range)
 const grouping = ref(initial.grouping)
@@ -30,14 +30,20 @@ const range = computed<DayRange>(() => (typeof chosenRange.value === 'string' ? 
 const query = computed(() => historyViewQuery({ codes: codes.value, range: chosenRange.value, grouping: grouping.value }))
 watch(query, value => router.replace({ query: value }))
 
-const otherShown = computed(() => others.value.find(({ code }) => codes.value.includes(code)))
+/** With a button of their own: the featured ones, and the others once chosen. */
+const listed = ref([...new Set([...featured, ...initial.codes])])
+const buttons = computed(() => rates.filter(rate => listed.value.includes(codeOf(rate))))
+const others = computed(() => options.value.filter(({ code }) => !listed.value.includes(code)))
 
 function toggle(code: string) {
-	const changed = toggleCode(codes.value, code, comparable)
+	const changed = toggleCode(codes.value, code, known)
 	if (changed === codes.value && !codes.value.includes(code)) {
 		toast.add({ id: 'series', title: t('history.tooMany', { max: MAX_SERIES }), icon: 'i-lucide-info' })
 	}
 	codes.value = changed
+	if (changed.includes(code) && !listed.value.includes(code)) {
+		listed.value.push(code)
+	}
 }
 
 const RANGES = computed(() => [
@@ -85,6 +91,7 @@ function read() {
 				symbol: rate.icon ?? rate.symbol,
 				color: rate.color,
 				unit: unitText(rate),
+				isPerSeveral: Boolean(rate.per),
 				isDerived: kindOf(rate) === 'average',
 				points,
 				summary: summarize(points),
@@ -96,6 +103,8 @@ function read() {
 /** While something else loads, what was on screen stays. */
 const view = computed<ReturnType<typeof read>>(previous => (isPending.value && previous ? previous : read()))
 const hasPoints = computed(() => view.value.series.some(({ points }) => points.length))
+/** Rates of other sizes would be flat lines on an axis in bolivars. */
+const isRelative = computed(() => view.value.series.length > 1 && view.value.series.some(({ code }) => !featured.includes(code)))
 /** Names of the rates whose data starts within the period, by that day. */
 const starts = computed(() => {
 	const byDay = new Map<string, string[]>()
@@ -159,7 +168,7 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 				{{ $t('history.series', { max: MAX_SERIES }) }}
 			</p>
 			<button
-				v-for="rate in country.featured"
+				v-for="rate in buttons"
 				:key="codeOf(rate)"
 				type="button"
 				class="flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-11"
@@ -177,13 +186,12 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 				</span>
 				{{ rate.name }}
 			</button>
-			<CurrencyPopover :label="$t('rates.others')" :options="others" :selected="otherShown?.code" @choose="codes = [$event]">
+			<CurrencyPopover v-if="others.length" :label="$t('rates.others')" :options="others" @choose="toggle">
 				<button
 					type="button"
-					class="flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-11"
-					:class="otherShown ? 'border-primary bg-primary/10 font-semibold' : 'border-default text-toned'"
+					class="flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-default px-3 text-sm text-toned focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-11"
 				>
-					{{ otherShown?.name ?? $t('rates.others') }}
+					{{ $t('rates.others') }}
 					<UIcon name="i-lucide-chevron-down" class="size-4" />
 				</button>
 			</CurrencyPopover>
@@ -294,13 +302,13 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 				</dl>
 			</div>
 
-			<HistoryChart v-if="hasPoints" :series="view.series" :range="view.range" :label="$t('history.chartLabel', { rates: view.series.map(({ name }) => name).join(', ') })" />
+			<HistoryChart v-if="hasPoints" :series="view.series" :range="view.range" :is-relative="isRelative" :label="$t(isRelative ? 'history.chartLabelRelative' : 'history.chartLabel', { rates: view.series.map(({ name }) => name).join(', ') })" />
 			<USkeleton v-else-if="isPending" class="h-65 w-full" />
 
 			<ul v-if="hasPoints" class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs" :aria-label="$t('history.legend')">
 				<li v-for="entry in view.series" :key="entry.code" class="flex items-center gap-2">
 					<span class="w-5 border-t-3" :class="{ 'border-dashed': entry.isDerived }" :style="{ borderColor: `var(${entry.color})` }" aria-hidden="true" />
-					{{ entry.name }}
+					<span>{{ entry.name }} <span v-if="entry.isPerSeveral" class="text-muted">({{ entry.unit }})</span></span>
 				</li>
 			</ul>
 
@@ -309,7 +317,7 @@ usePageSeo({ title: () => t('history.title'), description: () => t('history.desc
 					{{ starts.join(' ') }}
 				</p>
 				<p>
-					{{ $t('history.note') }} {{ grouping === 'day' ? '' : $t('history.groupNote') }}
+					{{ $t(isRelative ? 'history.noteRelative' : 'history.note') }} {{ grouping === 'day' ? '' : $t('history.groupNote') }}
 				</p>
 			</div>
 		</UCard>

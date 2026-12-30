@@ -23,7 +23,8 @@ defineProps<{
 			</span>
 		</button>
 		<template #content>
-			<div class="flex max-w-[min(20rem,calc(100vw-1.5rem))] flex-col gap-2 p-4 text-sm">
+			<!-- Never larger than the room there is: a long text slides. -->
+			<div class="flex max-h-(--reka-popover-content-available-height) max-w-[min(20rem,var(--reka-popover-content-available-width))] flex-col gap-2 overflow-y-auto p-4 text-sm">
 				<slot />
 			</div>
 		</template>

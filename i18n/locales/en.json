@@ -111,6 +111,7 @@
 		"mmv": "highest-value currency (MMV, Moneda de Mayor Valor)",
 		"tcmmv": "exchange rate of the highest-value currency (TCMMV, Tipo de Cambio de la Moneda de Mayor Valor)",
 		"use": "It is the reference for payments to the State, such as municipal and state taxes and tax fines. They are paid in bolivars.",
+		"taxUnit": "From Dec 31, 2026 to Dec 31, 2028, the tax unit (UT, Unidad Tributaria) is worth the same (Gaceta Oficial 7.120 Extraordinario).",
 		"today": "Today it is {article}, at {rate} Bs.",
 		"next": "On {day} it will be {article}, at {rate} Bs.",
 		"note": "It is worked out each time and the currency can change. This site does not calculate taxes or fines."

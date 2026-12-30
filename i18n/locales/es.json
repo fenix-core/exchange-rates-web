@@ -111,6 +111,7 @@
 		"mmv": "Moneda de Mayor Valor (MMV)",
 		"tcmmv": "Tipo de Cambio de la Moneda de Mayor Valor (TCMMV)",
 		"use": "Sirve de referencia para pagos al Estado, como los tributos de alcaldías y gobernaciones y las multas tributarias. Se pagan en bolívares.",
+		"taxUnit": "Del 31/12/2026 al 31/12/2028, la Unidad Tributaria (UT) vale lo mismo (Gaceta Oficial 7.120 Extraordinario).",
 		"today": "Hoy es {article}, con {rate} Bs.",
 		"next": "El {day} será {article}, con {rate} Bs.",
 		"note": "Se calcula cada vez y puede cambiar de moneda. Este sitio no calcula tributos ni multas."

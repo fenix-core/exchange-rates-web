@@ -90,8 +90,7 @@ La moneda del BCV con la tasa más alta de las cinco lleva la etiqueta "Mayor va
 El texto, las normas y las fuentes están en el [spec 01 de la app](https://github.com/fenix-core/exchange-rates-app/blob/main/.ai/specs/01-domain-rules.md). Para la etiqueta y para `/ve/acerca-de-las-tasas`:
 
 - La MMV es referencia para pagos al Estado: tributos de alcaldías y gobernaciones, y multas tributarias (Edwin, 2026-12-27). No se afirma que todos los impuestos la usen: no consta para el IVA ni el ISLR.
-- MMV y Unidad Tributaria no son lo mismo. No se escribe que equivalen hasta leer la reforma de 2026 en Gaceta Oficial.
-- La reforma salió en la Gaceta Oficial Extraordinaria 7.120 (28/12/2026), según la prensa. Falta leer el texto oficial.
+- La Unidad Tributaria vale lo mismo que la MMV **del 31/12/2026 al 31/12/2028**, según la Gaceta Oficial 7.120 Extraordinario del 28/12/2026 (leída el 2026-12-29). Se escribe siempre con las dos fechas y la fuente. En 2029 hay que quitar la frase.
 - El sitio no calcula tributos ni multas, y lo dice.
 
 ### Números

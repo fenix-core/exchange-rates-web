@@ -14,7 +14,7 @@ describe('parseCalculatorState', () => {
 	})
 
 	it('restores its own format', () => {
-		const state = { ...defaults, expression: '3 × 25$', currency: 'EUR', format: { separator: 'point', decimals: 4 } as const, recents: ['1$', '2€'], showsOthers: true }
+		const state = { ...defaults, expression: '3 × 25$', currency: 'EUR', format: { separator: 'point', decimals: 4 } as const, recents: ['1$', '2€'], showsOthers: true, systemKeyboard: true }
 		expect(parseCalculatorState(serializeCalculatorState(state), country)).toEqual(state)
 	})
 
@@ -26,7 +26,7 @@ describe('parseCalculatorState', () => {
 		expect(read('{"version":2,"showsOthers":true}')).toBe(true)
 	})
 
-	it.each([null, '', 'null', '{', '[]', '7', '{"format":{"separator":1,"decimals":3}}', '{"currency":"XXX","recents":[1,null],"dollarProvider":{},"format":null,"expression":5,"showsOthers":"yes"}'])('falls back to defaults on %s', (raw) => {
+	it.each([null, '', 'null', '{', '[]', '7', '{"format":{"separator":1,"decimals":3}}', '{"currency":"XXX","recents":[1,null],"dollarProvider":{},"format":null,"expression":5,"showsOthers":"yes","systemKeyboard":"yes"}'])('falls back to defaults on %s', (raw) => {
 		expect(parseCalculatorState(raw, country)).toEqual(defaults)
 	})
 })

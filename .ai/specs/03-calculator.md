@@ -25,11 +25,12 @@ Construida el 2026-12-27. Compartir ([spec 02](02-portal.md#compartir-y-mi-tasa-
 ## Teclado
 
 - La lógica va en `app/utils/expression-input.ts`: función pura que recibe texto, selección y tecla, y devuelve texto y cursor. Sin Vue ni DOM, para portarla con sus casos.
-- **Teléfono:** teclado propio e `inputmode="none"`, para que no se abra el del sistema ni con el foco en la operación.
+- **Teléfono:** teclado propio e `inputmode="none"`, para que no se abra el del sistema ni con el foco en la operación. Al abrir la página, el cursor ya está en la operación, para ver dónde se escribe (Edwin, 2026-12-31).
+- **"Usar el teclado del teléfono":** interruptor al pie, solo en pantallas táctiles, apagado por defecto y recordado (Edwin, 2026-12-31). Encendido, tocar la operación abre el teclado del sistema, con letras. Las teclas propias siguen disponibles y no lo abren. La app debe decidir si lo lleva también.
 - **Foco:** pulsar una tecla con ratón o dedo deja el cursor en la operación, para seguir escribiendo; con Enter o Espacio, el foco se queda en la tecla. Escribir sin ningún campo enfocado también va a la operación (Edwin, 2026-12-27).
 - Borrar un número en medio puede dejar dos operadores juntos; escribir, no. Una moneda sobre un paréntesis cuyos montos ya la tienen no hace nada.
 - **Escritorio:** se escribe con el teclado físico. Dígitos, operadores, `$`, `€` y borrar pasan por la misma función; Enter equivale a `=`. Los nombres (`usdt`, `bs`) se escriben libres y los valida la gramática. Los botones siguen disponibles.
-- **Códigos:** cada moneda acepta su código (`2000VES + 100USD + 5USDT + 35EUR`), antes o después del monto y sin importar mayúsculas. En el teléfono solo se pueden pegar: el teclado propio no tiene letras.
+- **Códigos:** cada moneda acepta su código (`2000VES + 100USD + 5USDT + 35EUR`), antes o después del monto y sin importar mayúsculas. En el teléfono se pegan o se escriben con el teclado del sistema: el propio no tiene letras.
 - Lo pegado no se corrige: se valida.
 
 ## Filtro de las listas
@@ -71,7 +72,7 @@ Al pie del teclado, con un ⓘ que lo explica, se elige `1.234,56` o `1,234.56`,
 
 ## Datos guardados
 
-En `localStorage`, clave `calculator:last` como hoy, con número de versión: expresión, moneda del total, opciones, formato de los números, si las otras monedas están desplegadas y hasta 20 recientes. Lo guardado por la versión actual se lee sin error. La [política de privacidad](../../app/pages/privacidad.vue) debe mencionar los recientes y Mi tasa.
+En `localStorage`, clave `calculator:last` como hoy, con número de versión: expresión, moneda del total, opciones, formato de los números, si las otras monedas están desplegadas, si se usa el teclado del teléfono y hasta 20 recientes. Lo guardado por la versión actual se lee sin error. La [política de privacidad](../../app/pages/privacidad.vue) debe mencionar los recientes y Mi tasa.
 
 ## Criterios de aceptación
 

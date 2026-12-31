@@ -243,6 +243,7 @@ function equals() {
 }
 
 function press(key: ExpressionKey) {
+	isUntouched.value = false
 	notice.value = ''
 	if (isSettled.value) {
 		if (key.kind === 'currency' && outcome.value.result) {
@@ -281,9 +282,28 @@ const extras = computed(() => currencies.filter(({ code, isExtra }) => isExtra &
 function pressExtra(code: string) {
 	press({ kind: 'currency', symbol: currencyOf(code).symbol })
 }
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches
 /** Back to the expression, to go on typing. */
 function focusInput() {
+	// Focusing would open the keyboard of the device over the keypad in use.
+	if (state.systemKeyboard && isTouch()) {
+		return
+	}
 	input.value?.focus({ preventScroll: true })
+}
+// Phones do not paint the cursor of a field focused by the page. Until
+// something is typed or the field is tapped, one is drawn at the end of the expression, where typing starts.
+const isUntouched = ref(true)
+onMounted(() => {
+	if (isTouch() && document.activeElement === document.body) {
+		focusInput()
+	}
+})
+/** Within the tap on the switch: phones only open their keyboard then. */
+async function toggleSystemKeyboard(isOn: boolean) {
+	state.systemKeyboard = isOn
+	await nextTick()
+	input.value?.focus({ preventScroll: !isOn })
 }
 /** After a click or a tap. Enter and Space on a key (`detail` 0) keep the focus there. */
 function focusAfterPointer(event: MouseEvent) {
@@ -293,6 +313,7 @@ function focusAfterPointer(event: MouseEvent) {
 }
 
 function onInput() {
+	isUntouched.value = false
 	isSettled.value = false
 	notice.value = ''
 }
@@ -472,17 +493,22 @@ function recentTotal(recent: string): string {
 				<input
 					ref="input"
 					v-model="typed"
-					class="tabular h-11 min-w-0 flex-1 bg-transparent text-right text-2xl outline-none"
+					class="tabular h-11 min-w-0 flex-1 bg-transparent text-right text-2xl caret-primary outline-none"
+					:class="{ 'pointer-coarse:caret-transparent': isUntouched }"
 					:aria-label="$t('calculator.expression')"
 					aria-describedby="calculator-reading"
-					inputmode="none"
+					:inputmode="state.systemKeyboard ? 'text' : 'none'"
+					enterkeyhint="done"
 					autocomplete="off"
+					autocorrect="off"
 					autocapitalize="off"
 					spellcheck="false"
 					:maxlength="MAX_EXPRESSION_LENGTH"
+					@pointerdown="isUntouched = false"
 					@input="onInput"
 					@keydown="onKeydown"
 				>
+				<span v-if="isUntouched" class="pointer-events-none -ml-0.5 hidden h-7 w-0.5 animate-pulse bg-primary motion-reduce:animate-none pointer-coarse:block" aria-hidden="true" />
 			</div>
 			<div id="calculator-reading" class="tabular flex min-h-5 flex-wrap justify-end gap-x-2 text-right text-[13px]" :class="reading.isError ? 'text-error' : 'text-muted'">
 				<span v-if="reading.text">{{ reading.text }}</span>
@@ -640,6 +666,13 @@ function recentTotal(recent: string): string {
 				<span class="text-xs font-medium text-muted">{{ $t('calculator.decimals') }}</span>
 				<SegmentedControl v-model="decimals" :label="$t('calculator.decimalCount')" class="tabular" :options="[{ value: '2', label: '2' }, { value: '4', label: '4' }]" />
 			</div>
+			<USwitch
+				:model-value="state.systemKeyboard"
+				:label="$t('calculator.systemKeyboard')"
+				class="hidden min-h-11 w-full flex-row-reverse items-center justify-between pointer-coarse:flex"
+				:ui="{ label: 'text-xs text-muted', wrapper: 'ms-0' }"
+				@update:model-value="toggleSystemKeyboard"
+			/>
 		</div>
 	</div>
 </template>

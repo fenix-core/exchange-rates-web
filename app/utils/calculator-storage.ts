@@ -21,6 +21,8 @@ export interface CalculatorState {
 	recents: string[]
 	/** Whether the total in the other currencies is unfolded. `null` until chosen: the screen width decides. */
 	showsOthers: boolean | null
+	/** On touch screens, whether the field opens the keyboard of the device. */
+	systemKeyboard: boolean
 }
 
 export function defaultCalculatorState(country: CountryEntry): CalculatorState {
@@ -32,6 +34,7 @@ export function defaultCalculatorState(country: CountryEntry): CalculatorState {
 		format: { ...DEFAULT_NUMBER_FORMAT },
 		recents: [],
 		showsOthers: null,
+		systemKeyboard: false,
 	}
 }
 
@@ -57,6 +60,7 @@ export function parseCalculatorState(raw: string | null, country: CountryEntry):
 		recents: Array.isArray(saved.recents) ? saved.recents.filter(isExpression).slice(0, MAX_RECENTS) : defaults.recents,
 		// Version 2 saved `false` without anyone choosing it, also on wide screens.
 		showsOthers: saved.showsOthers === true || (saved.showsOthers === false && saved.version === 3 ? false : null),
+		systemKeyboard: saved.systemKeyboard === true,
 	}
 }
 

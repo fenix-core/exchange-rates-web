@@ -260,6 +260,7 @@
 		"separators": "Separadores de miles y decimales",
 		"decimalCount": "Cantidad de decimales",
 		"keypad": "Teclado",
+		"systemKeyboard": "Usar el teclado del teléfono",
 		"keys": {
 			"backspace": "Borrar",
 			"clear": "Limpiar",
